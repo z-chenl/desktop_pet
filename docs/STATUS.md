@@ -2,7 +2,7 @@
 
 ## M0-PERSONA-STYLE
 
-**S01 第二批已填写，等待用户确认用途。** 本机已核对六个新编号，4 组标注为本人现场作答、2 组标注为真实历史。六组均有关系、前文及本人回复，逐条用途与本人确认栏尚空。已确认开发素材仍为首批 6/30 组，另有 6 组待确认。规则和最终两条正例待用户决定，生成尝试 0。[本阶段工作记录](iterations/M0-PERSONA-STYLE/WORKLOG.md)
+**S01 等待第三批开发素材。** 第二批六组的本人表达均获用户许可，作为给指定接收者的角色包正例候选。累计 12/30 组（真实历史 8 组、本人现场作答 4 组），还需 18 组。本机已准备 D013–D018 空表；每个新选段的用途由用户单独决定。风格规则与最终两条正例仍待用户确认，本阶段生成尝试 0。[本阶段工作记录](iterations/M0-PERSONA-STYLE/WORKLOG.md)
 
 PLAN r1 已通过 Work 方案审核并获用户实施批准。审核目标为 `a1d5b22425ed4b1536874a316803a36bd405e18c`，批准记录为 `4fd5dfbcf43bd43d3ae67c08ac52faa9c234b63a`。03 已完成固定环境及 A 原件预检。[运行说明](iterations/M0-PERSONA-STYLE/RUNBOOK.md) · [S01 预检](iterations/M0-PERSONA-STYLE/EVIDENCE.md) · [审核及批准](iterations/M0-PERSONA-STYLE/REVIEW.md)
 
