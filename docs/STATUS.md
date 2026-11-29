@@ -2,7 +2,7 @@
 
 ## M0-PERSONA-STYLE
 
-**S01 等待补充开发素材。** 首批 6 个场景均已登记：4 组沿用初选，2 组按用户重选的本人发言及前后文范围登记。用户逐组允许所选本人发言作为给指定接收者的角色包正例候选。当前计入 6/30 组，距离方案要求还差 24 组，生成尝试 0。下一批继续收集不同场景的本人表达，开发素材整体须覆盖至少两种关系。规则、最终两条正例及 U01–U03 的验收仍待后续确认。[本阶段工作记录](iterations/M0-PERSONA-STYLE/WORKLOG.md)
+**S01 等待第二批开发素材。** 已确认 6/30 组，距正式对照的开发素材下限还差 24 组。六组均为真实历史中的本人表达，逐组获准作为给指定接收者的角色包正例候选。下一批 D007–D012 优先补充普通关系、情绪回应和交流边界；开发素材整体须覆盖至少两种关系。用户已明确采用本地独立文件保存表达与纠正，沿用现有草稿、发布机制及 C 的两条固定正例。规则及最终两例尚待本人确认，生成尝试 0。[决定与匿名覆盖检查](iterations/M0-PERSONA-STYLE/WORKLOG.md) · [本机填写步骤](iterations/M0-PERSONA-STYLE/RUNBOOK.md#第二批开发素材及纠正记录)
 
 PLAN r1 已通过 Work 方案审核并获用户实施批准。审核目标为 `a1d5b22425ed4b1536874a316803a36bd405e18c`，批准记录为 `4fd5dfbcf43bd43d3ae67c08ac52faa9c234b63a`。03 已完成固定环境及 A 原件预检。[运行说明](iterations/M0-PERSONA-STYLE/RUNBOOK.md) · [S01 预检](iterations/M0-PERSONA-STYLE/EVIDENCE.md) · [审核及批准](iterations/M0-PERSONA-STYLE/REVIEW.md)
 
