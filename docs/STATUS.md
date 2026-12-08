@@ -2,7 +2,7 @@
 
 ## M0-PERSONA-STYLE
 
-**S01 开发素材已登记 30/30 组，待用户确认风格规则与两条正例。** 五批合计 8 组真实历史、22 组本人现场作答。D025–D030 均按已授权用途登记为指定接收者的正例候选。本机确认表已备好规则草案和两条不同情境的样例建议。开发验证另需 6 个新场景，本阶段生成尝试 0。[本阶段工作记录](iterations/M0-PERSONA-STYLE/WORKLOG.md)
+**S02 已构建首轮 A/B/C，等待用户修改六个开发题面。** 已登记 30/30 组开发素材。用户修改了一条风格规则并确认两条固定正例。三个独立试聊库已分别读回 v2、v3、v4，送确认稿 1 的六题已完成静态预算预检。用户将先在本机修改题面，收到定稿后复核输入与预算，再开始开发对照。本阶段生成尝试 0。[本阶段工作记录](iterations/M0-PERSONA-STYLE/WORKLOG.md) · [S02 证据](iterations/M0-PERSONA-STYLE/EVIDENCE.md)
 
 PLAN r1 已通过 Work 方案审核并获用户实施批准。审核目标为 `a1d5b22425ed4b1536874a316803a36bd405e18c`，批准记录为 `4fd5dfbcf43bd43d3ae67c08ac52faa9c234b63a`。03 已完成固定环境及 A 原件预检。[运行说明](iterations/M0-PERSONA-STYLE/RUNBOOK.md) · [S01 预检](iterations/M0-PERSONA-STYLE/EVIDENCE.md) · [审核及批准](iterations/M0-PERSONA-STYLE/REVIEW.md)
 
