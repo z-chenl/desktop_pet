@@ -2,7 +2,7 @@
 
 ## M0-PERSONA-STYLE
 
-**S03 首轮开发对照已取得 18 条回复，等待用户匿名反馈。** 用户已确认 V01–V06 定稿。A/B/C 在各自试聊库完成六题，18 条回复均已原样纳入本机反馈表。本阶段累计生成尝试 21/120（含 3 次热身），重试 0 次。开发配置修订机会尚未使用，候选预选和正式冻结待用户反馈后决定。[工作记录](iterations/M0-PERSONA-STYLE/WORKLOG.md) · [运行证据](iterations/M0-PERSONA-STYLE/EVIDENCE.md)
+**S03 首轮开发反馈已收齐，等待用户决定是否采用修订稿。** 六题均有反馈。五题的三条回复都被判断为不像本人，另一题仅有基线回复的前半句获部分认可。B、C 尚未预选，开发配置修订机会尚未使用。累计生成尝试 21/120（含 3 次热身），重试 0 次。[反馈证据](iterations/M0-PERSONA-STYLE/EVIDENCE.md) · [下一步](iterations/M0-PERSONA-STYLE/RUNBOOK.md)
 
 PLAN r1 已通过 Work 方案审核并获用户实施批准。审核目标为 `a1d5b22425ed4b1536874a316803a36bd405e18c`，批准记录为 `4fd5dfbcf43bd43d3ae67c08ac52faa9c234b63a`。03 已完成固定环境及 A 原件预检。[运行说明](iterations/M0-PERSONA-STYLE/RUNBOOK.md) · [S01 预检](iterations/M0-PERSONA-STYLE/EVIDENCE.md) · [审核及批准](iterations/M0-PERSONA-STYLE/REVIEW.md)
 
