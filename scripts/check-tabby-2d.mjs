@@ -145,15 +145,16 @@ function audit() {
   // deepest mouse lean, follow the outside of the arm, not the armpit.
   const zoom = 4,
     half = 55 * zoom,
-    height = 58 * zoom;
+    height = 80 * zoom;
   const crop = canvas(half * 2, height);
   const leaning = clip.filter((f) => f.grip > 0.99 && f.lean > 0.98);
   check(leaning.length > 0, 'missing mouse-side lean');
   const neck = { frames: leaning.length, maxInset: 0, minShoulderSpan: Infinity };
+  let minArmOpening = Infinity;
   let bibSpike = 0;
   for (const f of leaning) {
     crop.setTransform(zoom, 0, 0, zoom, half, 0);
-    crop.clearRect(-55, 0, 110, 58);
+    crop.clearRect(-55, 0, 110, height / zoom);
     crop.save();
     crop.rotate(f.tilt);
     window.Cat.head(crop, f);
@@ -163,7 +164,7 @@ function audit() {
     while (chin < height && axis[4 * chin + 3] >= 128) chin++;
     check(chin > 0 && chin + 20 * zoom < height, 'chin missing at ' + f.time);
 
-    crop.clearRect(-55, 0, 110, 58);
+    crop.clearRect(-55, 0, 110, height / zoom);
     crop.translate(-f.head.x, -f.head.y);
     paint(crop, { ...f, desk: 0 }, false);
     const rows = crop.getImageData(0, chin, crop.canvas.width, 20 * zoom + 1);
@@ -189,6 +190,22 @@ function audit() {
       }
     }
     check(right < rows.width, 'missing chest fur at ' + f.time);
+    // Measure the gap two units below the first split. A pointed V opens
+    // much more slowly than an arc, even when both silhouettes are connected.
+    const lower = crop.getImageData(0, chin + 12 * zoom, 2 * half, 32 * zoom);
+    function gap(y) {
+      const solid = (x) => lower.data[4 * (y * lower.width + x) + 3] >= 128;
+      let x = 0;
+      while (x < lower.width && !solid(x)) x++;
+      while (x < lower.width && solid(x)) x++;
+      const start = x;
+      while (x < lower.width && !solid(x)) x++;
+      return x < lower.width ? (x - start) / zoom : 0;
+    }
+    let split = 0;
+    while (split < lower.height && !gap(split)) split++;
+    check(split + 2 * zoom < lower.height, 'missing arm gap at ' + f.time);
+    minArmOpening = Math.min(minArmOpening, gap(split + 2 * zoom));
     const inner = Math.max(...edge);
     neck.maxInset = Math.max(neck.maxInset, (inner - edge[0]) / zoom);
     neck.minShoulderSpan = Math.min(neck.minShoulderSpan, (half - inner) / zoom);
@@ -222,8 +239,11 @@ function audit() {
     check(left < center && right > center, 'missing chest at ' + f.time);
     return { span: (right - left) / zoom, back: (right - center) / zoom };
   }
+  const sections = leaning.map(chest);
   const posture = {
-    maxBackReach: Math.max(...leaning.map((f) => chest(f).back)),
+    minLeanWidth: Math.min(...sections.map((s) => s.span)),
+    minArmOpening,
+    maxBackReach: Math.max(...sections.map((s) => s.back)),
     typingWidth: chest(at(5)).span,
     foldedWidth: chest(at(6.69)).span,
     minSeatHeight: +Math.min(...clip.map((f) => f.base.y - f.head.y)).toFixed(2),
@@ -235,6 +255,14 @@ function audit() {
       ) &&
       posture.minSeatHeight >= width * 1.15,
     'seated posture ' + JSON.stringify(posture),
+  );
+
+  check(
+    neck.maxInset <= 0.5 &&
+      neck.minShoulderSpan >= width * 0.28 &&
+      posture.minLeanWidth >= width &&
+      minArmOpening >= 4,
+    'leaning contour ' + JSON.stringify({ neck, posture }),
   );
 
   // Count distinct bands along the outer forearm and the exposed flank.

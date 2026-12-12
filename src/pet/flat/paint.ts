@@ -1,6 +1,7 @@
 import type { FlatFrame } from './motion.ts';
 import { drawDesk, drawTags, hitDesk } from './desk.ts';
 import { head, headHit, patch, line, coat, seam, milk, band, weight } from './face.ts';
+import { ramp } from '../animation/curves.ts';
 import type { Point } from '../contracts.ts';
 
 type Ctx = CanvasRenderingContext2D;
@@ -9,6 +10,8 @@ const pair = ({ x, y }: Point) => x + ' ' + y;
 
 // Both shoulders and the bib turn together above the planted haunches.
 const shoulderLevel = 0.27;
+// Only broaden the load-bearing shoulder as the cat leans onto the mouse.
+const shoulderLoad = (f: FlatFrame) => ramp(f.lean, 0.18, 1);
 export function spine(f: FlatFrame, u: number) {
   const t = 1 - u;
   return pt(
@@ -68,20 +71,22 @@ function haunch(f: FlatFrame, i: number) {
   const s = i ? 1 : -1;
   const foot = f.feet[i]!;
   const hang = f.loose;
+  const lean = shoulderLoad(f);
+  const near = i ? 0 : lean;
   const hip = spine(f, 0.72);
   const chest = spine(f, 0.28);
   // Roll the near thigh inward under the leaning chest. The paw stays planted.
   const roll = i ? 0 : 4 * f.lean;
   const thigh = pt(
-    f.base.x * 0.7 + hip.x * 0.3 + s * (40 - 8 * hang + f.squash * 3) + roll,
-    f.base.y - 27,
+    f.base.x * 0.7 + hip.x * 0.3 + s * (40 - 8 * hang + f.squash * 3) + roll - (i ? 2 : 3) * lean,
+    f.base.y - 27 - (i ? lean : 0),
   );
   const toe = (x: number, y: number) => pt(foot.x + s * x, foot.y + y);
   // Let the outer shoulder slope from cheek to hip. Only a tucked
   // sleeping pose needs to round the back behind the head.
   const upper = pt(
     chest.x + s * (24 + 5 * hang + 11 * f.asleep) - (i ? 4 : 16) * f.lean,
-    chest.y + 2 * f.lean - 29 * f.asleep,
+    chest.y + 2 * f.lean - 29 * f.asleep + (i ? -4 : 5) * lean,
   );
   const edge = toe(7.5 + 0.5 * hang, -4 + 2 * hang);
   const outer = toe(9, 6 + hang * 3);
@@ -94,9 +99,12 @@ function haunch(f: FlatFrame, i: number) {
     edge,
     outer,
     inner,
-    neck: pt(f.head.x + s * 24, f.head.y + 6 - 26 * f.asleep),
-    flank: pt(thigh.x - roll, thigh.y - 21 + 9 * f.asleep),
-    round: pt(thigh.x + roll * 0.5, thigh.y + 11),
+    neck: pt(
+      f.head.x + s * 24 + (i ? 4 : 1) * lean,
+      f.head.y + 6 - 26 * f.asleep - (i ? 3 : 0) * lean,
+    ),
+    flank: pt(thigh.x - roll - 6 * near, thigh.y - 21 + 9 * f.asleep),
+    round: pt(thigh.x + roll * 0.5 + 3 * near, thigh.y + 11),
     calf: pt(edge.x + s * (0.25 + hang), edge.y - 3 - 15 * hang),
     heel: toe(-8, -2),
     bend: pt(f.base.x + s * (18 - 10 * hang), f.base.y - 4 + hang * 2),
@@ -171,7 +179,7 @@ function body(c: Ctx, f: FlatFrame) {
   c.strokeStyle = seam;
   c.lineWidth = weight;
   c.stroke(contour);
-  return contour;
+  return { contour, near: a };
 }
 
 // Both sides meet with a common horizontal tangent. Scale the controls
@@ -204,7 +212,7 @@ function toes(c: Ctx, cap: number) {
 
 // Draw both sides of the foreleg and the round paw in a single local
 // frame. Bound the elbow deflection by the reach, even for a folded paw.
-function arm(c: Ctx, f: FlatFrame, i: number, torso: Path2D) {
+function arm(c: Ctx, f: FlatFrame, i: number, torso: ReturnType<typeof body>) {
   const root = shoulder(f, i),
     paw = f.arms[i]!,
     side = i ? 1 : -1;
@@ -217,8 +225,9 @@ function arm(c: Ctx, f: FlatFrame, i: number, torso: Path2D) {
   const len = Math.hypot(dx, dy);
   const r = 7.65 + 1.1 * paw.squish;
   const cap = 7.6 - 1.5 * paw.squish;
-  const wide = 10,
-    elbow = 6.8;
+  const support = i ? 0 : shoulderLoad(f) * (1 - ramp(groom, 0.08, 0.48));
+  const wide = 10 + 8 * support,
+    elbow = 6.8 + 2 * support;
   const bend = side * Math.min(4 + 4 * paw.curl, len * 0.36);
   const angle = Math.atan2(-dx, dy);
   // The wrist normal follows the final tangent, including when both paws
@@ -262,8 +271,9 @@ function arm(c: Ctx, f: FlatFrame, i: number, torso: Path2D) {
   }
   draw(full, 0);
   // Round off the shoulder inside the torso instead of attaching the arm to the jaw.
-  full.bezierCurveTo(wide, -11, -wide, -11, -wide, 0);
-  const inset = 24 - (i ? 0 : 2 * f.lean) - 2 * f.loose;
+  const capHeight = 11 + 10 * support;
+  full.bezierCurveTo(wide, -capHeight, -wide, -capHeight, -wide, 0);
+  const inset = 24 - (i ? 0 : 2 * f.lean) - 2 * f.loose + 17 * ramp(support, 0, 0.55);
   draw(part, Math.min(0.54, inset / Math.max(1, len)) * (1 - groom * 0.54));
   c.fillStyle = coat;
   c.fill(full);
@@ -289,13 +299,74 @@ function arm(c: Ctx, f: FlatFrame, i: number, torso: Path2D) {
   c.strokeStyle = seam;
   c.stroke(part);
   c.setTransform(matrix);
-  const outside = new Path2D(torso);
+  const outside = new Path2D(torso.contour);
   outside.rect(0, 0, 240, 240);
   c.clip(outside, 'evenodd');
   c.translate(x, y);
   c.rotate(angle);
   c.stroke(full);
   c.restore();
+
+  if (support && dy > 0) {
+    const world = (across: number, along: number) =>
+      pt(x + (dy * across + dx * along) / len, y + (dy * along - dx * across) / len);
+    roundChest(
+      c,
+      world(wide, 0),
+      world(bend + elbow, len / 2),
+      world(...tip(r, 0)),
+      torso.near,
+      support,
+    );
+  }
+}
+
+// Join the inside edge of the mouse foreleg to the belly, no lower than the hip.
+// Trim both ends on the original outlines and follow their tangents.
+function roundChest(
+  c: Ctx,
+  root: Point,
+  elbow: Point,
+  wrist: Point,
+  h: ReturnType<typeof haunch>,
+  support: number,
+) {
+  // Retract the join up the flank as the paw lifts. Split the original
+  // cubic so the new endpoint and its tangent stay on the outline.
+  const u = 0.64 + 0.36 * ramp(support, 0.08, 0.68);
+  const mix = (a: Point, b: Point) => pt(a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u);
+  const mid = mix(h.upper, h.flank);
+  const prev = mix(mix(h.neck, h.upper), mid);
+  const b = mix(prev, mix(mid, mix(h.flank, h.thigh)));
+  if (root.y >= b.y || wrist.y <= b.y) return;
+  // Solve the arm quadratic at the chosen height, then split it to get its tangent.
+  const d = elbow.y - root.y;
+  const v = b.y - root.y;
+  const t = v / (d + Math.sqrt(d * d + v * (wrist.y - 2 * elbow.y + root.y)));
+  const p = pt(root.x + t * (elbow.x - root.x), root.y + t * d);
+  const q = pt(elbow.x + t * (wrist.x - elbow.x), elbow.y + t * (wrist.y - elbow.y));
+  const left = p.x + t * (q.x - p.x);
+  const gap = b.x - left;
+  if (gap <= weight) return;
+  // A paw turning up towards the muzzle leaves a shallower opening.
+  // Limit both handles to their share of the gap so they never cross.
+  const armSlope = (p.x - q.x) / (q.y - p.y);
+  const hipSlope = (b.x - prev.x) / (b.y - prev.y);
+  const k = (0.56 * gap) / Math.max(1, armSlope + hipSlope);
+  const path = new Path2D();
+  path.moveTo(left, b.y);
+  path.bezierCurveTo(left + k * armSlope, b.y - k, b.x - k * hipSlope, b.y - k, b.x, b.y);
+  // Cover the old intersection, keeping the new stroke tangent to each side.
+  const fill = new Path2D(path);
+  fill.lineTo(b.x + 2, b.y - 2);
+  fill.lineTo(b.x + 1, b.y - k - 6);
+  fill.lineTo(left - 1, b.y - k - 6);
+  fill.lineTo(left - 2, b.y - 2);
+  c.fillStyle = coat;
+  c.fill(fill);
+  c.strokeStyle = seam;
+  c.lineWidth = weight;
+  c.stroke(path);
 }
 export function paint(c: Ctx, f: FlatFrame, tags = true) {
   c.save();
@@ -312,7 +383,7 @@ export function paint(c: Ctx, f: FlatFrame, tags = true) {
   const liftedPaw = f.grooming > 0.71;
   if (!liftedPaw) arm(c, f, 0, torso);
   arm(c, f, 1, torso);
-  bib(c, f, torso);
+  bib(c, f, torso.contour);
 
   c.save();
   c.translate(f.head.x, f.head.y);
