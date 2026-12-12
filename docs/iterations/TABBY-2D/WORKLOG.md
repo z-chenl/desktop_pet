@@ -339,3 +339,9 @@ cmp /tmp/tabby-r8/icon.png src/pet/icon.png
 | G3 回放、实窗和测试证据 | `1a988a010ec2d806a802b0f5bbe9ac6d6c20264d` |
 
 无新依赖、权限和数据迁移。保留 r7。下步为用户视觉验收和 Work 独立审核，Windows、macOS、多显示器与长期运行待实机验证。未合并、未发布。
+
+## r9 · 2026-12-12 · Codex 开始 H1–H3
+
+Cloud 路径 /workspace/desktop_pet，分支 feature/tabby-2d，初始工作区干净，本地与远程均为 `6b8b62df8b05ff571c444559fb5e33e2bc37ba0f`。范围见 [PLAN r9](PLAN.md) 与 [用户要求](REVIEW.md)。
+
+H1 对照用户截图和 r8 侧倾画面。下巴左下方向内收紧后才接到前肢，前肢内缘和胸口相交形成尖角，后腰接近胯部才集中转弯。计划只改绘制层，保留整段姿态数据和头部大小位置。
