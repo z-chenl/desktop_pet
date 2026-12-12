@@ -1,0 +1,92 @@
+[
+  {
+    "mode": "webgl",
+    "size": 180,
+    "picks": [
+      "head",
+      "body",
+      "J",
+      "mouse",
+      null
+    ],
+    "frames": 32,
+    "minimum": 7643,
+    "maximum": 11936,
+    "edge": 0
+  },
+  {
+    "mode": "webgl",
+    "size": 240,
+    "picks": [
+      "head",
+      "body",
+      "J",
+      "mouse",
+      null
+    ],
+    "frames": 32,
+    "minimum": 13509,
+    "maximum": 21114,
+    "edge": 0
+  },
+  {
+    "mode": "webgl",
+    "size": 300,
+    "picks": [
+      "head",
+      "body",
+      "J",
+      "mouse",
+      null
+    ],
+    "frames": 32,
+    "minimum": 21014,
+    "maximum": 32977,
+    "edge": 0
+  },
+  {
+    "mode": "software",
+    "size": 180,
+    "picks": [
+      "head",
+      "body",
+      "J",
+      "mouse",
+      null
+    ],
+    "frames": 32,
+    "minimum": 7453,
+    "maximum": 11693,
+    "edge": 0
+  },
+  {
+    "mode": "software",
+    "size": 240,
+    "picks": [
+      "head",
+      "body",
+      "J",
+      "mouse",
+      null
+    ],
+    "frames": 32,
+    "minimum": 13237,
+    "maximum": 20730,
+    "edge": 0
+  },
+  {
+    "mode": "software",
+    "size": 300,
+    "picks": [
+      "head",
+      "body",
+      "J",
+      "mouse",
+      null
+    ],
+    "frames": 32,
+    "minimum": 20676,
+    "maximum": 32257,
+    "edge": 0
+  }
+]

@@ -1,0 +1,3 @@
+Started medium { x: 680, y: 380, width: 240, height: 240 }
+demo 15
+PASS {"size":"medium","side":240,"frames":{"idle":"b959b131b8df","paw-start":"ccde03000bcc","paw-contact":"a55db249592e","lift-1":"eb301e8701c2","lift-2":"3384665fd7a9","lift-3":"22c3e90e94d3","land":"df8b98b956f7","rub":"b8302fb0b53a"},"errors":[],"before":{"x":680,"y":380,"width":240,"height":240},"transparent":[4,5],"menu":[184,443,793,68],"demo":15,"ball":[713,590],"after":{"x":520,"y":290,"width":240,"height":240},"transparentAfter":[4,5],"cues":["play","lift","land","pet"],"poses":["idle","pounce","idle","lift","land","idle","rub","idle"]}
