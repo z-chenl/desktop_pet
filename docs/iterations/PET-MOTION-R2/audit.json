@@ -1,0 +1,639 @@
+{
+  "base": "329dcec438c79e4ab69f4d1ac1e7cf47c0ae1c97",
+  "center": [
+    46,
+    87,
+    56,
+    108
+  ],
+  "hz": 60,
+  "smallMarkerStepPx": 0.5,
+  "holdMs": 1800,
+  "r1": {
+    "actions": {
+      "pounce": {
+        "duration": 950,
+        "probes": [
+          {
+            "endMs": 13,
+            "maxMarkerStep": 0.08667,
+            "maxPawStep": 0.08667,
+            "pixels": 711,
+            "centerPixels": 57
+          },
+          {
+            "endMs": 755,
+            "maxMarkerStep": 0.05277,
+            "maxPawStep": 0.05277,
+            "pixels": 700,
+            "centerPixels": 57
+          }
+        ],
+        "peakCenter1ms": {
+          "endMs": 13,
+          "maxMarkerStep": 0.08667,
+          "maxPawStep": 0.08667,
+          "pixels": 711,
+          "centerPixels": 57
+        },
+        "playback": {
+          "smallSteps": 19,
+          "largeSteps": 38,
+          "peakSlowCenter": {
+            "endMs": 516.66667,
+            "maxMarkerStep": 0.38906,
+            "maxPawStep": 0,
+            "pixels": 287,
+            "centerPixels": 17
+          },
+          "peakSlowWhole": {
+            "endMs": 333.33333,
+            "maxMarkerStep": 0.33502,
+            "maxPawStep": 0.19616,
+            "pixels": 1780,
+            "centerPixels": 0
+          },
+          "peakFastCenter": {
+            "endMs": 66.66667,
+            "maxMarkerStep": 4.42441,
+            "maxPawStep": 4.42441,
+            "pixels": 2246,
+            "centerPixels": 72
+          }
+        },
+        "lengthRangePx": {
+          "front": {
+            "upper": 7.25009,
+            "lower": 6.80112,
+            "toPaw": 13.60737
+          },
+          "rear": {
+            "upper": 0.75079,
+            "lower": 2.26789,
+            "toPaw": 1.5171
+          }
+        }
+      },
+      "lift": {
+        "duration": 1800,
+        "probes": [
+          {
+            "endMs": 23,
+            "maxMarkerStep": 0.04666,
+            "maxPawStep": 0.04666,
+            "pixels": 866,
+            "centerPixels": 48
+          },
+          {
+            "endMs": 25,
+            "maxMarkerStep": 0.05051,
+            "maxPawStep": 0.05051,
+            "pixels": 1064,
+            "centerPixels": 188
+          },
+          {
+            "endMs": 92,
+            "maxMarkerStep": 0.14991,
+            "maxPawStep": 0.14991,
+            "pixels": 2323,
+            "centerPixels": 2
+          }
+        ],
+        "peakCenter1ms": {
+          "endMs": 25,
+          "maxMarkerStep": 0.05051,
+          "maxPawStep": 0.05051,
+          "pixels": 1064,
+          "centerPixels": 188
+        },
+        "playback": {
+          "smallSteps": 43,
+          "largeSteps": 65,
+          "peakSlowCenter": {
+            "endMs": 1583.33333,
+            "maxMarkerStep": 0.47075,
+            "maxPawStep": 0.47075,
+            "pixels": 522,
+            "centerPixels": 33
+          },
+          "peakSlowWhole": {
+            "endMs": 1550,
+            "maxMarkerStep": 0.42947,
+            "maxPawStep": 0.42947,
+            "pixels": 2099,
+            "centerPixels": 4
+          },
+          "peakFastCenter": {
+            "endMs": 33.33333,
+            "maxMarkerStep": 0.85533,
+            "maxPawStep": 0.85533,
+            "pixels": 3770,
+            "centerPixels": 194
+          }
+        },
+        "lengthRangePx": {
+          "front": {
+            "upper": 5.64152,
+            "lower": 6.47164,
+            "toPaw": 11.76833
+          },
+          "rear": {
+            "upper": 10.56921,
+            "lower": 8.06147,
+            "toPaw": 18.63027
+          }
+        }
+      },
+      "land": {
+        "duration": 550,
+        "probes": [
+          {
+            "endMs": 332,
+            "maxMarkerStep": 0.11384,
+            "maxPawStep": 0.03458,
+            "pixels": 1514,
+            "centerPixels": 192
+          },
+          {
+            "endMs": 375,
+            "maxMarkerStep": 0.03356,
+            "maxPawStep": 0.01048,
+            "pixels": 1587,
+            "centerPixels": 199
+          },
+          {
+            "endMs": 443,
+            "maxMarkerStep": 0.01652,
+            "maxPawStep": 0.00458,
+            "pixels": 1584,
+            "centerPixels": 199
+          }
+        ],
+        "peakCenter1ms": {
+          "endMs": 375,
+          "maxMarkerStep": 0.03356,
+          "maxPawStep": 0.01048,
+          "pixels": 1587,
+          "centerPixels": 199
+        },
+        "playback": {
+          "smallSteps": 12,
+          "largeSteps": 21,
+          "peakSlowCenter": {
+            "endMs": 450,
+            "maxMarkerStep": 0.26906,
+            "maxPawStep": 0.07451,
+            "pixels": 1630,
+            "centerPixels": 199
+          },
+          "peakSlowWhole": {
+            "endMs": 533.33333,
+            "maxMarkerStep": 0.22564,
+            "maxPawStep": 0.06236,
+            "pixels": 1793,
+            "centerPixels": 15
+          },
+          "peakFastCenter": {
+            "endMs": 383.33333,
+            "maxMarkerStep": 0.53879,
+            "maxPawStep": 0.16846,
+            "pixels": 1777,
+            "centerPixels": 199
+          }
+        },
+        "lengthRangePx": {
+          "front": {
+            "upper": 4.96095,
+            "lower": 3.54469,
+            "toPaw": 6.84576
+          },
+          "rear": {
+            "upper": 9.53773,
+            "lower": 7.92866,
+            "toPaw": 17.46639
+          }
+        }
+      }
+    },
+    "ball": {
+      "expectedMs": [
+        340,
+        380
+      ],
+      "contactSamples": 41,
+      "misses": 0,
+      "outsideWindow": 0,
+      "penetrations": 0,
+      "supportDrift": 0
+    },
+    "handoff": {
+      "samples": 223,
+      "changed": 0,
+      "maxPixels": 0
+    },
+    "pads400to4400": [
+      {
+        "name": "frontLeft",
+        "switches": 6,
+        "peakPink": 42,
+        "peakPinkStep": 42,
+        "peakSwitchStep": 42,
+        "peakMs": 433.33333
+      },
+      {
+        "name": "frontRight",
+        "switches": 4,
+        "peakPink": 42,
+        "peakPinkStep": 42,
+        "peakSwitchStep": 42,
+        "peakMs": 1633.33333
+      },
+      {
+        "name": "rearLeft",
+        "switches": 4,
+        "peakPink": 42,
+        "peakPinkStep": 42,
+        "peakSwitchStep": 42,
+        "peakMs": 1800
+      },
+      {
+        "name": "rearRight",
+        "switches": 3,
+        "peakPink": 42,
+        "peakPinkStep": 42,
+        "peakSwitchStep": 42,
+        "peakMs": 683.33333
+      }
+    ]
+  },
+  "worktree": {
+    "actions": {
+      "pounce": {
+        "duration": 950,
+        "probes": [
+          {
+            "endMs": 13,
+            "maxMarkerStep": 0.04063,
+            "maxPawStep": 0,
+            "pixels": 25,
+            "centerPixels": 0
+          },
+          {
+            "endMs": 755,
+            "maxMarkerStep": 0.0924,
+            "maxPawStep": 0.0924,
+            "pixels": 28,
+            "centerPixels": 0
+          }
+        ],
+        "peakCenter1ms": {
+          "endMs": 92,
+          "maxMarkerStep": 0.29626,
+          "maxPawStep": 0.29626,
+          "pixels": 138,
+          "centerPixels": 34
+        },
+        "playback": {
+          "smallSteps": 14,
+          "largeSteps": 43,
+          "peakSlowCenter": {
+            "endMs": 583.33333,
+            "maxMarkerStep": 0.46974,
+            "maxPawStep": 0.46974,
+            "pixels": 1957,
+            "centerPixels": 4
+          },
+          "peakSlowWhole": {
+            "endMs": 583.33333,
+            "maxMarkerStep": 0.46974,
+            "maxPawStep": 0.46974,
+            "pixels": 1957,
+            "centerPixels": 4
+          },
+          "peakFastCenter": {
+            "endMs": 83.33333,
+            "maxMarkerStep": 4.0401,
+            "maxPawStep": 4.0401,
+            "pixels": 2884,
+            "centerPixels": 78
+          }
+        },
+        "lengthRangePx": {
+          "front": {
+            "upper": 0,
+            "lower": 0,
+            "toPaw": 0
+          },
+          "rear": {
+            "upper": 0,
+            "lower": 0,
+            "toPaw": 0
+          }
+        }
+      },
+      "lift": {
+        "duration": 1800,
+        "probes": [
+          {
+            "endMs": 23,
+            "maxMarkerStep": 0.03678,
+            "maxPawStep": 0.03128,
+            "pixels": 25,
+            "centerPixels": 0
+          },
+          {
+            "endMs": 25,
+            "maxMarkerStep": 0.03993,
+            "maxPawStep": 0.03388,
+            "pixels": 268,
+            "centerPixels": 0
+          },
+          {
+            "endMs": 92,
+            "maxMarkerStep": 0.11898,
+            "maxPawStep": 0.1064,
+            "pixels": 131,
+            "centerPixels": 9
+          }
+        ],
+        "peakCenter1ms": {
+          "endMs": 141,
+          "maxMarkerStep": 0.14458,
+          "maxPawStep": 0.14023,
+          "pixels": 249,
+          "centerPixels": 34
+        },
+        "playback": {
+          "smallSteps": 42,
+          "largeSteps": 66,
+          "peakSlowCenter": {
+            "endMs": 633.33333,
+            "maxMarkerStep": 0.30858,
+            "maxPawStep": 0.30858,
+            "pixels": 362,
+            "centerPixels": 7
+          },
+          "peakSlowWhole": {
+            "endMs": 1550,
+            "maxMarkerStep": 0.14267,
+            "maxPawStep": 0.14267,
+            "pixels": 1822,
+            "centerPixels": 0
+          },
+          "peakFastCenter": {
+            "endMs": 166.66667,
+            "maxMarkerStep": 2.45264,
+            "maxPawStep": 2.45264,
+            "pixels": 4744,
+            "centerPixels": 160
+          }
+        },
+        "lengthRangePx": {
+          "front": {
+            "upper": 0,
+            "lower": 0,
+            "toPaw": 0
+          },
+          "rear": {
+            "upper": 0,
+            "lower": 0,
+            "toPaw": 0
+          }
+        }
+      },
+      "land": {
+        "duration": 550,
+        "probes": [
+          {
+            "endMs": 332,
+            "maxMarkerStep": 0.08868,
+            "maxPawStep": 0,
+            "pixels": 48,
+            "centerPixels": 2
+          },
+          {
+            "endMs": 375,
+            "maxMarkerStep": 0.01147,
+            "maxPawStep": 0,
+            "pixels": 3,
+            "centerPixels": 0
+          },
+          {
+            "endMs": 443,
+            "maxMarkerStep": 0.01003,
+            "maxPawStep": 0,
+            "pixels": 5,
+            "centerPixels": 0
+          }
+        ],
+        "peakCenter1ms": {
+          "endMs": 125,
+          "maxMarkerStep": 0.27497,
+          "maxPawStep": 0.26637,
+          "pixels": 515,
+          "centerPixels": 58
+        },
+        "playback": {
+          "smallSteps": 13,
+          "largeSteps": 20,
+          "peakSlowCenter": {
+            "endMs": 233.33333,
+            "maxMarkerStep": 0.28871,
+            "maxPawStep": 0,
+            "pixels": 951,
+            "centerPixels": 5
+          },
+          "peakSlowWhole": {
+            "endMs": 516.66667,
+            "maxMarkerStep": 0.15157,
+            "maxPawStep": 0,
+            "pixels": 1671,
+            "centerPixels": 0
+          },
+          "peakFastCenter": {
+            "endMs": 150,
+            "maxMarkerStep": 4.58356,
+            "maxPawStep": 3.39753,
+            "pixels": 5669,
+            "centerPixels": 174
+          }
+        },
+        "lengthRangePx": {
+          "front": {
+            "upper": 0,
+            "lower": 0,
+            "toPaw": 0
+          },
+          "rear": {
+            "upper": 0,
+            "lower": 0,
+            "toPaw": 0
+          }
+        }
+      }
+    },
+    "ball": {
+      "expectedMs": [
+        340,
+        380
+      ],
+      "contactSamples": 41,
+      "misses": 0,
+      "outsideWindow": 0,
+      "penetrations": 0,
+      "supportDrift": 0
+    },
+    "handoff": {
+      "samples": 223,
+      "changed": 0,
+      "maxPixels": 0
+    },
+    "pads400to4400": [
+      {
+        "name": "frontLeft",
+        "switches": 4,
+        "peakPink": 34,
+        "peakPinkStep": 7,
+        "peakSwitchStep": 7,
+        "peakMs": 3750
+      },
+      {
+        "name": "frontRight",
+        "switches": 2,
+        "peakPink": 33,
+        "peakPinkStep": 7,
+        "peakSwitchStep": 7,
+        "peakMs": 2350
+      },
+      {
+        "name": "rearLeft",
+        "switches": 2,
+        "peakPink": 28,
+        "peakPinkStep": 5,
+        "peakSwitchStep": 4,
+        "peakMs": 2566.66667
+      },
+      {
+        "name": "rearRight",
+        "switches": 3,
+        "peakPink": 29,
+        "peakPinkStep": 6,
+        "peakSwitchStep": 4,
+        "peakMs": 1150
+      }
+    ],
+    "interrupted": {
+      "holds": [
+        0,
+        7,
+        23,
+        47,
+        95,
+        160,
+        280,
+        670,
+        1800
+      ],
+      "rates": [
+        {
+          "fps": 30,
+          "paths": 117,
+          "frames": 3484,
+          "disconnected": 0,
+          "centralGap": 0,
+          "edge": 0,
+          "empty": 0
+        },
+        {
+          "fps": 60,
+          "paths": 117,
+          "frames": 6552,
+          "disconnected": 0,
+          "centralGap": 0,
+          "edge": 0,
+          "empty": 0
+        }
+      ],
+      "lift0to1ms": [
+        {
+          "from": "idle",
+          "start": 700,
+          "pixels": 2,
+          "centerPixels": 0
+        },
+        {
+          "from": "sleep",
+          "start": 260,
+          "pixels": 2,
+          "centerPixels": 0
+        },
+        {
+          "from": "sleep",
+          "start": 800,
+          "pixels": 10,
+          "centerPixels": 0
+        },
+        {
+          "from": "sleep",
+          "start": 1800,
+          "pixels": 2,
+          "centerPixels": 1
+        },
+        {
+          "from": "pounce",
+          "start": 88,
+          "pixels": 4,
+          "centerPixels": 0
+        },
+        {
+          "from": "pounce",
+          "start": 162,
+          "pixels": 0,
+          "centerPixels": 0
+        },
+        {
+          "from": "pounce",
+          "start": 352,
+          "pixels": 0,
+          "centerPixels": 0
+        },
+        {
+          "from": "pounce",
+          "start": 536,
+          "pixels": 2,
+          "centerPixels": 0
+        },
+        {
+          "from": "pounce",
+          "start": 790,
+          "pixels": 0,
+          "centerPixels": 0
+        },
+        {
+          "from": "walk",
+          "start": 152,
+          "pixels": 0,
+          "centerPixels": 0
+        },
+        {
+          "from": "walk",
+          "start": 777,
+          "pixels": 82,
+          "centerPixels": 0
+        },
+        {
+          "from": "walk",
+          "start": 1840,
+          "pixels": 74,
+          "centerPixels": 0
+        },
+        {
+          "from": "walk",
+          "start": 2810,
+          "pixels": 76,
+          "centerPixels": 0
+        }
+      ]
+    }
+  }
+}
