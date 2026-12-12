@@ -9,3 +9,9 @@
 “是根据我给出的三张照片做统一的参考来绘制，不是给什么照片就生成什么姿势的形象，是根据我给的照片做统一的参考生成最终的形象”
 
 照片共同定义一只桌宠。侧卧、趴卧和不同头部角度提供结构参考，不固定为成稿姿态。重画后仍待用户确认形象，再决定下一步。
+
+## r3.1 · 交给用户审稿
+
+审核目标为 [dede5ed62016eea7ac5848f1cc78610523f3baa3](https://github.com/z-chenl/desktop_pet/commit/dede5ed62016eea7ac5848f1cc78610523f3baa3)。[手机看稿](https://raw.githubusercontent.com/z-chenl/desktop_pet/dede5ed62016eea7ac5848f1cc78610523f3baa3/docs/iterations/CAT-PIXEL/preview.png)与[透明图](https://raw.githubusercontent.com/z-chenl/desktop_pet/dede5ed62016eea7ac5848f1cc78610523f3baa3/docs/iterations/CAT-PIXEL/cat.png)对应同一份母版。
+
+Codex 自测见 [WORKLOG](WORKLOG.md)。过程中的辅助看稿用于检查轮廓和小尺寸辨识度，未取得正式 Work 报告。用户验收待定。重点为是否保留本猫神态、毛色分布和体格，以及是否认可整体手绘像素风格。

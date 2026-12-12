@@ -1,8 +1,12 @@
 # 当前状态
 
-## CAT-STUDY · 卡通形象审稿 r2
+## CAT-PIXEL · 统一角色形象稿 r3.1
 
-仅在 `art/tabby-review-r2` 归档[正脸与趴姿](iterations/CAT-STUDY/README.md)，[任务](iterations/CAT-STUDY/PLAN.md)和[自测](iterations/CAT-STUDY/WORKLOG.md)已记录。目标 `f3bfca0ca9066a64cc271d653f4948809268ee61` 已核实远端和两张图片直链。[用户验收](iterations/CAT-STUDY/REVIEW.md)待定。应用形象及 UI 保持原样。
+分支 `art/tabby-pixel-r3` 当前交付[单一像素主稿](iterations/CAT-PIXEL/README.md)。综合多张实拍确定特征，用独立坐姿展示。设计与验证提交 `dede5ed62016eea7ac5848f1cc78610523f3baa3` 已核实远端和下载重绘结果。见[任务](iterations/CAT-PIXEL/PLAN.md)、[日志](iterations/CAT-PIXEL/WORKLOG.md)与[用户更正](iterations/CAT-PIXEL/REVIEW.md)。待用户验收，应用及 UI 保持不变。
+
+## CAT-STUDY · 历史卡通形象稿 r2
+
+仅在 `art/tabby-review-r2` 归档[正脸与趴姿](iterations/CAT-STUDY/README.md)，[任务](iterations/CAT-STUDY/PLAN.md)和[自测](iterations/CAT-STUDY/WORKLOG.md)已记录。目标 `f3bfca0ca9066a64cc271d653f4948809268ee61` 已核实远端和两张图片直链。用户后续要求改为手绘像素风。应用形象及 UI 保持原样。
 
 ## M1-DESKTOP-PET · r1.1 · Cloud 交接
 
