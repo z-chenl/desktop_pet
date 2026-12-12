@@ -1,0 +1,6 @@
+Baseline 3bc2d4310d548f6de66bfb201d88d6d182f38c4c
+Replay frames with identical cursor and all FlatFrame values except head.y: 591
+Delta head.y [min, max] in 240 stage units: 15 15
+Recentered, isolated head renders, 200x200 RGBA, pixel-identical frames: 591
+9bd5102f5512ae0dfce33b821edb7f401fdac76d50e24b992399831ea8efd5ca  src/pet/flat/face.ts
+e21d0000b570febb0707e3880296bcf1a4ecc3547b17c2f5ec6048a28ecf4862  src/pet/icon.png
