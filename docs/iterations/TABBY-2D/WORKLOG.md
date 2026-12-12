@@ -207,3 +207,7 @@ node scripts/record-tabby-2d.mjs /tmp/tabby-r5
 | 回放、实窗和验证证据 | `9239e262a47bfbd17eafe821143aff5c75e87ed7` |
 
 沿用原有依赖与权限，无数据迁移。保留 r4。下步为用户视觉验收和 Work 独立审核。Windows、macOS、多显示器及长期运行留待实机验证。未合并、未发布。
+
+## r6 · 2026-12-12 · Codex 开始 E1–E3
+
+在 Cloud 核实 feature/tabby-2d 工作区干净，基线与 GitHub 同为 `778f1f3b9363194d7c692f434b85c0cd5393630b`。对照用户截图定位到胸毛下缘的一段相对直线，以及右侧嘴角端点对视线幅度和闭眼程度的依赖。计划与用户要求见 [PLAN r6](PLAN.md) 和 [REVIEW r6](REVIEW.md)。
