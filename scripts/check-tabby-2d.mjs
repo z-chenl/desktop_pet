@@ -237,6 +237,53 @@ function audit() {
     'seated posture ' + JSON.stringify(posture),
   );
 
+  // Count distinct bands along the outer forearm and the exposed flank.
+  // Omit the desk and tags so they can't hide stripes on a reaching paw.
+  const fur = canvas(240 * zoom);
+  fur.scale(zoom, zoom);
+  const markings = [1.17, 3.53, 5, 6.69].map((time) => {
+    const f = at(time);
+    fur.clearRect(0, 0, 240, 240);
+    paint(fur, { ...f, desk: 0 }, false);
+    const { data, width } = fur.getImageData(0, 0, fur.canvas.width, fur.canvas.height);
+    function count(a, b) {
+      let bands = 0,
+        inside = false;
+      const steps = Math.ceil(distance(a, b) * zoom);
+      for (let i = 0; i <= steps; i++) {
+        const x = Math.floor((a.x + ((b.x - a.x) * i) / steps) * zoom);
+        const y = Math.floor((a.y + ((b.y - a.y) * i) / steps) * zoom);
+        const k = 4 * (y * width + x);
+        const stripe = data[k] > 220 && data[k + 1] < 150 && data[k + 2] < 70 && data[k + 3] > 240;
+        if (stripe && !inside) bands++;
+        inside = stripe;
+      }
+      return bands;
+    }
+    const arms = f.arms.map((paw, i) => {
+      const root = shoulder(f, i);
+      const dx = paw.x - root.x,
+        dy = paw.y - root.y;
+      const offset = (i ? 4 : -4) / distance(root, paw);
+      const point = (t) => ({ x: root.x + dx * t + offset * dy, y: root.y + dy * t - offset * dx });
+      return count(point(0.47), point(0.81));
+    });
+    // Fixed sample lines on the 240-unit replay, clear of the arms and tail.
+    const flank =
+      time === 1.17
+        ? count({ x: 129, y: 105 }, { x: 166, y: 147 })
+        : time === 5
+          ? count({ x: 111, y: 112 }, { x: 91, y: 147 })
+          : undefined;
+    return { time, arms, flank };
+  });
+  check(
+    markings.every(
+      ({ arms, flank }) => arms.every((n) => n === 2) && (flank === undefined || flank === 3),
+    ),
+    'tabby markings ' + JSON.stringify(markings),
+  );
+
   const markers = [1.17, 3.53, 5, 6.69, 7.22].map((t) => {
     const f = at(t);
     return {
@@ -328,6 +375,7 @@ function audit() {
       bibSpike,
       neck,
       posture,
+      markings,
       markers,
       travel,
       planted,

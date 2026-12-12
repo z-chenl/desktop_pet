@@ -104,6 +104,37 @@ function haunch(f: FlatFrame, i: number) {
     pad: toe(0, 6 + hang * 3),
   };
 }
+
+// Attach the roots of the markings to the same cubic that runs from
+// cheek to haunch. The near flank rolls away as the cat leans left.
+function flankMarks(c: Ctx, f: FlatFrame, h: ReturnType<typeof haunch>) {
+  const { s, neck, upper, flank, thigh } = h;
+  const roll = s < 0 ? 1.45 * f.lean : 0.45 * (1 - f.lean);
+  c.save();
+  c.globalAlpha *= 0.9 * (1 - f.loose);
+  function stripe(u: number, length: number, width: number) {
+    const t = 1 - u;
+    const edge = (axis: 'x' | 'y') =>
+      t ** 3 * neck[axis] +
+      3 * t * t * u * upper[axis] +
+      3 * t * u * u * flank[axis] +
+      u ** 3 * thigh[axis];
+    c.save();
+    c.translate(edge('x') + s * length * roll, edge('y'));
+    c.scale(s * length, width);
+    patch(
+      c,
+      'M0.5 -1.1 C-0.06 -0.6 -0.43 0.22 -0.90 0.58 C-1.12 0.85 -1 1.22 -0.75 1.15 Q-0.22 1.04 0.5 0.02Z',
+      band,
+    );
+    c.restore();
+  }
+  stripe(0.51, 12, 6.5);
+  stripe(0.73, 16, 7);
+  stripe(0.95, 10, 5.5);
+  c.restore();
+}
+
 function body(c: Ctx, f: FlatFrame) {
   const a = haunch(f, 0),
     b = haunch(f, 1);
@@ -122,18 +153,12 @@ function body(c: Ctx, f: FlatFrame) {
   const contour = patch(c, d, coat);
   c.save();
   c.clip(contour);
-  for (const { s, foot, thigh } of [a, b]) {
+  for (const h of [a, b]) {
+    flankMarks(c, f, h);
+    const { s, foot } = h;
     c.save();
     c.translate(foot.x, foot.y);
     c.scale(s, 1);
-    const dx = (thigh.x - foot.x) * s;
-    const dy = thigh.y - foot.y;
-    c.save();
-    c.globalAlpha *= 1 - f.loose;
-    // The near-side stripe rolls out of view behind the supporting leg.
-    const wrap = s < 0 ? 20 * f.lean : 0;
-    patch(c, `M${dx + 3 + wrap} ${dy - 14 + 6 * f.asleep} q-17 3 -18 8 q1 5 20 1Z`, band);
-    c.restore();
     patch(c, 'M-11 -1 C-9 -9 8 -9 11 -2 L13 11 L-11 11Z', milk);
     c.save();
     c.globalAlpha *= 1 - f.loose;
@@ -244,6 +269,17 @@ function arm(c: Ctx, f: FlatFrame, i: number, torso: Path2D) {
   c.fill(full);
   c.save();
   c.clip(full);
+  // Track the curved centre of the foreleg, between the shoulder and
+  // the white sock. Shorten the spacing as the paw folds back.
+  const u = 0.65;
+  c.save();
+  c.translate(2 * u * (1 - u) * bend, len * u);
+  c.rotate(Math.atan2(2 * (2 * u - 1) * bend, len));
+  c.scale(side, Math.min(1, len / 68));
+  c.globalAlpha *= 0.9;
+  patch(c, 'M13 -10 Q5 -5 -3 -6.5 C-5.4 -6.9 -5.5 -4.1 -2 -2.6 Q4 0 13 -4Z', band);
+  patch(c, 'M12 0 Q6 4.5 -1 3.5 C-4 3 -3 6 0 7 Q6 9 12 5Z', band);
+  c.restore();
   c.translate(0, len);
   c.rotate(turn);
   patch(c, 'M-16 -2 Q0 -13 16 -2 L16 12 L-16 12Z', milk);
