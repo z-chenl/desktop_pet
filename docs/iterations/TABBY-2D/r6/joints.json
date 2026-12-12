@@ -1,0 +1,31 @@
+{
+  "size": 240,
+  "radius": 3,
+  "alpha": 128,
+  "groups": {
+    "replay": 591,
+    "actions": 1015,
+    "interrupted": 472,
+    "keys": 1150
+  },
+  "poses": {
+    "idle": 1881,
+    "groom": 178,
+    "sleep": 80,
+    "wake": 60,
+    "stretch": 68,
+    "rub": 63,
+    "sulk": 55,
+    "focus": 30,
+    "peek": 68,
+    "walk": 242,
+    "offer": 112,
+    "pounce": 66,
+    "lift": 157,
+    "land": 168
+  },
+  "keys": 55,
+  "tested": 3228,
+  "failed": 0,
+  "failures": []
+}

@@ -1,0 +1,3 @@
+Baseline 778f1f3b9363194d7c692f434b85c0cd5393630b
+Same cursor and all FlatFrame values: 591
+Head renders outside muzzle in local coordinates, 200x200 RGBA, pixel-identical frames: 591
