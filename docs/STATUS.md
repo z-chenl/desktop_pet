@@ -1,5 +1,12 @@
 # 当前状态
 
+## PET-MOTION · r2 · 三个核心动作待验收
+
+`feature/pet-motion-r2` 已完成 P0–P3，保留 r3.3 像素母版。[手机演示](iterations/PET-MOTION-R2/DEMO.md) · [范围](iterations/PET-MOTION-R2/PLAN.md) · [用户决定与复核](iterations/PET-MOTION-R2/REVIEW.md) · [问题与测试记录](iterations/PET-MOTION-R2/WORKLOG.md)。
+
+- 实现 `c7fddf92c90c168b762549ea5cab249d8095131b`，含对比动图、慢放、逐帧审计和实窗记录的完整复核目标 `7e7085554b6752375a181ab2ff6ab8005fdb260a`，均已核实 GitHub 远程分支指针。
+- 115 项测试、两套构建、Linux Electron 三档尺寸通过。等待用户观察单爪拍球、悬空拖动和落地缓冲，以及外部 Work 复核。Windows、多屏与性能待实机验证。其余 11 个动作仍沿用 r1。未合并、未发布，既有安装包不包含本次实验。
+
 ## PET-MOTION · r1 · 动作校对
 
 在 `feature/pet-motion-r1` 接入 r3.3，调整 14 种动作及点击遮罩。[手机演示](iterations/PET-MOTION/DEMO.md) · [计划](iterations/PET-MOTION/PLAN.md) · [用户决定与复核](iterations/PET-MOTION/REVIEW.md) · [测试与交接](iterations/PET-MOTION/WORKLOG.md)。
