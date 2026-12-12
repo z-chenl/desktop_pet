@@ -213,33 +213,7 @@ function patch(changes: Partial<PetState['settings']>) {
 <template>
   <main class="pocket" :aria-busy="busy">
     <header class="brand">
-      <svg width="48" height="42" viewBox="0 0 56 48" aria-hidden="true">
-        <g stroke="#5d382a" stroke-linejoin="round" stroke-linecap="round" stroke-width="2">
-          <path
-            fill="#ffa850"
-            d="M8 21Q6 9 10 4Q14 3 22 11Q28 9 34 11Q43 2 46 5Q49 9 48 21C58 36 41 42 28 42S-2 36 8 21Z"
-          />
-          <path
-            fill="#fff7e7"
-            stroke="none"
-            d="M10 35Q18 36 23 27Q28 22 33 27Q38 36 46 35Q28 46 10 35Z"
-          />
-          <path
-            fill="none"
-            stroke="#d76a2a"
-            stroke-width="2.7"
-            d="M23 14L24 17M28 13V18M33 14L32 17M9 26l3 1M47 26l-3 1"
-          />
-          <path
-            fill="none"
-            d="M16 26q3-4 6 0M34 26q3-4 6 0M25 31q2 2 3-1q1 3 3 1M27 29h2M3 40H53"
-          />
-          <path
-            fill="#fff7e7"
-            d="M11 41C11 33 22 33 22 41C22 46 11 46 11 41ZM34 41C34 33 45 33 45 41C45 46 34 46 34 41Z"
-          />
-        </g>
-      </svg>
+      <img src="./icon.png" width="46" height="46" alt="" />
       <h1>橘猫小屋</h1>
       <button class="subtle" @click="closePanel">收起</button>
     </header>

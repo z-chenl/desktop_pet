@@ -18,6 +18,7 @@ import { clearState, defaults, patchSettings, readState, saveState } from './sto
 import { validMask } from './mask.ts';
 import { step, tick } from './tasks.ts';
 import { anchor, dragged, isDrag, petBounds } from './geometry.ts';
+import { Attention } from './studio/attention.ts';
 import type {
   Command,
   Cue,
@@ -57,6 +58,7 @@ function start() {
   let page: Page = 'note';
   let pendingAlarm: number | undefined;
   let lastPoint: Point | undefined;
+  const attention = new Attention();
   let ignoring: boolean | undefined;
   let gesture:
     { origin: Electron.Rectangle; start: Point; moving: boolean; since: number } | undefined;
@@ -182,6 +184,11 @@ function start() {
       panelReady = false;
       panel = undefined;
     });
+    panel.webContents.on('before-input-event', (_event, { type }) => {
+      if (quitting || !panelReady || !surfaceReady || blocked() || gesture) return;
+      const tap = attention.panelInput(performance.now(), type);
+      if (tap) send(surface, tap);
+    });
     panel.webContents.on('render-process-gone', () => panel?.destroy());
     panel.once('ready-to-show', () => panel?.show());
     void panel.loadFile(index, { hash: 'panel' }).catch(() => {
@@ -202,6 +209,7 @@ function start() {
     return !blocked() && !data.settings.quiet;
   }
   function reposition() {
+    attention.reset();
     if (!areas().length) return;
     logical = bounds();
     surface.setBounds(logical);
@@ -308,6 +316,11 @@ function start() {
     const change = (patch: Partial<Settings>) => operate({ type: 'settings', patch });
     return [
       { label: '摸摸橘猫', enabled: !blocked(), click: () => cue('pet') },
+      {
+        label: '演示双爪敲键',
+        enabled: !blocked() && !focus,
+        click: () => send(surface, { type: 'keyDemo' }),
+      },
       { label: '逗猫 · 毛线球', enabled: !focus && !blocked(), click: () => cue('play') },
       { type: 'separator' },
       { label: '猫爪便签', click: () => openPanel('note') },
@@ -380,6 +393,7 @@ function start() {
     }
     const { moving, origin } = gesture;
     gesture = undefined;
+    attention.reset();
     lastPoint = undefined;
     if (cancel) {
       if (moving) {
@@ -410,15 +424,19 @@ function start() {
   }
   function pointLoop() {
     if (quitting || !surfaceReady || surface.isDestroyed() || blocked()) return;
-    if (nativeShape && !gesture) return;
-    // Only send coordinates inside our window. Never store pointer history.
+    const now = performance.now();
+    if (nativeShape && !gesture && !attention.due(now)) return;
     const pointer = screen.getCursorScreenPoint();
     if (gesture) {
-      if (performance.now() - gesture.since > 60000) endDrag(true);
+      if (now - gesture.since > 60000) endDrag(true);
       else moveDrag(pointer);
       return;
     }
-    const b = surface.getBounds();
+    // Only a coarse look direction can leave this function for outside points.
+    const b = nativeShape ? logical : surface.getBounds();
+    const gaze = attention.gaze(now, pointer, b);
+    if (gaze) send(surface, gaze);
+    if (nativeShape) return;
     const x = pointer.x - b.x,
       y = pointer.y - b.y;
     if (x < 0 || y < 0 || x >= b.width || y >= b.height) {
@@ -529,6 +547,7 @@ function start() {
   powerMonitor.on('lock-screen', () => {
     locked = true;
     endDrag(true);
+    attention.reset();
     ignore(true);
     updateSurface();
   });

@@ -78,10 +78,10 @@ export function silhouette() {
   ctx.clearRect(0, 0, width, height);
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  // Same nearest-neighbour scaling as the full-window pixel stage.
+  // Match the antialiased edges of the 3D canvas at the current window size.
   const cat = document.querySelector<HTMLCanvasElement>('.cat canvas');
   if (cat) {
-    ctx.imageSmoothingEnabled = false;
+    ctx.imageSmoothingEnabled = true;
     ctx.drawImage(cat, 0, 0, width, height);
   }
   const ball = document.querySelector('.ball')?.getBoundingClientRect();

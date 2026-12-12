@@ -38,6 +38,7 @@ await buildUi({
   build: { outDir: '../../dist/pet/ui', emptyOutDir: true },
 });
 await copyFile('src/pet/icon.png', `${output}/icon.png`);
+await copyFile('node_modules/three/LICENSE', `${output}/THREE-LICENSE.txt`);
 const manifest = {
   name: 'orange-cat-pet',
   productName: 'Orange Cat',

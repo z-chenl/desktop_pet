@@ -124,6 +124,10 @@ export class CatBehavior {
       }
     }
   }
+  activity(now: number) {
+    if (this.pose === 'sleep' || this.pose === 'walk' || this.pose === 'groom') this.rest(now);
+    if (this.pose === 'idle') this.until = Math.max(this.until, now + 12500);
+  }
   advance(now: number) {
     if (this.playing && now >= this.playingUntil) this.closeToy(now);
     if (now < this.until) return;

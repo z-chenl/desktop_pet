@@ -1,26 +1,38 @@
 <script setup lang="ts">
-import { computed, shallowRef, onUnmounted, nextTick } from 'vue';
+import { computed, ref, shallowRef, onUnmounted, nextTick } from 'vue';
 import Cat from './Cat.vue';
+import { Purr } from './studio/purr.ts';
+import { Director } from './studio/director.ts';
 import { CatBehavior, frameRate } from './behavior.ts';
 import { FrameClock } from './frame-clock.ts';
 import { catHit, silhouette } from './mask.ts';
-import { DragSway, stageSize, toyAt } from './motion.ts';
+import { DragSway } from './motion.ts';
+import { stageSize, toyAt } from './animation/curves.ts';
 import { leftMs } from './tasks.ts';
 import type { SurfaceState, Point, Cue } from './contracts.ts';
+
+const cat = ref<InstanceType<typeof Cat>>();
+const animation = new Director();
+const purr = new Purr();
+function petting(active: boolean) {
+  animation.touch(active, performance.now());
+  purr.set(active && !state.value?.settings.quiet);
+}
 
 const pet = window.pet;
 const state = shallowRef<SurfaceState>();
 const brain = new CatBehavior(performance.now());
 const sway = new DragSway();
 const frame = shallowRef({
-  sway: 0,
-  time: 0,
-  elapsed: 0,
-  liftDuration: 0,
-  pose: brain.pose,
-  playing: false,
+  ...animation.sample({
+    time: 0,
+    sway: 0,
+    elapsed: 0,
+    liftDuration: 0,
+    pose: brain.pose,
+    playing: false,
+  }),
   line: '',
-  heart: false,
 });
 const clock = new FrameClock(window, draw);
 let revision = 0;
@@ -57,18 +69,23 @@ function hitTest() {
 function draw() {
   const stamp = ++revision;
   const s = state.value;
-  if (!s || s.settings.hidden || s.locked || document.hidden) return clock.stop();
+  if (!s || s.settings.hidden || s.locked || document.hidden) {
+    purr.set(false);
+    animation.reset();
+    return clock.stop();
+  }
   const now = performance.now();
   brain.advance(now);
   frame.value = {
-    sway: sway.sample(brain.pose, now, brain.lift ? window.screenX : 0),
-    time: now,
-    elapsed: now - brain.since,
-    liftDuration: brain.liftDuration,
-    pose: brain.pose,
-    playing: brain.playing,
+    ...animation.sample({
+      sway: sway.sample(brain.pose, now, brain.lift ? window.screenX : 0),
+      time: now,
+      elapsed: now - brain.since,
+      liftDuration: brain.liftDuration,
+      pose: brain.pose,
+      playing: brain.playing,
+    }),
     line: now < expires && brain.pose !== 'land' ? message : '',
-    heart: brain.pose === 'rub' && now - brain.since < 950,
   };
   void nextTick(() => {
     // Multiple cues can arrive before Vue paints. Publish only the final mask.
@@ -76,11 +93,15 @@ function draw() {
     if (s.nativeShape) pet.shape(silhouette());
     else hitTest();
   });
-  clock.schedule(frameRate(brain.pose, brain.playing), now);
+  const pace = frameRate(brain.pose, brain.playing);
+  const moving = animation.busy(now) || (brain.pose === 'sleep' && frame.value.elapsed < 1100);
+  const fps = moving ? Math.max(30, pace) : pace;
+  clock.schedule(cat.value?.mode === 'software' ? Math.min(fps, 30) : fps, now);
 }
 function react(cue: Cue) {
   if (blocked(state.value)) return;
   const now = performance.now();
+  if (cue === 'cancelGesture' || cue === 'lift') petting(false);
   brain.cue(cue, now);
   // An aborted pointer gesture or a tap during touchdown must not erase an alarm.
   if (cue === 'cancelGesture' || (brain.pendingOffer && cue !== 'alarm')) return draw();
@@ -129,6 +150,11 @@ const dispose = pet.subscribe((event) => {
       brain.dismissPendingOffer();
     }
     state.value = s;
+    if (reset) {
+      animation.reset();
+      purr.set(false);
+    }
+    if (s.settings.quiet) purr.set(false);
     brain.configure(t?.kind === 'focus' && t.phase === 'running', s.settings.roam, now);
     if (reset) {
       held = undefined;
@@ -138,9 +164,25 @@ const dispose = pet.subscribe((event) => {
       sway.sample(brain.pose, now, 0);
     }
     draw();
+  } else if (event.type === 'keyDemo') {
+    if (blocked(state.value) || brain.lift || brain.pose === 'land') return;
+    const now = performance.now();
+    brain.closeToy(now);
+    brain.activity(now);
+    animation.demo(now);
+    draw();
   } else if (event.type === 'cue') {
     if (event.cue === 'cancelGesture') held = undefined;
     react(event.cue);
+  } else if (event.type === 'gaze' || event.type === 'tap') {
+    if (blocked(state.value) || brain.lift || document.hidden) return;
+    const now = performance.now();
+    const sleeping = brain.pose === 'sleep';
+    const wake = !animation.busy(now) || sleeping;
+    brain.activity(now);
+    if (event.type === 'gaze') animation.gaze(event.x, event.y, now);
+    else if (!brain.playing) animation.strike(now);
+    if (wake) draw();
   } else if (event.type === 'point') {
     // Always resynchronize after a native resize or a tray action.
     hit = undefined;
@@ -150,13 +192,26 @@ const dispose = pet.subscribe((event) => {
 });
 function down(event: PointerEvent) {
   if (event.button !== 0 || held !== undefined || !catHit(event.clientX, event.clientY)) return;
+  if (blocked(state.value)) return;
+  const item = cat.value?.pick(event.clientX, event.clientY);
+  const time = performance.now();
+  brain.activity(time);
+  if (item && item !== 'head' && item !== 'body') {
+    if (item === 'mouse') animation.click(time);
+    else animation.strike(time, item);
+    draw();
+    return;
+  }
+  if (item === 'head') petting(true);
   (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
   held = event.pointerId;
   pet.intent('down', { x: event.screenX, y: event.screenY });
+  draw();
 }
 function end(event: PointerEvent, cancel = false) {
   if (held !== event.pointerId) return;
   held = undefined;
+  petting(false);
   pet.intent(cancel ? 'cancel' : 'up', { x: event.screenX, y: event.screenY });
 }
 function mouse(event: MouseEvent) {
@@ -186,6 +241,7 @@ onUnmounted(() => {
   document.removeEventListener('visibilitychange', draw);
   revision++;
   clock.stop();
+  purr.dispose();
   dispose();
 });
 </script>
@@ -196,30 +252,16 @@ onUnmounted(() => {
     <div
       class="cat"
       :data-pose="frame.pose"
+      :data-strikes="animation.strikes"
+      :data-petting="animation.petting"
       @pointerdown="down"
       @pointerup="end($event)"
       @lostpointercapture="end($event, true)"
       @pointercancel="end($event, true)"
       @dragstart.prevent
     >
-      <Cat :frame="frame" />
+      <Cat ref="cat" :frame="frame" />
     </div>
-    <svg
-      v-if="frame.heart"
-      class="heart"
-      :style="{
-        bottom: 66 + frame.elapsed / 60 + '%',
-        opacity: Math.min(1, (950 - frame.elapsed) / 350),
-      }"
-      viewBox="0 0 24 24"
-    >
-      <path
-        d="M12 21Q-3 10 4 5Q8 2 12 7Q16 2 20 5Q27 10 12 21"
-        fill="#f78068"
-        stroke="#8e4936"
-        stroke-width="1.5"
-      />
-    </svg>
     <button
       v-if="state.hasNote || state.timer"
       type="button"
@@ -248,26 +290,21 @@ onUnmounted(() => {
     </button>
     <template v-if="frame.playing">
       <button aria-label="扑毛线球" type="button" class="ball" :style="toyStyle" @click="toss">
-        <svg viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true">
-          <circle cx="12" cy="12" r="12" fill="#204744" />
-          <circle cx="12" cy="12" r="10.5" fill="#56c5a8" />
-          <g :transform="'rotate(' + toy.angle + ' 12 12)'">
-            <path d="M2 11H6V9H9V7H13V5H16V3H18V6H16V8H12V10H8V12H5V14H2Z" fill="#2a8a81" />
+        <svg viewBox="0 0 24 24" shape-rendering="geometricPrecision" aria-hidden="true">
+          <circle cx="12" cy="12" r="11.4" fill="#44958c" stroke="#325554" stroke-width="1.1" />
+          <circle cx="11" cy="10" r="9" fill="#67c4b3" />
+          <g :transform="'rotate(' + toy.angle + ' 12 12)'" fill="none" stroke-linecap="round">
             <path
-              d="M3 16H6V14H10V12H13V10H17V8H21V10H18V12H14V14H11V16H7V18H4Z M13 15H15V17H17V20H15V18H13Z M17 13H19V15H21V17H19V16H17Z M8 6H6V4H9V5H11V7H8Z"
-              fill="#297675"
+              d="M3 13Q10 12 14 3M4 16Q13 14 17 4M7 19Q14 18 20 7M4 8Q11 5 18 12M4 6Q15 4 20 11"
+              stroke="#39867e"
+              stroke-width="1.25"
             />
             <path
-              d="M5 12H8V10H12V8H16V7H18V9H15V10H13V12H9V13H5Z M9 17H11V19H13V21H11V20H9Z"
-              fill="#88e4c3"
+              d="M7 5Q11 2 15 5M5 9Q6 8 8 8M7 15Q10 15 12 12"
+              stroke="#b6f5df"
+              stroke-width="1.3"
             />
           </g>
-          <path
-            d="M2 14L5 17L9 19H16L20 16L22 12L21 17L17 21L12 23L7 21L3 18Z"
-            fill="#154841"
-            opacity=".42"
-          />
-          <path d="M5 7H7V5H10V7H8V8H5Z M4 9H6V11H4Z" fill="#d9ffde" />
         </svg>
       </button>
       <button type="button" aria-label="收起玩具" class="stow" @click="putAway">收起</button>
@@ -297,7 +334,7 @@ onUnmounted(() => {
   display: block;
   width: 100%;
   height: 100%;
-  image-rendering: pixelated;
+  image-rendering: auto;
 }
 button {
   position: absolute;
@@ -333,11 +370,7 @@ button svg {
   width: 18px;
   box-shadow: 0 0 0 1px white;
 }
-.heart {
-  position: absolute;
-  left: 7%;
-  width: 10%;
-}
+
 .speech,
 .stow {
   position: absolute;

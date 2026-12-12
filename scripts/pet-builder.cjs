@@ -5,7 +5,14 @@ const { join, resolve } = require('node:path');
 const { listPackage } = require('@electron/asar');
 const { version } = require('electron/package.json');
 
-const required = ['package.json', 'main.js', 'preload.cjs', 'icon.png', 'ui/index.html'];
+const required = [
+  'package.json',
+  'main.js',
+  'preload.cjs',
+  'icon.png',
+  'THREE-LICENSE.txt',
+  'ui/index.html',
+];
 
 // An optional local mirror contains the *original* Electron x64 release ZIPs.
 // Verify them against the locked npm package before handing them to the builder.

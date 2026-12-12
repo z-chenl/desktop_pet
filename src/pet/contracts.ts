@@ -50,6 +50,9 @@ export type PetEvent =
   | { type: 'surface'; state: SurfaceState }
   | { type: 'panel'; state: PetState; page?: Page }
   | { type: 'point'; point: Point }
+  | { type: 'gaze'; x: number; y: number }
+  | { type: 'tap' }
+  | { type: 'keyDemo' }
   | { type: 'cue'; cue: Cue };
 export type Intent =
   'down' | 'up' | 'cancel' | 'menu' | 'note' | 'timer' | 'settings' | 'hit' | 'miss';

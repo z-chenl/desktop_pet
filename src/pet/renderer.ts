@@ -1,6 +1,5 @@
 import { createApp, h, shallowRef, ref } from 'vue';
 import type { Command, Page, PetState } from './contracts.ts';
-import Surface from './Surface.vue';
 import Panel from './Panel.vue';
 
 if (location.hash === '#panel') {
@@ -27,6 +26,8 @@ if (location.hash === '#panel') {
         : null,
   }).mount('#app');
 } else {
+  // Opening a note or settings must not initialize the 3D engine.
+  const { default: Surface } = await import('./Surface.vue');
   createApp(Surface).mount('#app');
 }
 window.pet.ready();
