@@ -166,3 +166,7 @@ node scripts/record-tabby-2d.mjs /tmp/tabby-r4
 | 回放、实窗与验证证据 | `4ecba143fb32ba567789fa20587e2938440b2d9e` |
 
 旧版材料保留在 r3。用户视觉验收与 Work 独立审核待完成。Windows、macOS 真机、多屏和长期资源使用待后续验证。未新增依赖或权限，未迁移数据、合并或发布。
+
+## r5 · 2026-12-12 · Codex 开始 D1–D3
+
+Cloud 中核实 feature/tabby-2d 工作区干净，本地与远程均为 `3bc2d4310d548f6de66bfb201d88d6d182f38c4c`。回看上一版的侧倾、敲键和悬空帧，握鼠标一侧的肩点往下移动，躯干又向内收，导致下巴和前腿之间形成明显凹口。原有的像素连通检查无法反映轮廓是否自然。见 [PLAN r5](PLAN.md) 和 [用户要求](REVIEW.md)。
