@@ -1,6 +1,24 @@
 # Desktop_pet · 橘猫桌宠
 
-面向少数朋友的本地橘猫桌宠项目。目前可用的源码是 **M0 离线人格验证工作台**（`0.1.0-alpha.1`）。可以编辑草稿、发布人格快照、管理各朋友的记忆，并用已准备好的本机模型试聊。完整桌宠、正式橘猫素材和朋友安装包仍待实现与验收。[当前状态](docs/STATUS.md)
+一只住在桌面上的橘猫。点它会蹭手，睡着后会先醒一会儿。按住拖到合适的位置，右键拿出毛线球，或者把一件想记住的事交给它。M1 支持一张本地便签、专注和提醒，无需模型。当前分支是待 Windows 实机验收的试用版。
+
+[![橘猫互动动画节选](docs/iterations/M1-DESKTOP-PET/preview.webp)](docs/iterations/M1-DESKTOP-PET/DEMO.md)
+
+[60 秒演示及实际窗口](docs/iterations/M1-DESKTOP-PET/DEMO.md) · [Windows 试用与备份](docs/iterations/M1-DESKTOP-PET/RUNBOOK.md) · [验证记录](docs/iterations/M1-DESKTOP-PET/EVIDENCE.md) · [当前状态](docs/STATUS.md)
+
+## 启动橘猫
+
+使用 Node.js 24 和 npm 11。第一次安装需要联网获取依赖。已安装依赖时从第二条命令开始。
+
+```sh
+npm ci
+npm run dev:pet
+```
+
+- 右键猫身打开便签、计时、玩具或设置。找不到猫时，右键托盘图标选择「回到主屏」。关闭面板会保留计时，完全退出请用托盘菜单。
+- `npm run check` 检查类型、测试和两套生产构建。`npm run package:pet:win` 构建未签名的 Windows x64 ZIP，输出在 `release/pet/`。不在 Git 中提交安装包。
+- 便签和计时以明文留在本机。设备休眠或应用退出时不会唤醒设备，到期事项恢复后可查看。请勿用于关键闹钟。
+- 下方 M0 人格验证工作台有独立入口和数据。桌宠当前使用固定短句，个人语气实验保留到后续阶段。
 
 ## 启动工作台
 
