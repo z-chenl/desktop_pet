@@ -276,8 +276,19 @@ async function expiredFocus() {
     file,
     JSON.stringify({ tasks: { note, timer, nextId: 24 }, settings, position: null }),
   );
-  await launch();
-  await open('timer');
+  // Let the first durable transition fail. The automatic retry must clear
+  // the temporary warning without needing a reset or a second launch.
+  fs.chmodSync(dir, 0o500);
+  try {
+    await launch();
+    panel = await windowFor('#panel');
+    await panel.getByText(/无法保存到期状态/).waitFor();
+    assert.equal(persisted().timer.phase, 'running');
+  } finally {
+    fs.chmodSync(dir, 0o700);
+  }
+  await panel.getByText(/无法保存到期状态/).waitFor({ state: 'hidden', timeout: 9000 });
+  await click('计时');
   await btn('休息 5 分钟').waitFor();
   assert.equal(persisted().timer.phase, 'due');
   assert(!/伸个懒腰|专注完成/.test(await surface.locator('body').innerText()));
@@ -315,6 +326,9 @@ async function storageFailures() {
   const copies = fs.readdirSync(dir).filter((n) => n.includes('corrupt'));
   assert.equal(copies.length, 1);
   assert.equal(fs.readFileSync(path.join(dir, copies[0]), 'utf8'), broken);
+  await panel.getByRole('switch', { name: '勿扰模式' }).click();
+  await panel.getByRole('switch', { name: '勿扰模式', checked: true }).waitFor();
+  assert.equal(await panel.getByText(/桌宠数据损坏/).count(), 1);
   await clear();
   assert.equal(fs.readdirSync(dir).length, 0);
   await click('便签');

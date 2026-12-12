@@ -47,7 +47,8 @@ const prefs = {
 function start() {
   const initial = readState(dataDir);
   let data = initial.data;
-  let warning = initial.warning;
+  let recoveryWarning = initial.warning;
+  let positionFailed = false;
   let revision = 0;
   let locked = false;
   let surfaceReady = false;
@@ -61,6 +62,11 @@ function start() {
     { origin: Electron.Rectangle; start: Point; moving: boolean; since: number } | undefined;
   let quitting = false;
   let retrySaveAt = 0;
+  function storageWarning() {
+    if (retrySaveAt) return '无法保存到期状态，请检查磁盘和权限。';
+    if (positionFailed) return '无法记住位置，请检查磁盘和权限。';
+    return recoveryWarning;
+  }
 
   // Prevent Chromium from attempting its own dictionary download at startup.
   session.defaultSession.setSpellCheckerDictionaryDownloadURL(
@@ -138,7 +144,12 @@ function start() {
     if (panelReady)
       send(panel, {
         type: 'panel',
-        state: { tasks: data.tasks, settings: data.settings, revision, storageWarning: warning },
+        state: {
+          tasks: data.tasks,
+          settings: data.settings,
+          revision,
+          storageWarning: storageWarning(),
+        },
         page: requested,
       });
   }
@@ -208,8 +219,10 @@ function start() {
     const old = data;
     if (reset) {
       clearState(dataDir);
-      warning = '';
+      recoveryWarning = '';
     } else saveState(dataDir, next);
+    retrySaveAt = 0;
+    positionFailed = false;
     data = next;
     revision++;
     if (data.settings !== old.settings || reset) applySettings();
@@ -228,7 +241,6 @@ function start() {
       publish({ ...data, tasks });
     } catch {
       retrySaveAt = now + 5000;
-      warning = '无法保存到期状态，请检查磁盘和权限。';
       updatePanel();
       updateTray();
       return;
@@ -330,7 +342,7 @@ function start() {
   }
   function updateTray() {
     tray.setToolTip(
-      warning
+      storageWarning()
         ? '橘猫 · 请查看设置'
         : data.tasks.timer?.phase === 'due'
           ? '橘猫 · 到时间了'
@@ -376,12 +388,17 @@ function start() {
       }
       cue('cancelGesture');
     } else if (moving) {
-      const next = { ...data, position: anchor(logical) };
+      // Keep the new anchor in memory so the next successful save can include
+      // it even when a temporary disk problem prevents writing on drop.
+      data = { ...data, position: anchor(logical) };
+      const previous = positionFailed;
       try {
-        saveState(dataDir, next);
-        data = next;
+        saveState(dataDir, data);
+        positionFailed = false;
       } catch {
-        warning = '无法记住位置，请检查磁盘和权限。';
+        positionFailed = true;
+      }
+      if (positionFailed !== previous) {
         updatePanel();
         updateTray();
       }
@@ -559,7 +576,7 @@ function start() {
     dialog.showErrorBox('橘猫桌宠', '无法加载橘猫，请检查应用是否完整。');
     app.exit(1);
   });
-  if (warning) openPanel('settings');
+  if (storageWarning()) openPanel('settings');
   const timer = setInterval(tickClock, 500);
   const pointer = setInterval(pointLoop, 16);
   app.on('will-quit', () => {
