@@ -321,17 +321,18 @@ export class Director {
         4 * peek +
         3 * gait +
         stretch * 8,
+      // Rest the chin on the shoulders. Keep the sleeping height at 130.
       y:
-        70 +
+        85 +
         6.4 * typing +
         nod * 3 +
         breath * 1.05 +
         pet * 5 +
-        asleep * 60 -
+        asleep * 45 -
         15 * lift +
         squash * 12 +
-        stretch * 22 +
-        grooming * 10 +
+        stretch * 16 +
+        grooming * 7 +
         reach * 7 +
         focus * 4 -
         peek * 8 -

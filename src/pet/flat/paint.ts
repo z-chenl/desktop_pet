@@ -7,8 +7,8 @@ type Ctx = CanvasRenderingContext2D;
 const pt = (x: number, y: number) => ({ x, y });
 const pair = ({ x, y }: Point) => x + ' ' + y;
 
-// The sitting bones stay planted while the neck carries most of the lean.
-// Shoulders and markings are sampled from the same flexible centre line.
+// Both shoulders and the bib turn together above the planted haunches.
+const shoulderLevel = 0.23;
 export function spine(f: FlatFrame, u: number) {
   const t = 1 - u;
   return pt(
@@ -17,11 +17,13 @@ export function spine(f: FlatFrame, u: number) {
   );
 }
 export function shoulder(f: FlatFrame, i: number) {
-  // The weight-bearing shoulder slides down the chest as the cat leans.
-  const lean = i ? 0 : f.lean;
-  const p = spine(f, 0.18 + lean * 0.23);
+  // Keep the shoulder sockets together under the cheeks, even on a deep lean.
+  const p = spine(f, shoulderLevel);
   const side = i ? 1 : -1;
-  return pt(p.x + side * (11.5 + f.asleep * 3) - lean * 9, p.y - side * 2 * f.lean - 6 * f.asleep);
+  return pt(
+    p.x + side * (14 + f.asleep * 2 + f.loose) - f.lean * 2.5,
+    p.y - side * 1.5 * f.lean - 5 * f.asleep,
+  );
 }
 
 function tail(c: Ctx, f: FlatFrame) {
@@ -67,15 +69,17 @@ function haunch(f: FlatFrame, i: number) {
   const foot = f.feet[i]!;
   const hang = f.loose;
   const hip = spine(f, 0.72);
-  const chest = spine(f, 0.36);
+  const chest = spine(f, 0.28);
   const thigh = pt(
-    f.base.x * 0.7 + hip.x * 0.3 + s * (43 - 12 * hang + f.squash * 3),
+    f.base.x * 0.7 + hip.x * 0.3 + s * (45 - 13 * hang + f.squash * 3),
     f.base.y - 25 - 3 * f.asleep,
   );
   const toe = (x: number, y: number) => pt(foot.x + s * x, foot.y + y);
+  // Broaden the upper back on the outside of the lean. During sleep
+  // the back rounds up behind the lowered head.
   const upper = pt(
-    chest.x + s * (28 - 2 * hang - (i === 0 ? 18 * f.lean : 0)),
-    chest.y - 19 * f.asleep - 7 * f.lean * s,
+    chest.x + s * (38 - 5 * hang + 6 * f.lean),
+    chest.y - 29 * f.asleep - (i ? 19 * f.lean : 0),
   );
   const edge = toe(9 - 0.5 * hang, -2);
   const outer = toe(9, 6 + hang * 3);
@@ -88,8 +92,8 @@ function haunch(f: FlatFrame, i: number) {
     edge,
     outer,
     inner,
-    neck: pt(f.head.x + s * 23, f.head.y + 4),
-    flank: pt(thigh.x, thigh.y - 14),
+    neck: pt(f.head.x + s * 23, f.head.y + 5 - 26 * f.asleep),
+    flank: pt(thigh.x, thigh.y - 22 + 10 * f.asleep),
     round: pt(thigh.x, thigh.y + 14),
     calf: pt(edge.x + s * (0.4 + hang), edge.y - 5 - 13 * hang),
     heel: toe(-9, -2),
@@ -124,7 +128,9 @@ function body(c: Ctx, f: FlatFrame) {
     const dy = thigh.y - foot.y;
     c.save();
     c.globalAlpha *= 1 - f.loose;
-    patch(c, `M${dx + 3} ${dy - 14} q-22 5 -22 11 q3 4 23 -1Z`, band);
+    // The near-side stripe rolls out of view behind the supporting leg.
+    const wrap = s < 0 ? 20 * f.lean : 0;
+    patch(c, `M${dx + 3 + wrap} ${dy - 14 + 6 * f.asleep} q-17 3 -18 8 q1 5 20 1Z`, band);
     line(c, 'M-9 -2 C-9 -13 -8 -20 0 -22', '#b55c27', 1.28);
     c.restore();
     patch(c, 'M-11 -2 C-9 -10 8 -10 11 -3 L13 11 L-11 11Z', milk);
@@ -141,17 +147,24 @@ function body(c: Ctx, f: FlatFrame) {
 // Keep the bib continuous over the shoulder roots as the forelegs pivot.
 // Its point ends above the inner seams and disappears under a sleeping chin.
 function bib(c: Ctx, f: FlatFrame, torso: Path2D) {
-  const neck = spine(f, 0.17);
-  const chest = spine(f, 0.43);
+  const neck = spine(f, 0.11);
+  const chest = spine(f, 0.53 - 0.045 * f.loose);
+  const tip = spine(f, shoulderLevel).x;
   c.save();
   c.clip(torso);
-  patch(
+  const fur = patch(
     c,
-    `M${neck.x - 16} ${neck.y} H${neck.x + 15}
-    C${neck.x + 16} ${neck.y + 9} ${chest.x + 9} ${chest.y - 9} ${chest.x} ${chest.y}
-    C${chest.x - 11} ${chest.y - 6} ${neck.x - 18} ${neck.y + 12} ${neck.x - 16} ${neck.y}Z`,
+    `M${neck.x - 21} ${neck.y} H${neck.x + 22}
+    C${neck.x + 24} ${neck.y + 16} ${tip + 17} ${chest.y - 8} ${tip + 5} ${chest.y - 4}
+    l2 2 Q${tip - 6} ${chest.y} ${tip - 13} ${chest.y - 9}
+    Q${neck.x - 23} ${chest.y - 14} ${neck.x - 21} ${neck.y}Z`,
     milk,
   );
+  // Cast a small shadow onto the white fur, tracking the chin tilt.
+  c.clip(fur);
+  c.translate(f.head.x, f.head.y);
+  c.rotate(f.tilt);
+  patch(c, 'M-30 13 Q0 47 32 14 L30 0 H-30Z', '#ffe3b8');
   c.restore();
 }
 
@@ -174,8 +187,8 @@ function arm(c: Ctx, f: FlatFrame, i: number, torso: Path2D) {
   const len = Math.hypot(dx, dy);
   const r = 8.75 + 1.1 * paw.squish;
   const cap = 8.1 - 1.5 * paw.squish;
-  const wide = 10.8;
-  const bend = side * Math.min(6 + 5 * paw.curl, len * 0.36);
+  const wide = 13;
+  const bend = side * Math.min(8 + 3 * paw.curl, len * 0.36);
   const angle = Math.atan2(-dx, dy);
   // The wrist normal follows the final tangent, including when both paws
   // fold in. A rigid end cap here makes a sharp corner at the sock.
@@ -217,21 +230,10 @@ function arm(c: Ctx, f: FlatFrame, i: number, torso: Path2D) {
     );
   }
   draw(full, 0);
-  // The mouse arm reaches out below the chin. Extend the root toward the
-  // jaw in foreleg coordinates and round it into the outer leg tangent.
-  const lean = i ? 0 : f.lean * (1 - groom);
-  const neckX = f.head.x - 17 - x;
-  const neckY = f.head.y + 10 - y;
-  const cos = Math.cos(angle),
-    sin = Math.sin(angle);
-  const u = lean * (neckX * cos + neckY * sin);
-  const v = lean * (neckY * cos - neckX * sin);
-  full.lineTo(u, v - (1 - lean) * 8);
-  full.bezierCurveTo(u - 4 * lean, v + 18 * lean - (1 - lean) * 10, -wide + lean, -9, -wide, 0);
-  draw(
-    part,
-    Math.min(0.49, (30 - (i === 0 ? 16 * f.lean : 0)) / Math.max(len, 1)) * (1 - groom * 0.54),
-  );
+  // Round off the shoulder inside the torso instead of attaching the arm to the jaw.
+  full.bezierCurveTo(wide, -11, -wide, -11, -wide, 0);
+  const inset = 24 - (i ? 0 : 7 * f.lean) - 2 * f.loose;
+  draw(part, Math.min(0.54, inset / Math.max(1, len)) * (1 - groom * 0.54));
   c.fillStyle = coat;
   c.fill(full);
   c.save();

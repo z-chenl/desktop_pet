@@ -122,6 +122,49 @@ function audit() {
     check(dx > 6 && dy > 3, 'pupil tracking ' + i);
     return { dx: +dx.toFixed(1), dy: +dy.toFixed(1) };
   });
+  // A connected silhouette can still pinch in under the jaw. In the
+  // deepest mouse lean, follow the outside of the arm, not the armpit.
+  const zoom = 4,
+    half = 55 * zoom,
+    height = 58 * zoom;
+  const crop = canvas(half * 2, height);
+  const leaning = clip.filter((f) => f.grip > 0.99 && f.lean > 0.98);
+  check(leaning.length > 0, 'missing mouse-side lean');
+  const neck = { frames: leaning.length, maxInset: 0, minShoulderSpan: Infinity };
+  for (const f of leaning) {
+    crop.setTransform(zoom, 0, 0, zoom, half, 0);
+    crop.clearRect(-55, 0, 110, 58);
+    crop.save();
+    crop.rotate(f.tilt);
+    window.Cat.head(crop, f);
+    crop.restore();
+    const axis = crop.getImageData(half, 0, 1, height).data;
+    let chin = 0;
+    while (chin < height && axis[4 * chin + 3] >= 128) chin++;
+    check(chin > 0 && chin + 20 * zoom < height, 'chin missing at ' + f.time);
+
+    crop.clearRect(-55, 0, 110, 58);
+    crop.translate(-f.head.x, -f.head.y);
+    paint(crop, { ...f, desk: 0 }, false);
+    const rows = crop.getImageData(0, chin, crop.canvas.width, 20 * zoom + 1);
+    // Require six solid stage units, skipping narrow whiskers.
+    const edge = Array.from({ length: rows.height }, (_, y) => {
+      let solid = 0;
+      for (let x = 0; x < rows.width; x++) {
+        solid = rows.data[4 * (rows.width * y + x) + 3] >= 128 ? solid + 1 : 0;
+        if (solid === 6 * zoom) return x + 1 - solid;
+      }
+      throw new Error('missing shoulder at ' + f.time);
+    });
+    const inner = Math.max(...edge);
+    neck.maxInset = Math.max(neck.maxInset, (inner - edge[0]) / zoom);
+    neck.minShoulderSpan = Math.min(neck.minShoulderSpan, (half - inner) / zoom);
+  }
+  check(
+    neck.maxInset <= 2 && neck.minShoulderSpan >= width / 5,
+    'neck pinch ' + JSON.stringify(neck),
+  );
+
   const markers = [1.17, 3.53, 5, 6.69, 7.22].map((t) => {
     const f = at(t);
     return {
@@ -206,7 +249,7 @@ function audit() {
   }
   return {
     png: grid.canvas.toDataURL().split(',')[1],
-    report: { headPercent, pupilTravel, markers, travel, planted, contacts, poses, reports },
+    report: { headPercent, pupilTravel, neck, markers, travel, planted, contacts, poses, reports },
   };
 }
 const browser = await chromium.launch({
