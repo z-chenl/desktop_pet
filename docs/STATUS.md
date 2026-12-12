@@ -1,13 +1,20 @@
 # 当前状态
 
-## TABBY-2D · r3 · 橘猫形象与蹲姿
+## TABBY-2D · r4 · 橘猫眼神与身形
+
+分支 `feature/tabby-2d` 已完成 C1–C3。[手机特写、回放与新旧版对照](iterations/TABBY-2D/r4/README.md) · [计划](iterations/TABBY-2D/PLAN.md) · [自测与交接](iterations/TABBY-2D/WORKLOG.md) · [用户要求和复核](iterations/TABBY-2D/REVIEW.md)
+
+- 实现 `558e746fdb4d5670283bce27302539437af0ffc6`，含证据的复核目标 `4ecba143fb32ba567789fa20587e2938440b2d9e`，均已核实 GitHub。头宽约为键盘的 46%。保留键鼠时序，已调整竖瞳、眼睑、脸形、肩背与坐姿。
+- 140 项测试、两套构建、1,815 个三档渲染样本、3,228 个缩边样本和 Linux 七组实窗检查通过。125% 缩放有 1 DIP 边界取整差。用户视觉验收、Work 独立审核及 Windows、macOS 真机验证待完成。未合并、未发布。
+
+## TABBY-2D · r3 · 上一版
 
 分支 `feature/tabby-2d` 已完成 B1–B3。[手机动图及新旧对照](iterations/TABBY-2D/r3/README.md) · [计划](iterations/TABBY-2D/PLAN.md) · [自测与交接](iterations/TABBY-2D/WORKLOG.md) · [用户反馈和复核](iterations/TABBY-2D/REVIEW.md)
 
 - 角色实现 `031cde5e28486f93860b7ac1cd068fbde6828800`，含最终脚本及证据的复核目标 `779551277739c7fd589fffe3633d306cbfcef8bd`，均已核实 GitHub。140 项测试、两套构建、3,228 个缩边样本和 Linux 七组窗口检查通过。125% 缩放边界取整差 1 DIP。
 - 保留原键鼠节奏与输入边界。用户视觉验收、Work 独立审核及 Windows 和 macOS 实机体验待完成。未合并、未发布。
 
-## TABBY-2D · r2 · 上一版
+## TABBY-2D · r2 · 键鼠动作
 
 分支 `feature/tabby-2d` 已按用户确认完成 A1–A4 并接入默认桌宠。见[手机演示与实窗](iterations/TABBY-2D/DEMO.md) · [方案](iterations/TABBY-2D/PLAN.md) · [故障、验证和交接](iterations/TABBY-2D/WORKLOG.md) · [用户指令与审核](iterations/TABBY-2D/REVIEW.md)。
 
