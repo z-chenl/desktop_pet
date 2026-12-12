@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch, nextTick, onUnmounted } from 'vue';
+import { computed, ref, shallowRef, watch, nextTick, onUnmounted } from 'vue';
 import type { Command, PetState } from './contracts.ts';
 import { leftMs } from './tasks.ts';
 
@@ -68,7 +68,7 @@ watch(
 );
 
 const dialog = ref<HTMLDialogElement>();
-const pending = ref<{
+const pending = shallowRef<{
   title: string;
   detail: string;
   accept: string;

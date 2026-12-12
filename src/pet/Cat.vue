@@ -202,6 +202,7 @@ const frame = computed(() => {
       <!-- Curled brush, with markings painted along its bend. -->
       <g :transform="frame.tail">
         <path
+          data-edge
           :fill="fill('body')"
           d="M150 154C185 164 205 153 194 130C182 106 211 91 222 113C245 162 208 198 147 182Z"
         />
@@ -219,6 +220,7 @@ const frame = computed(() => {
       <!-- Haunch, bib and back feet -->
       <g :transform="frame.torso">
         <path
+          data-edge
           :fill="fill('body')"
           d="M77 92Q53 119 55 158C56 182 89 187 123 184C159 187 191 182 191 156C191 128 168 106 148 93Z"
         />
@@ -235,8 +237,8 @@ const frame = computed(() => {
         <path fill="none" stroke="#b95523" stroke-width="3.5" d="M145 157Q155 139 171 148" />
       </g>
       <g :transform="frame.heels" :fill="fill('milk')">
-        <path d="M148 183C144 165 173 158 178 176Q182 187 163 188Q149 188 148 183Z" />
-        <path d="M55 160C40 162 41 181 56 182Q74 184 76 176Q73 164 55 160Z" />
+        <path data-edge d="M148 183C144 165 173 158 178 176Q182 187 163 188Q149 188 148 183Z" />
+        <path data-edge d="M55 160C40 162 41 181 56 182Q74 184 76 176Q73 164 55 160Z" />
         <path
           fill="none"
           stroke="#c28a5b"
@@ -246,7 +248,7 @@ const frame = computed(() => {
       </g>
       <!-- Curves join the shoulders to the moving paws, behind the chin. -->
       <g v-for="paw in frame.paws" :key="paw.side" fill="none">
-        <path :d="paw.leg" stroke-width="32" />
+        <path data-edge :d="paw.leg" stroke-width="32" />
         <path :d="paw.leg" :stroke="fill('arm')" stroke-width="25" />
         <path
           v-if="paw.stripe"
@@ -263,7 +265,7 @@ const frame = computed(() => {
           :key="i"
           :transform="`${i ? 'translate(209 0) scale(-1 1)' : ''} rotate(${i ? -angle : angle} 59 59)`"
         >
-          <path :fill="fill('coat')" d="M43 79Q30 51 38 17C43 1 69 21 88 40L77 79Z" />
+          <path data-edge :fill="fill('coat')" d="M43 79Q30 51 38 17C43 1 69 21 88 40L77 79Z" />
           <path fill="none" stroke="#ffe5a2" stroke-width="2.4" d="M41 22Q43 11 53 16" />
           <path
             :fill="fill('ear')"
@@ -276,6 +278,7 @@ const frame = computed(() => {
         </g>
         <!-- Head contour, temple markings and soft cheek fringe -->
         <path
+          data-edge
           :fill="fill('coat')"
           d="M36 80Q39 43 91 36L86 29Q95 28 103 33L102 26Q112 28 117 35Q165 39 173 80L179 78L175 90L182 92L175 103L179 107Q165 138 104 138Q48 138 31 109L35 106L26 96L33 92L28 82Z"
         />
@@ -364,6 +367,7 @@ const frame = computed(() => {
             <circle cx="72" cy="117" r="1.3" />
           </g>
           <path
+            data-edge
             stroke="#7c4326"
             stroke-width="2.8"
             fill="none"
@@ -373,7 +377,7 @@ const frame = computed(() => {
       </g>
       <template v-for="paw in frame.paws" :key="paw.side">
         <g v-if="paw.forearm" fill="none">
-          <path :d="paw.forearm" stroke-width="32" />
+          <path data-edge :d="paw.forearm" stroke-width="32" />
           <path :d="paw.forearm" :stroke="fill('arm')" stroke-width="25" />
         </g>
       </template>
@@ -384,6 +388,7 @@ const frame = computed(() => {
       >
         <g v-if="paw.pads">
           <path
+            data-edge
             :fill="fill('milk')"
             d="M-16 0C-20 -10 -12 -15 -7 -13Q0 -22 7 -13C15 -15 21 -6 16 3C14 18 -12 19 -16 0Z"
           />
@@ -395,7 +400,11 @@ const frame = computed(() => {
           </g>
         </g>
         <g v-else>
-          <path :fill="fill('milk')" d="M-16 2C-17 -14 14 -15 16 0Q20 13 0 12Q-18 13 -16 2Z" />
+          <path
+            data-edge
+            :fill="fill('milk')"
+            d="M-16 2C-17 -14 14 -15 16 0Q20 13 0 12Q-18 13 -16 2Z"
+          />
           <path stroke="#b57b53" stroke-width="2.4" fill="none" d="M-6 10Q-7 6 -5 4M5 10Q4 6 6 4" />
         </g>
       </g>

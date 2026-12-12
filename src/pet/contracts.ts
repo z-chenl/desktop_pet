@@ -1,3 +1,4 @@
+import type { Rect } from './geometry.ts';
 import type { TaskAction, Tasks, Timer } from './tasks.ts';
 
 export type Pose =
@@ -42,6 +43,7 @@ export type SurfaceState = {
   hasNote: boolean;
   settings: Settings;
   locked: boolean;
+  nativeShape: boolean;
 };
 export type Cue = 'pet' | 'lift' | 'land' | 'play' | 'alarm' | 'done' | 'cancelGesture';
 export type PetEvent =
@@ -54,7 +56,8 @@ export type Intent =
 export type PetApi = {
   subscribe(callback: (event: PetEvent) => void): () => void;
   ready(): void;
-  intent(name: Intent): void;
+  shape(rects: Rect[]): void;
+  intent(name: Intent, point?: Point): void;
   command(command: Command, revision: number): Promise<{ error?: string }>;
   closePanel(): void;
 };

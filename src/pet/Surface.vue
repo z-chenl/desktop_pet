@@ -2,6 +2,7 @@
 import { computed, shallowRef, onUnmounted, nextTick } from 'vue';
 import Cat from './Cat.vue';
 import { CatBehavior, frameRate } from './behavior.ts';
+import { silhouette } from './mask.ts';
 import { leftMs } from './tasks.ts';
 import type { SurfaceState, Point, Cue } from './contracts.ts';
 
@@ -45,7 +46,7 @@ const toyStyle = computed(() => {
   };
 });
 function hitTest() {
-  if (!cursor || held !== undefined) return;
+  if (state.value?.nativeShape || !cursor || held !== undefined) return;
   const el = document.elementFromPoint(cursor.x, cursor.y);
   const over = !!el?.closest('.cat,button');
   if (over !== hit) {
@@ -67,7 +68,10 @@ function draw() {
     line: now < expires ? message : '',
     heart: brain.pose === 'rub' && now - brain.since < 950,
   };
-  void nextTick(hitTest);
+  void nextTick(() => {
+    if (s.nativeShape) pet.shape(silhouette());
+    else hitTest();
+  });
   next = window.setTimeout(draw, 1000 / frameRate(brain.pose, brain.playing));
 }
 function react(cue: Cue) {
@@ -143,12 +147,12 @@ function down(event: PointerEvent) {
   if (event.button !== 0 || held !== undefined) return;
   (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
   held = event.pointerId;
-  pet.intent('down');
+  pet.intent('down', { x: event.screenX, y: event.screenY });
 }
 function end(event: PointerEvent, cancel = false) {
   if (held !== event.pointerId) return;
   held = undefined;
-  pet.intent(cancel ? 'cancel' : 'up');
+  pet.intent(cancel ? 'cancel' : 'up', { x: event.screenX, y: event.screenY });
 }
 function mouse(event: MouseEvent) {
   cursor = { x: event.clientX, y: event.clientY };

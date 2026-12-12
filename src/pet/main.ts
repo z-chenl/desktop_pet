@@ -15,6 +15,7 @@ import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { clearState, defaults, patchSettings, readState, saveState } from './store.ts';
+import { validMask } from './mask.ts';
 import { step, tick } from './tasks.ts';
 import { anchor, dragged, isDrag, petBounds } from './geometry.ts';
 import type {
@@ -38,6 +39,7 @@ const prefs = {
   preload: join(root, 'preload.cjs'),
   contextIsolation: true,
   sandbox: true,
+  spellcheck: false,
   nodeIntegration: false,
   webSecurity: true,
 };
@@ -60,6 +62,11 @@ function start() {
   let quitting = false;
   let retrySaveAt = 0;
 
+  // Prevent Chromium from attempting its own dictionary download at startup.
+  session.defaultSession.setSpellCheckerDictionaryDownloadURL(
+    new URL('./dictionaries/', baseUrl).href,
+  );
+  session.defaultSession.setSpellCheckerEnabled(false);
   session.defaultSession.setPermissionCheckHandler(() => false);
   session.defaultSession.setPermissionRequestHandler((_wc, _permission, cb) => cb(false));
   session.defaultSession.webRequest.onBeforeRequest((event, cb) => {
@@ -88,8 +95,11 @@ function start() {
         .map((d) => d.workArea),
     ].filter((a) => a.width > 0 && a.height > 0);
   const bounds = () => petBounds(data.position, data.settings.size, areas());
+  let logical = bounds();
+  let nativeShape = process.platform === 'win32' || process.platform === 'linux';
+  let shaped = false;
   const surface = new BrowserWindow({
-    ...bounds(),
+    ...logical,
     icon,
     show: false,
     frame: false,
@@ -118,6 +128,7 @@ function start() {
         state: {
           settings: data.settings,
           locked,
+          nativeShape,
           timer: data.tasks.timer,
           hasNote: !!data.tasks.note,
         },
@@ -181,12 +192,13 @@ function start() {
   }
   function reposition() {
     if (!areas().length) return;
-    surface.setBounds(bounds());
+    logical = bounds();
+    surface.setBounds(logical);
     lastPoint = undefined;
   }
   function applySettings() {
     if (gesture) endDrag(true);
-    ignore(true);
+    ignore(!nativeShape || !shaped || blocked());
     reposition();
     surface.setAlwaysOnTop(data.settings.onTop);
     if (data.settings.hidden) surface.hide();
@@ -337,19 +349,34 @@ function start() {
       cue('lift');
     }
     const displays = areas();
-    if (displays.length) surface.setBounds(dragged(gesture.origin, delta, displays));
+    if (displays.length) {
+      const next = dragged(gesture.origin, delta, displays);
+      if (next.x === logical.x && next.y === logical.y && next.width === logical.width) return;
+      logical = next;
+      surface.setBounds(logical);
+    }
   }
-  function endDrag(cancel: boolean) {
+  function endDrag(cancel: boolean, release?: Point) {
     if (!gesture) return;
-    if (!cancel) moveDrag(screen.getCursorScreenPoint());
+    if (!cancel) {
+      // Use the same DIP rounding at both ends. During a native move Chromium can
+      // report a release relative to the old window origin, so reject large offsets.
+      const actual = screen.getCursorScreenPoint();
+      moveDrag(
+        release && Math.hypot(release.x - actual.x, release.y - actual.y) <= 3 ? release : actual,
+      );
+    }
     const { moving, origin } = gesture;
     gesture = undefined;
     lastPoint = undefined;
     if (cancel) {
-      if (moving) surface.setBounds(origin);
+      if (moving) {
+        logical = origin;
+        surface.setBounds(logical);
+      }
       cue('cancelGesture');
     } else if (moving) {
-      const next = { ...data, position: anchor(surface.getBounds()) };
+      const next = { ...data, position: anchor(logical) };
       try {
         saveState(dataDir, next);
         data = next;
@@ -366,6 +393,7 @@ function start() {
   }
   function pointLoop() {
     if (quitting || !surfaceReady || surface.isDestroyed() || blocked()) return;
+    if (nativeShape && !gesture) return;
     // Only send coordinates inside our window. Never store pointer history.
     const pointer = screen.getCursorScreenPoint();
     if (gesture) {
@@ -406,6 +434,20 @@ function start() {
       updatePanel(page);
     }
   });
+  ipcMain.on('pet:shape', (e, rects: unknown) => {
+    if (!nativeShape || !trusted(e, surface) || data.settings.hidden || locked) return;
+    try {
+      if (!validMask(rects)) throw new Error('Invalid window region');
+      surface.setShape(rects);
+      shaped = true;
+      ignore(blocked());
+    } catch {
+      nativeShape = false;
+      if (shaped) surface.setShape([]);
+      if (!gesture) ignore(true);
+      updateSurface();
+    }
+  });
   ipcMain.on('pet:close', (e) => {
     if (trusted(e, panel)) panel?.close();
   });
@@ -423,26 +465,28 @@ function start() {
       };
     }
   });
-  ipcMain.on('pet:intent', (e, action: Intent) => {
+  ipcMain.on('pet:intent', (e, action: Intent, point?: Point) => {
     if (!trusted(e, surface) || blocked()) return;
+    // The OS may have delivered both motion and release by the time IPC arrives.
+    if (point !== undefined && (!Number.isFinite(point?.x) || !Number.isFinite(point?.y))) return;
     switch (action) {
       case 'hit':
       case 'miss':
-        if (!gesture) ignore(action === 'miss');
+        if (!nativeShape && !gesture) ignore(action === 'miss');
         break;
       case 'down':
         if (!gesture) {
           ignore(false);
           gesture = {
-            origin: surface.getBounds(),
-            start: screen.getCursorScreenPoint(),
+            origin: logical,
+            start: point ?? screen.getCursorScreenPoint(),
             moving: false,
             since: performance.now(),
           };
         }
         break;
       case 'up':
-        endDrag(false);
+        endDrag(false, point);
         break;
       case 'cancel':
         endDrag(true);
@@ -468,6 +512,7 @@ function start() {
   powerMonitor.on('lock-screen', () => {
     locked = true;
     endDrag(true);
+    ignore(true);
     updateSurface();
   });
   powerMonitor.on('unlock-screen', () => {
@@ -525,6 +570,7 @@ function start() {
 }
 
 function boot() {
+  app.commandLine.appendSwitch('disable-background-networking');
   app.setAppUserModelId('local.orange-cat.pet');
   mkdirSync(userDir, { recursive: true, mode: 0o700 });
   app.setPath('userData', userDir);
