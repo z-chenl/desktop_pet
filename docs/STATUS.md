@@ -1,16 +1,13 @@
 # 当前状态
 
-| 项目 | 记录 |
-| --- | --- |
-| 阶段 | M0-WIN-VERIFY 已合并至 `main` 并归档。独立审核及用户运行效果验收通过。 |
-| 已批准方案 | Windows 本机运行与无模型基础流程验证，W01–W07、A01–A10。[PLAN r1](iterations/M0-WIN-VERIFY/PLAN.md) |
-| 工作分支与起点 | `verify/m0-win-runtime`，从 `main` 的 BOOTSTRAP 归档提交 `ba8a687b06a53c187ab8c6732b93a57de542fe74` 分出 |
-| 验证代码 | `5257697aa5aef90baae6e8c42a8ec9ee1a287553`。Windows 上 41 项模拟测试通过，开发窗口重启和构建产物窗口均已读回同一测试库。[证据](iterations/M0-WIN-VERIFY/EVIDENCE.md) |
-| 实现审核 | Work 对 `bb15a7534bdd1178372770e759bb1b68b6fdfd3f` 的 A01–A09 及 W06 审核结果继续有效。[报告与处置](iterations/M0-WIN-VERIFY/REVIEW.md) |
-| A10 复核 | Work 对 `ed9a7f0733d506187647a059cf0bc2879434d74d` 独立复核通过，原阻塞项关闭。受测 RUNBOOK 提交为 `8635a814d6a683484fa8a9f2569e5e73bc4d6c08`。[复现证据](iterations/M0-WIN-VERIFY/EVIDENCE.md) |
-| 已知事项 | 窗口刚创建即主动关闭可能误报启动失败并以 1 退出。该项未修复，属非阻塞事项。 |
-| 用户验收 | 朋友 B 的记忆经确认删除后从 1 条变为 0 条。用户确认重启后的保留和删除结果正常。[用户验收记录](iterations/M0-WIN-VERIFY/REVIEW.md#用户运行效果验收) |
-| 合并记录 | [PR #1](https://github.com/z-chenl/desktop_pet/pull/1) 的验收记录提交为 `da069b9bbfe0be673ce0fcac7e1cf6de3504a34c`，合并提交为 [`51ccb3f1ec1d48e96333b764ed16bccf2d1840a8`](https://github.com/z-chenl/desktop_pet/commit/51ccb3f1ec1d48e96333b764ed16bccf2d1840a8)。 |
-| 后续 | 停在本阶段归档点，等待用户另行决定。 |
+## M1-DESKTOP-PET · r1.1 · Cloud 交接
 
-BOOTSTRAP 已验收并归档，范围为 B01–B04。[BOOTSTRAP 审核与验收](iterations/BOOTSTRAP/REVIEW.md)
+**A–D 已完成 Cloud 可验证部分，待 Windows x64 实机与用户验收。** [草稿 PR #4](https://github.com/z-chenl/desktop_pet/pull/4) 保持打开，未合并、未发布。手机可看[动作演示与窗口截图](iterations/M1-DESKTOP-PET/DEMO.md)。
+
+- 仓库 `z-chenl/desktop_pet`，分支 `feature/m1-desktop-pet`，本次路径 `/workspace/desktop_pet`。切换会话后先核对实际路径及分支，不依赖 Cloud 缓存。
+- [计划 r1.1](iterations/M1-DESKTOP-PET/PLAN.md) 的固定目标 `70905aec43346f0cf969c9a57f83dae4df27c6d6` 及用户决定见 [审核与授权](iterations/M1-DESKTOP-PET/REVIEW.md)。
+- 最终代码 `dd1e1eff4c2c1e4b53b0ce970dadf89d129d892f`。含证据的独立复核目标 `25336a9abab86bb14abe6d6a060bc510c104d6f0` 已与远程分支核实，Cloud 复核通过。后续提交只补充复核原文、日志、资源数据与交接。未收到外部 Work 或用户实机验收报告。
+- Debian 13 x64、Electron 45.4.1。83 项测试通过。Linux 目录包实测点击、拖放、提醒、断网与数据隔离。Windows x64 ZIP 完成结构与摘要核验，未签名，仅保留在 Cloud 工作区 `release/pet/`，不随仓库分发。详见 [工作日志](iterations/M1-DESKTOP-PET/WORKLOG.md) · [证据与校验值](iterations/M1-DESKTOP-PET/EVIDENCE.md)。
+- 下一步由 Windows 端实施者按[复测手册](iterations/M1-DESKTOP-PET/RUNBOOK.md)验证启动、托盘、穿透、混合缩放、多屏、电源事件与资源。Linux 150% 边缘有取整差异，内存 RSS 合计超过 300 MB。优先确认 Windows 工作集和长期稳定性。由用户验收实际手感与打扰程度后决定后续动作。Mac 好友包后置。
+
+M0-WIN-VERIFY 已归档。M0-LOCAL-MODEL 与 M0-PERSONA-STYLE 仍在原草稿分支，个人语气停在 33/120，[历史状态](https://github.com/z-chenl/desktop_pet/blob/9d7ebcb085e1752f6652d080cd779f530393cccc/docs/STATUS.md) 不变。

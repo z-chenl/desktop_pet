@@ -1,0 +1,1460 @@
+{
+  "code": "dd1e1eff4c2c1e4b53b0ce970dadf89d129d892f",
+  "asar": "d13c0fbc4a01ea702a771205fd21fff773516f1efd5ffb55abc6f135eabacfe7",
+  "linuxX11": {
+    "standard100_first": {
+      "transparent": {
+        "ok": 20,
+        "bad": 0
+      },
+      "cat": {
+        "ok": 20,
+        "bad": 0
+      },
+      "quick-blank-0": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-cat-0": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-blank-5": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-cat-5": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-blank-10": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-cat-10": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-blank-16": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-cat-16": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-blank-25": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-cat-25": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-blank-40": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-cat-40": {
+        "ok": 5,
+        "bad": 0
+      },
+      "drag-80": {
+        "ok": 10,
+        "bad": 0
+      },
+      "drag-0": {
+        "ok": 10,
+        "bad": 0
+      },
+      "saved": {
+        "ok": 1,
+        "bad": 0
+      },
+      "capture-loss": {
+        "ok": 1,
+        "bad": 0
+      },
+      "cancel-blank": {
+        "ok": 1,
+        "bad": 0
+      },
+      "after-cancel": {
+        "ok": 1,
+        "bad": 0
+      },
+      "full-through": {
+        "ok": 4,
+        "bad": 0
+      },
+      "recovery": {
+        "ok": 1,
+        "bad": 0
+      },
+      "settings-stationary": {
+        "ok": 1,
+        "bad": 0
+      },
+      "settings-leave": {
+        "ok": 1,
+        "bad": 0
+      },
+      "settings-return": {
+        "ok": 0,
+        "bad": 1
+      }
+    },
+    "standard100_retry": {
+      "transparent": {
+        "ok": 20,
+        "bad": 0
+      },
+      "cat": {
+        "ok": 20,
+        "bad": 0
+      },
+      "quick-blank-0": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-cat-0": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-blank-5": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-cat-5": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-blank-10": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-cat-10": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-blank-16": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-cat-16": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-blank-25": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-cat-25": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-blank-40": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-cat-40": {
+        "ok": 5,
+        "bad": 0
+      },
+      "drag-80": {
+        "ok": 10,
+        "bad": 0
+      },
+      "drag-0": {
+        "ok": 10,
+        "bad": 0
+      },
+      "saved": {
+        "ok": 1,
+        "bad": 0
+      },
+      "capture-loss": {
+        "ok": 1,
+        "bad": 0
+      },
+      "cancel-blank": {
+        "ok": 1,
+        "bad": 0
+      },
+      "after-cancel": {
+        "ok": 1,
+        "bad": 0
+      },
+      "full-through": {
+        "ok": 4,
+        "bad": 0
+      },
+      "recovery": {
+        "ok": 1,
+        "bad": 0
+      },
+      "settings-stationary": {
+        "ok": 1,
+        "bad": 0
+      },
+      "settings-leave": {
+        "ok": 1,
+        "bad": 0
+      },
+      "settings-return": {
+        "ok": 1,
+        "bad": 0
+      }
+    },
+    "standard150": {
+      "transparent": {
+        "ok": 20,
+        "bad": 0
+      },
+      "cat": {
+        "ok": 20,
+        "bad": 0
+      },
+      "quick-blank-0": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-cat-0": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-blank-5": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-cat-5": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-blank-10": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-cat-10": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-blank-16": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-cat-16": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-blank-25": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-cat-25": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-blank-40": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-cat-40": {
+        "ok": 5,
+        "bad": 0
+      },
+      "drag-80": {
+        "ok": 10,
+        "bad": 0
+      },
+      "drag-0": {
+        "ok": 10,
+        "bad": 0
+      },
+      "saved": {
+        "ok": 1,
+        "bad": 0
+      },
+      "capture-loss": {
+        "ok": 1,
+        "bad": 0
+      },
+      "cancel-blank": {
+        "ok": 1,
+        "bad": 0
+      },
+      "after-cancel": {
+        "ok": 1,
+        "bad": 0
+      },
+      "full-through": {
+        "ok": 4,
+        "bad": 0
+      },
+      "recovery": {
+        "ok": 1,
+        "bad": 0
+      },
+      "settings-stationary": {
+        "ok": 1,
+        "bad": 0
+      },
+      "settings-leave": {
+        "ok": 1,
+        "bad": 0
+      },
+      "settings-return": {
+        "ok": 1,
+        "bad": 0
+      }
+    },
+    "fastDrag100": {
+      "drag-80": {
+        "ok": 10,
+        "bad": 0
+      },
+      "drag-0": {
+        "ok": 10,
+        "bad": 0
+      },
+      "saved": {
+        "ok": 1,
+        "bad": 0
+      }
+    },
+    "fastDrag150": {
+      "drag-80": {
+        "ok": 10,
+        "bad": 0
+      },
+      "drag-0": {
+        "ok": 10,
+        "bad": 0
+      },
+      "saved": {
+        "ok": 1,
+        "bad": 0
+      }
+    },
+    "focus100": {
+      "transparent": {
+        "ok": 20,
+        "bad": 0
+      },
+      "cat": {
+        "ok": 20,
+        "bad": 0
+      },
+      "read-time": {
+        "ok": 1,
+        "bad": 0
+      },
+      "quick-blank-0": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-cat-0": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-blank-5": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-cat-5": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-blank-10": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-cat-10": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-blank-16": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-cat-16": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-blank-25": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-cat-25": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-blank-40": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-cat-40": {
+        "ok": 5,
+        "bad": 0
+      },
+      "drag-80": {
+        "ok": 10,
+        "bad": 0
+      },
+      "drag-0": {
+        "ok": 10,
+        "bad": 0
+      },
+      "saved": {
+        "ok": 1,
+        "bad": 0
+      },
+      "capture-loss": {
+        "ok": 1,
+        "bad": 0
+      },
+      "cancel-blank": {
+        "ok": 1,
+        "bad": 0
+      },
+      "after-cancel": {
+        "ok": 1,
+        "bad": 0
+      },
+      "full-through": {
+        "ok": 4,
+        "bad": 0
+      },
+      "recovery": {
+        "ok": 1,
+        "bad": 0
+      },
+      "settings-stationary": {
+        "ok": 1,
+        "bad": 0
+      },
+      "settings-leave": {
+        "ok": 1,
+        "bad": 0
+      },
+      "settings-return": {
+        "ok": 1,
+        "bad": 0
+      },
+      "focus-persisted": {
+        "ok": 1,
+        "bad": 0
+      }
+    },
+    "focus150": {
+      "transparent": {
+        "ok": 20,
+        "bad": 0
+      },
+      "cat": {
+        "ok": 20,
+        "bad": 0
+      },
+      "read-time": {
+        "ok": 1,
+        "bad": 0
+      },
+      "quick-blank-0": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-cat-0": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-blank-5": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-cat-5": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-blank-10": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-cat-10": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-blank-16": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-cat-16": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-blank-25": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-cat-25": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-blank-40": {
+        "ok": 5,
+        "bad": 0
+      },
+      "quick-cat-40": {
+        "ok": 5,
+        "bad": 0
+      },
+      "drag-80": {
+        "ok": 10,
+        "bad": 0
+      },
+      "drag-0": {
+        "ok": 10,
+        "bad": 0
+      },
+      "saved": {
+        "ok": 1,
+        "bad": 0
+      },
+      "capture-loss": {
+        "ok": 1,
+        "bad": 0
+      },
+      "cancel-blank": {
+        "ok": 1,
+        "bad": 0
+      },
+      "after-cancel": {
+        "ok": 1,
+        "bad": 0
+      },
+      "full-through": {
+        "ok": 4,
+        "bad": 0
+      },
+      "recovery": {
+        "ok": 1,
+        "bad": 0
+      },
+      "settings-stationary": {
+        "ok": 1,
+        "bad": 0
+      },
+      "settings-leave": {
+        "ok": 1,
+        "bad": 0
+      },
+      "settings-return": {
+        "ok": 1,
+        "bad": 0
+      },
+      "focus-persisted": {
+        "ok": 1,
+        "bad": 0
+      }
+    },
+    "settings100_1": {
+      "full-through": {
+        "ok": 4,
+        "bad": 0
+      },
+      "recovery": {
+        "ok": 1,
+        "bad": 0
+      },
+      "settings-stationary": {
+        "ok": 1,
+        "bad": 0
+      },
+      "settings-leave": {
+        "ok": 1,
+        "bad": 0
+      },
+      "settings-return": {
+        "ok": 1,
+        "bad": 0
+      }
+    },
+    "settings100_2": {
+      "full-through": {
+        "ok": 4,
+        "bad": 0
+      },
+      "recovery": {
+        "ok": 1,
+        "bad": 0
+      },
+      "settings-stationary": {
+        "ok": 1,
+        "bad": 0
+      },
+      "settings-leave": {
+        "ok": 1,
+        "bad": 0
+      },
+      "settings-return": {
+        "ok": 1,
+        "bad": 0
+      }
+    },
+    "settings100_3": {
+      "full-through": {
+        "ok": 4,
+        "bad": 0
+      },
+      "recovery": {
+        "ok": 1,
+        "bad": 0
+      },
+      "settings-stationary": {
+        "ok": 1,
+        "bad": 0
+      },
+      "settings-leave": {
+        "ok": 1,
+        "bad": 0
+      },
+      "settings-return": {
+        "ok": 1,
+        "bad": 0
+      }
+    }
+  },
+  "isolation": [
+    "PASS Lab local startup with fresh synthetic profile, getState only",
+    "PASS isolated startup; one hidden window and distinct userData/sessionData",
+    "PASS second process exited 0, exactly one second-instance event, recovered same window and settings",
+    "PASS locked deadline, one pending marker, no duplicate write, safe surface IPC and DOM",
+    "PASS unlock deadline, one pending marker, no duplicate write, safe surface IPC and DOM",
+    "PASS quiet deadline, one pending marker, no duplicate write, safe surface IPC and DOM",
+    "PASS hidden deadline, one pending marker, no duplicate write, safe surface IPC and DOM",
+    "PASS through deadline, one pending marker, no duplicate write, safe surface IPC and DOM",
+    "PASS normal deadline, one pending marker, no duplicate write, safe surface IPC and DOM",
+    "PASS unhandled reminder retained across process restart; no replay bubble",
+    "PASS pet reset leaves Lab SQLite and WAL hashes unchanged and Lab still responsive",
+    "PASS no renderer network requests or observed note leaks"
+  ],
+  "write": [
+    "PASS baseline save { x: 1288, y: 872 }",
+    "PASS chmod 0500 old state intact, warning visible 无法记住位置，请检查磁盘和权限。 failed drop target { x: 1188, y: 812 }",
+    "PASS chmod 0700 next drag repaired state and cleared warning { x: 1248, y: 822 }",
+    "PASS chmod 0500 old state intact, warning visible 无法记住位置，请检查磁盘和权限。 failed drop target { x: 1168, y: 727 }",
+    "PASS chmod 0700 settings save preserved failed drop and cleared warning { x: 1168, y: 727 }"
+  ],
+  "bonus": [
+    "PASS XTest click ball -> pounce",
+    "PASS manual stow",
+    "PASS XTest click ball -> pounce",
+    "PASS auto stow after measured ms 9679",
+    "PASS due state saved while held, release -> land then one alarm"
+  ],
+  "offline": [
+    "2026-12-12T05:20:40.844Z Expired focus, manual break and stale confirmation passed.",
+    "2026-12-12T05:20:41.837Z Corrupt data recovery, read-only error and retry passed.",
+    "2026-12-12T05:20:43.414Z Note, single instance, denied surface IPC and safe cancellation passed. Waiting for real reminder.",
+    "2026-12-12T05:21:44.778Z One alarm, focus retained, no note disclosure. Lateness in ms: 140",
+    "2026-12-12T05:21:47.822Z Restart while paused, replacements, cancellation, clear and clean boot passed.",
+    "2026-12-12T05:21:47.823Z PASS",
+    "application_exit=0",
+    "Outer X11 exit 0"
+  ],
+  "beforeWarningFix": {
+    "code": "3c6afb8ade161b32e3d434bd1e53a57fb4536a7d",
+    "asar": "3e8eb15f6aee5b16a4761e88af2272c67a283c5da8b60d102b8778ba55ab826f",
+    "linuxX11": {
+      "standard100": {
+        "transparent": {
+          "ok": 20,
+          "bad": 0
+        },
+        "cat": {
+          "ok": 20,
+          "bad": 0
+        },
+        "quick-blank-0": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-cat-0": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-blank-5": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-cat-5": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-blank-10": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-cat-10": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-blank-16": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-cat-16": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-blank-25": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-cat-25": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-blank-40": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-cat-40": {
+          "ok": 5,
+          "bad": 0
+        },
+        "drag-80": {
+          "ok": 10,
+          "bad": 0
+        },
+        "drag-0": {
+          "ok": 10,
+          "bad": 0
+        },
+        "saved": {
+          "ok": 1,
+          "bad": 0
+        },
+        "capture-loss": {
+          "ok": 1,
+          "bad": 0
+        },
+        "cancel-blank": {
+          "ok": 1,
+          "bad": 0
+        },
+        "after-cancel": {
+          "ok": 1,
+          "bad": 0
+        },
+        "full-through": {
+          "ok": 4,
+          "bad": 0
+        },
+        "recovery": {
+          "ok": 1,
+          "bad": 0
+        },
+        "settings-stationary": {
+          "ok": 1,
+          "bad": 0
+        },
+        "settings-leave": {
+          "ok": 1,
+          "bad": 0
+        },
+        "settings-return": {
+          "ok": 1,
+          "bad": 0
+        }
+      },
+      "standard150_first": {
+        "transparent": {
+          "ok": 20,
+          "bad": 0
+        },
+        "cat": {
+          "ok": 20,
+          "bad": 0
+        },
+        "quick-blank-0": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-cat-0": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-blank-5": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-cat-5": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-blank-10": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-cat-10": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-blank-16": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-cat-16": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-blank-25": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-cat-25": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-blank-40": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-cat-40": {
+          "ok": 5,
+          "bad": 0
+        },
+        "drag-80": {
+          "ok": 10,
+          "bad": 0
+        },
+        "drag-0": {
+          "ok": 9,
+          "bad": 1
+        },
+        "saved": {
+          "ok": 1,
+          "bad": 0
+        },
+        "capture-loss": {
+          "ok": 1,
+          "bad": 0
+        },
+        "cancel-blank": {
+          "ok": 1,
+          "bad": 0
+        },
+        "after-cancel": {
+          "ok": 1,
+          "bad": 0
+        },
+        "full-through": {
+          "ok": 4,
+          "bad": 0
+        },
+        "recovery": {
+          "ok": 1,
+          "bad": 0
+        },
+        "settings-stationary": {
+          "ok": 1,
+          "bad": 0
+        },
+        "settings-leave": {
+          "ok": 1,
+          "bad": 0
+        },
+        "settings-return": {
+          "ok": 1,
+          "bad": 0
+        }
+      },
+      "standard150_retry": {
+        "transparent": {
+          "ok": 20,
+          "bad": 0
+        },
+        "cat": {
+          "ok": 20,
+          "bad": 0
+        },
+        "quick-blank-0": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-cat-0": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-blank-5": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-cat-5": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-blank-10": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-cat-10": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-blank-16": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-cat-16": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-blank-25": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-cat-25": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-blank-40": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-cat-40": {
+          "ok": 5,
+          "bad": 0
+        },
+        "drag-80": {
+          "ok": 10,
+          "bad": 0
+        },
+        "drag-0": {
+          "ok": 10,
+          "bad": 0
+        },
+        "saved": {
+          "ok": 1,
+          "bad": 0
+        },
+        "capture-loss": {
+          "ok": 1,
+          "bad": 0
+        },
+        "cancel-blank": {
+          "ok": 1,
+          "bad": 0
+        },
+        "after-cancel": {
+          "ok": 1,
+          "bad": 0
+        },
+        "full-through": {
+          "ok": 4,
+          "bad": 0
+        },
+        "recovery": {
+          "ok": 1,
+          "bad": 0
+        },
+        "settings-stationary": {
+          "ok": 1,
+          "bad": 0
+        },
+        "settings-leave": {
+          "ok": 1,
+          "bad": 0
+        },
+        "settings-return": {
+          "ok": 1,
+          "bad": 0
+        }
+      },
+      "standard150_fixed": {
+        "transparent": {
+          "ok": 20,
+          "bad": 0
+        },
+        "cat": {
+          "ok": 20,
+          "bad": 0
+        },
+        "quick-blank-0": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-cat-0": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-blank-5": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-cat-5": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-blank-10": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-cat-10": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-blank-16": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-cat-16": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-blank-25": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-cat-25": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-blank-40": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-cat-40": {
+          "ok": 5,
+          "bad": 0
+        },
+        "drag-80": {
+          "ok": 10,
+          "bad": 0
+        },
+        "drag-0": {
+          "ok": 10,
+          "bad": 0
+        },
+        "saved": {
+          "ok": 1,
+          "bad": 0
+        },
+        "capture-loss": {
+          "ok": 1,
+          "bad": 0
+        },
+        "cancel-blank": {
+          "ok": 1,
+          "bad": 0
+        },
+        "after-cancel": {
+          "ok": 1,
+          "bad": 0
+        },
+        "full-through": {
+          "ok": 4,
+          "bad": 0
+        },
+        "recovery": {
+          "ok": 1,
+          "bad": 0
+        },
+        "settings-stationary": {
+          "ok": 1,
+          "bad": 0
+        },
+        "settings-leave": {
+          "ok": 1,
+          "bad": 0
+        },
+        "settings-return": {
+          "ok": 1,
+          "bad": 0
+        }
+      },
+      "fastDrag100": {
+        "drag-80": {
+          "ok": 10,
+          "bad": 0
+        },
+        "drag-0": {
+          "ok": 10,
+          "bad": 0
+        },
+        "saved": {
+          "ok": 1,
+          "bad": 0
+        }
+      },
+      "fastDrag150": {
+        "drag-80": {
+          "ok": 10,
+          "bad": 0
+        },
+        "drag-0": {
+          "ok": 10,
+          "bad": 0
+        },
+        "saved": {
+          "ok": 1,
+          "bad": 0
+        }
+      },
+      "focus100_fixed": {
+        "transparent": {
+          "ok": 20,
+          "bad": 0
+        },
+        "cat": {
+          "ok": 20,
+          "bad": 0
+        },
+        "read-time": {
+          "ok": 1,
+          "bad": 0
+        },
+        "quick-blank-0": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-cat-0": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-blank-5": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-cat-5": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-blank-10": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-cat-10": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-blank-16": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-cat-16": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-blank-25": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-cat-25": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-blank-40": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-cat-40": {
+          "ok": 5,
+          "bad": 0
+        },
+        "drag-80": {
+          "ok": 10,
+          "bad": 0
+        },
+        "drag-0": {
+          "ok": 10,
+          "bad": 0
+        },
+        "saved": {
+          "ok": 1,
+          "bad": 0
+        },
+        "capture-loss": {
+          "ok": 1,
+          "bad": 0
+        },
+        "cancel-blank": {
+          "ok": 1,
+          "bad": 0
+        },
+        "after-cancel": {
+          "ok": 1,
+          "bad": 0
+        },
+        "full-through": {
+          "ok": 4,
+          "bad": 0
+        },
+        "recovery": {
+          "ok": 1,
+          "bad": 0
+        },
+        "settings-stationary": {
+          "ok": 1,
+          "bad": 0
+        },
+        "settings-leave": {
+          "ok": 1,
+          "bad": 0
+        },
+        "settings-return": {
+          "ok": 1,
+          "bad": 0
+        },
+        "focus-persisted": {
+          "ok": 1,
+          "bad": 0
+        }
+      },
+      "focus150_fixed": {
+        "transparent": {
+          "ok": 20,
+          "bad": 0
+        },
+        "cat": {
+          "ok": 20,
+          "bad": 0
+        },
+        "read-time": {
+          "ok": 1,
+          "bad": 0
+        },
+        "quick-blank-0": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-cat-0": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-blank-5": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-cat-5": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-blank-10": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-cat-10": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-blank-16": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-cat-16": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-blank-25": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-cat-25": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-blank-40": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-cat-40": {
+          "ok": 5,
+          "bad": 0
+        },
+        "drag-80": {
+          "ok": 10,
+          "bad": 0
+        },
+        "drag-0": {
+          "ok": 10,
+          "bad": 0
+        },
+        "saved": {
+          "ok": 1,
+          "bad": 0
+        },
+        "capture-loss": {
+          "ok": 1,
+          "bad": 0
+        },
+        "cancel-blank": {
+          "ok": 1,
+          "bad": 0
+        },
+        "after-cancel": {
+          "ok": 1,
+          "bad": 0
+        },
+        "full-through": {
+          "ok": 4,
+          "bad": 0
+        },
+        "recovery": {
+          "ok": 1,
+          "bad": 0
+        },
+        "settings-stationary": {
+          "ok": 1,
+          "bad": 0
+        },
+        "settings-leave": {
+          "ok": 1,
+          "bad": 0
+        },
+        "settings-return": {
+          "ok": 1,
+          "bad": 0
+        },
+        "focus-persisted": {
+          "ok": 1,
+          "bad": 0
+        }
+      },
+      "focus150_dynamic": {
+        "transparent": {
+          "ok": 20,
+          "bad": 0
+        },
+        "cat": {
+          "ok": 20,
+          "bad": 0
+        },
+        "read-time": {
+          "ok": 1,
+          "bad": 0
+        },
+        "quick-blank-0": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-cat-0": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-blank-5": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-cat-5": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-blank-10": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-cat-10": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-blank-16": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-cat-16": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-blank-25": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-cat-25": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-blank-40": {
+          "ok": 5,
+          "bad": 0
+        },
+        "quick-cat-40": {
+          "ok": 5,
+          "bad": 0
+        },
+        "drag-80": {
+          "ok": 10,
+          "bad": 0
+        },
+        "drag-0": {
+          "ok": 10,
+          "bad": 0
+        },
+        "saved": {
+          "ok": 1,
+          "bad": 0
+        },
+        "capture-loss": {
+          "ok": 1,
+          "bad": 0
+        },
+        "cancel-blank": {
+          "ok": 1,
+          "bad": 0
+        },
+        "after-cancel": {
+          "ok": 1,
+          "bad": 0
+        },
+        "full-through": {
+          "ok": 4,
+          "bad": 0
+        },
+        "recovery": {
+          "ok": 1,
+          "bad": 0
+        },
+        "settings-stationary": {
+          "ok": 1,
+          "bad": 0
+        },
+        "settings-leave": {
+          "ok": 1,
+          "bad": 0
+        },
+        "settings-return": {
+          "ok": 1,
+          "bad": 0
+        },
+        "focus-persisted": {
+          "ok": 1,
+          "bad": 0
+        }
+      }
+    },
+    "offline": [
+      "2026-12-12T05:15:22.053Z Expired focus, manual break and stale confirmation passed.",
+      "2026-12-12T05:15:22.748Z Corrupt data recovery, read-only error and retry passed.",
+      "2026-12-12T05:15:24.135Z Note, single instance, denied surface IPC and safe cancellation passed. Waiting for real reminder.",
+      "2026-12-12T05:16:25.562Z One alarm, focus retained, no note disclosure. Lateness in ms: 146",
+      "2026-12-12T05:16:28.088Z Restart while paused, replacements, cancellation, clear and clean boot passed.",
+      "2026-12-12T05:16:28.088Z PASS",
+      "application_exit=0",
+      "Outer X11 exit 0"
+    ],
+    "isolation": [
+      "PASS Lab local startup with fresh synthetic profile, getState only",
+      "PASS isolated startup; one hidden window and distinct userData/sessionData",
+      "PASS second process exited 0, exactly one second-instance event, recovered same window and settings",
+      "PASS locked deadline, one pending marker, no duplicate write, safe surface IPC and DOM",
+      "PASS unlock deadline, one pending marker, no duplicate write, safe surface IPC and DOM",
+      "PASS quiet deadline, one pending marker, no duplicate write, safe surface IPC and DOM",
+      "PASS hidden deadline, one pending marker, no duplicate write, safe surface IPC and DOM",
+      "PASS through deadline, one pending marker, no duplicate write, safe surface IPC and DOM",
+      "PASS normal deadline, one pending marker, no duplicate write, safe surface IPC and DOM",
+      "PASS unhandled reminder retained across process restart; no replay bubble",
+      "PASS pet reset leaves Lab SQLite and WAL hashes unchanged and Lab still responsive",
+      "PASS no renderer network requests or observed note leaks"
+    ]
+  }
+}
