@@ -1,0 +1,7 @@
+Baseline 9d33f7288e80e043c82c47a687909a460b80a0da
+Replay frames with identical cursor and every FlatFrame value: 591
+Recentered, isolated head renders, 200x200 RGBA, pixel-identical frames: 591
+Isolated keyboard, mouse and tag renders, 240x240 RGBA, pixel-identical frames: 591
+Changed RGB pixels across 591 full renders at 240 stage size: 321907
+Nonzero-alpha silhouette pixel differences: 0
+Solid cream pixels recoloured: 0
