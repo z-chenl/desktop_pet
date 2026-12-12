@@ -16,7 +16,7 @@ const count = Math.round(duration * fps);
 const studyCount = 7 * 30;
 const stills = [1.17, 3.53, 5].map((t) => Math.round(t * fps));
 
-function mount({ count, stills }) {
+function mount({ count, stills, glances }) {
   const { replay, paint, icon, Director } = window.Tabby;
   const frames = replay();
   if (frames.length !== count) throw new Error('Expected ' + count + ' replay frames');
@@ -32,6 +32,7 @@ function mount({ count, stills }) {
   portrait.scale(256 / 240, 256 / 240);
   icon(portrait);
   const ctx = surface(720);
+  const detail = surface(300 * glances.length, 258);
   const strip = surface(432 * stills.length, 432);
   const sizes = surface(900, 1440);
   sizes.imageSmoothingQuality = 'high';
@@ -103,6 +104,14 @@ function mount({ count, stills }) {
     ctx.restore();
 
     const files = {};
+    // Crop the very same frames, before the review pointer is added.
+    const glance = glances.indexOf(i);
+    if (glance >= 0) {
+      const x = Math.round(frame.head.x * 3) - 150;
+      const y = Math.round(frame.head.y * 3) - 138;
+      detail.drawImage(ctx.canvas, x, y, 300, 258, glance * 300, 0, 300, 258);
+      if (glance === glances.length - 1) files['expressions.png'] = image(detail);
+    }
     if (index >= 0) {
       strip.drawImage(ctx.canvas, index * 432, 0, 432, 432);
       files['pose-' + 'abc'[index] + '.png'] = image(ctx);
@@ -159,7 +168,11 @@ async function record(dir) {
       if (msg.type() === 'error') errors.push(msg.text());
     });
     await page.addScriptTag({ content: bundle.outputFiles[0].text });
-    const portrait = await page.evaluate(mount, { count, stills });
+    const portrait = await page.evaluate(mount, {
+      count,
+      stills,
+      glances: [0.45, 5, 9.25].map((t) => Math.round(t * fps)),
+    });
     writeFileSync(join(output, 'icon.png'), portrait, 'base64');
     const studyDir = join(dir, 'study');
     mkdirSync(studyDir);

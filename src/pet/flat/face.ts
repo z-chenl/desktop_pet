@@ -5,15 +5,18 @@ export const coat = '#ffb457',
   milk = '#fff8e9',
   ink = '#48291f',
   seam = '#723d26',
-  weight = 1.65;
-const outline = `M-43 -10
-  C-44 -22 -43 -40 -38 -43
-  C-33 -46 -21 -36 -16 -31
-  Q0 -35 16 -31
-  C21 -36 33 -46 38 -43
-  C43 -40 44 -22 43 -10
-  C56 13 43 32 0 32
-  C-43 32 -56 13 -43 -10 Z`;
+  weight = 1.45;
+const outline = `M-31 -12
+  C-32 -22 -31 -38 -27 -39
+  Q-23 -41 -12 -28
+  Q0 -31 12 -28
+  Q23 -41 27 -39
+  C31 -38 32 -22 31 -12
+  C35 -5 37 6 32 13
+  C28 19 14 27 5 27
+  L-5 27
+  C-14 27 -28 19 -32 13
+  C-37 6 -35 -5 -31 -12 Z`;
 export function patch(
   c: CanvasRenderingContext2D,
   d: string,
@@ -31,26 +34,19 @@ export function patch(
   }
   return p;
 }
-export function oval(
+function oval(
   c: CanvasRenderingContext2D,
   x: number,
   y: number,
   rx: number,
   ry: number,
   color: string,
-  edge?: string,
-  w = 0.82,
   angle = 0,
 ) {
   c.beginPath();
   c.ellipse(x, y, rx, ry, angle, 0, Math.PI * 2);
   c.fillStyle = color;
   c.fill();
-  if (edge) {
-    c.strokeStyle = edge;
-    c.lineWidth = w;
-    c.stroke();
-  }
 }
 export function line(c: CanvasRenderingContext2D, d: string, color: string, width: number) {
   c.strokeStyle = color;
@@ -58,45 +54,37 @@ export function line(c: CanvasRenderingContext2D, d: string, color: string, widt
   c.stroke(new Path2D(d));
 }
 
-type Expression = Pick<
-  FlatFrame,
-  'ex' | 'ey' | 'look' | 'nod' | 'shut' | 'pet' | 'asleep' | 'startled'
->;
+type Expression = Pick<FlatFrame, 'ex' | 'ey' | 'look' | 'nod' | 'shut' | 'pet' | 'startled'>;
+// One local eye, reflected at the bridge. The gaze leads the head, while
+// the lids follow the slower turn so the near eye can stay a little wider.
 function eye(c: CanvasRenderingContext2D, side: number, f: Expression) {
   c.save();
-  c.translate(side * 17.5 + f.ex * 1.15, 4.1 + f.ey * 0.86);
-  c.rotate(-side * (0.05 - 0.24 * f.startled));
+  c.scale(side, 1);
+  c.translate(14 + side * f.ex * 0.65, 0.25 + f.ey * 0.8);
+  // Ease the outer corners down when checking the keys.
+  const angle = 0.255 - 0.115 * Math.max(0, f.nod) - 0.29 * f.startled;
+  c.rotate(-angle);
   const open = 1 - f.shut;
-  const bow = (1 - 2 * f.pet) * 2.6 * f.shut;
-  const h = 6.35 * open;
-  if (h > 0.8) {
-    c.beginPath();
-    c.moveTo(-5.65, 0);
-    for (const sign of [1, -1]) {
-      c.bezierCurveTo(
-        -5.65 * sign,
-        -h * 0.66 * sign,
-        -3.4 * sign,
-        bow - h * sign,
-        0,
-        bow - h * sign,
-      );
-      c.bezierCurveTo(3.4 * sign, bow - h * sign, 5.65 * sign, -h * 0.66 * sign, 5.65 * sign, 0);
-    }
-    c.closePath();
-    c.fillStyle = '#ff9c24';
-    c.fill();
-    c.lineWidth = 1.65;
+  const bow = (1 - 2 * f.pet) * 2.8 * f.shut;
+  const up = bow - (4.05 - side * f.look - 0.65 * f.nod) * open;
+  const down = bow + 6.4 * open;
+  // Keep the same two corners through a blink.
+  const lid = `M-8.3 0 C-7.4 ${1.46 * up} 7.1 ${1.18 * up} 8.3 0`;
+  if (open > 0.09) {
+    const iris = patch(c, lid + ` C8.4 ${1.36 * down} -7.6 ${1.32 * down} -8.3 0Z`, '#ff9815');
+    c.save();
+    c.clip(iris);
+    const x = side * f.ex * 4.35 - 0.05;
+    const y = f.ey * 2.7 + 0.86;
+    oval(c, 0, 4.5, 8, 3.1, '#ffc549');
+    oval(c, x, y, 3.1, 4.8, '#35201b', angle);
+    oval(c, x - side * 1.18, y - 1.7, 0.73, 0.73, '#fff2cf');
+    c.restore();
     c.strokeStyle = ink;
-    c.stroke();
-    c.clip();
-    const x = f.ex * 2.25 - side * 0.23,
-      y = f.ey * 1.62 - 1.38;
-    oval(c, x, y, 4.48, 5.15, '#40251c');
-    oval(c, x - 1.42, y - 1.88, 1.48, 1.48, '#fffdf4');
-  } else {
-    line(c, `M-5.8 0 Q0 ${bow * 2} 5.8 0`, ink, 2.15);
+    c.lineWidth = 1.08;
+    c.stroke(iris);
   }
+  line(c, lid, ink, 1.62);
   c.restore();
 }
 export function head(c: CanvasRenderingContext2D, f: Expression) {
@@ -108,36 +96,35 @@ export function head(c: CanvasRenderingContext2D, f: Expression) {
   for (const side of [-1, 1]) {
     c.save();
     c.scale(side, 1);
-    patch(c, 'M22 -29 Q32 -39 36 -37 Q39 -36 39 -17 Q33 -25 22 -29', '#ff9882');
-    patch(
-      c,
-      'M40 -11 Q36 -10 32 -6 Q31 -3 38 -4 L49 -6 L47 -14Z M49 -1 Q42 -1 36 2 Q33 5 41 6 L50 7Z',
-      band,
-    );
+    patch(c, 'M17 -26 Q23 -34 26 -34 Q28 -34 28 -17 Q23 -24 17 -26', '#ff9781');
+    patch(c, 'M36 -8 Q26 -5 26 -2 Q26 0 36 -1Z M36 3 Q27 4 27 6 Q27 8 35 10Z', band);
     c.restore();
   }
-  c.translate(5 * f.look, 2.4 * f.nod);
+  c.translate(3.8 * f.look, 2.4 * f.nod);
   patch(
     c,
-    'M-5 -37 Q-4 -17 0 -17 Q4 -17 5 -37 M-16 -37 Q-16 -22 -10 -21 Q-8 -21 -10 -37 M10 -37 Q8 -21 10 -21 Q16 -22 16 -37',
+    'M-4 -32 Q-3 -15 0 -15 Q3 -15 4 -32 M-13 -32 Q-13 -20 -8 -19 Q-6 -19 -8 -32 M8 -32 Q6 -19 8 -19 Q13 -20 13 -32',
     band,
   );
   patch(
     c,
-    'M-44 24 Q-31 25 -19 16 C-12 10 -10 6 0 6 C10 6 12 10 19 16 Q31 25 44 24 L44 40 L-44 40Z',
+    'M-32 21 Q-21 21 -12 13 C-6 8 -5 6 0 6 C5 6 6 8 12 13 Q21 21 32 21 L32 36 L-32 36Z',
     milk,
   );
-  for (const side of [-1, 1]) {
-    oval(c, side * 26, 12, 5.8, 2.55, '#ff9172');
-    eye(c, side, f);
-  }
-  line(c, 'M-6.3 13.1 Q-4.4 17.3 0 13.3 Q4.4 17.3 6.3 13.1 M0 13.3 L0 11.1', ink, 1.5);
+  for (const side of [-1, 1]) eye(c, side, f);
+  const curl = Math.abs(f.look) * (1 - f.shut);
+  line(
+    c,
+    `M-4.2 13 Q-1.8 14.4 0 12.6 Q3.9 15.1 ${5.4 + 1.65 * curl} ${12.9 - 2.9 * curl} M0 12.6 L0 11`,
+    ink,
+    1.3,
+  );
   patch(
     c,
-    'M-2.6 9.3 Q0 8.3 2.6 9.3 C3.9 10.1 1.1 12.3 0 12.3 C-1.1 12.3 -3.9 10.1 -2.6 9.3',
+    'M-2.3 9 Q0 8.2 2.3 9 C3.2 9.7 0.8 11.6 0 11.6 C-0.8 11.6 -3.2 9.7 -2.3 9',
     '#fa8b83',
-    '#9f4a37',
-    0.86,
+    '#a04f39',
+    0.72,
   );
   c.restore();
   c.lineWidth = weight;
@@ -146,8 +133,8 @@ export function head(c: CanvasRenderingContext2D, f: Expression) {
   for (const side of [-1, 1]) {
     c.save();
     c.scale(side, 1);
-    c.translate(side * 2.7 * f.look, f.nod * 1.6);
-    line(c, 'M36 10 Q44 8 51 7 M36 14 Q44 14 51 15 M35 18 Q41 19 47 22', seam, 1.25);
+    c.translate(side * 2.2 * f.look, f.nod * 1.35);
+    line(c, 'M24 10 Q30 9 40 9 M24 13 Q31 13 39 16 M23 16 Q30 17 36 22', seam, 1.05);
     c.restore();
   }
   c.restore();

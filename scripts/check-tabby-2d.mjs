@@ -10,6 +10,7 @@ const { outputFiles } = await build({
  export { Director,score } from './src/pet/flat/motion.ts';
  export { replay } from './src/pet/flat/replay.ts';
  export { paint,pick,shoulder } from './src/pet/flat/paint.ts';
+ export { head,headHit } from './src/pet/flat/face.ts';
  export { keys } from './src/pet/flat/desk.ts';
  export { runs,validMask } from './src/pet/mask.ts';`,
   },
@@ -78,6 +79,49 @@ function audit() {
   });
   const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   const origin = at(1.17);
+  // Probe the same outline used for petting, without whiskers, rotation
+  // or stroke width changing the head-to-keyboard measurement.
+  const neutral = { ...origin, tilt: 0, look: 0, nod: 0, shut: 0 };
+  const face = canvas(240, 96);
+  let width = 0;
+  for (let x = -60; x < 60; x += 0.25) {
+    if (window.Cat.headHit(neutral, origin.head.x + x, origin.head.y, face)) width += 0.25;
+  }
+  const headPercent = +((100 * width) / 152).toFixed(1);
+  check(headPercent >= 45 && headPercent <= 47, 'head width ' + headPercent);
+
+  // Isolate the fast eye response from the slower head turn. The pupil
+  // paint is darker than any outline. Measure both eyes independently.
+  function pupils(ex, ey, shut = 0) {
+    face.setTransform(4, 0, 0, 4, 120, 48);
+    face.clearRect(-30, -12, 60, 24);
+    window.Cat.head(face, { ...neutral, ex, ey, shut });
+    return [0, 120].map((offset) => {
+      const { data } = face.getImageData(offset, 0, 120, 96);
+      let n = 0,
+        x = 0,
+        y = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i] >= 64 || data[i + 3] < 240) continue;
+        n++;
+        x += (i / 4) % 120;
+        y += Math.floor(i / 4 / 120);
+      }
+      return n ? { x: x / n / 4, y: y / n / 4 } : null;
+    });
+  }
+  const left = pupils(-1, 0),
+    right = pupils(1, 0);
+  const up = pupils(0, -1),
+    down = pupils(0, 1);
+  const blink = pupils(0, 0, 1);
+  const pupilTravel = left.map((p, i) => {
+    check(p && right[i] && up[i] && down[i] && !blink[i], 'pupil visibility ' + i);
+    const dx = right[i].x - p.x,
+      dy = down[i].y - up[i].y;
+    check(dx > 6 && dy > 3, 'pupil tracking ' + i);
+    return { dx: +dx.toFixed(1), dy: +dy.toFixed(1) };
+  });
   const markers = [1.17, 3.53, 5, 6.69, 7.22].map((t) => {
     const f = at(t);
     return {
@@ -162,7 +206,7 @@ function audit() {
   }
   return {
     png: grid.canvas.toDataURL().split(',')[1],
-    report: { markers, travel, planted, contacts, poses, reports },
+    report: { headPercent, pupilTravel, markers, travel, planted, contacts, poses, reports },
   };
 }
 const browser = await chromium.launch({

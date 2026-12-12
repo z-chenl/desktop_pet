@@ -322,13 +322,13 @@ export class Director {
         3 * gait +
         stretch * 8,
       y:
-        84 +
+        70 +
         6.4 * typing +
         nod * 3 +
         breath * 1.05 +
         pet * 5 +
-        asleep * 46 -
-        20 * lift +
+        asleep * 60 -
+        15 * lift +
         squash * 12 +
         stretch * 22 +
         grooming * 10 +
@@ -342,7 +342,7 @@ export class Director {
     const feet = ([-1, 1] as const).map((side) => ({
       x:
         base.x +
-        side * (32 - 15 * loose) +
+        side * (30 - 13 * loose) +
         swing * 5 +
         step * side * Math.cos(local('walk') * 0.009) * 3,
       y:
@@ -356,7 +356,7 @@ export class Director {
       const side = i === 0 ? -1 : 1;
       const curled = hand(base.x + side * 21 + rock * 2, 143 + 2 * Math.sin(clock * 6 + side), 1);
       const seated = hand(
-        base.x + side * (12 - lean * 4) + gait * side * 4,
+        base.x + side * (10 - lean * 2) + gait * side * 4,
         164 + Math.min(0, gait * side) * 8,
       );
       let dest = { ...between(seated, curled, curl), curl, squish: 0 };
@@ -378,7 +378,7 @@ export class Director {
         dest.x -= 16 * Math.sin(Math.PI * grooming);
       } else {
         place(hand(199, 122 + Math.sin(clock * 13) * 5, 0.18), wave);
-        place(hand(base.x + 12, 164), toy);
+        place(hand(base.x + 10, 164), toy);
       }
       place(
         hand(

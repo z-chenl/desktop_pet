@@ -17,9 +17,11 @@ export function spine(f: FlatFrame, u: number) {
   );
 }
 export function shoulder(f: FlatFrame, i: number) {
-  const p = spine(f, 0.245);
+  // The weight-bearing shoulder slides down the chest as the cat leans.
+  const lean = i ? 0 : f.lean;
+  const p = spine(f, 0.18 + lean * 0.23);
   const side = i ? 1 : -1;
-  return pt(p.x + side * (17 + f.asleep * 3), p.y - side * 2 * f.lean - 6 * f.asleep);
+  return pt(p.x + side * (11.5 + f.asleep * 3) - lean * 9, p.y - side * 2 * f.lean - 6 * f.asleep);
 }
 
 function tail(c: Ctx, f: FlatFrame) {
@@ -32,8 +34,8 @@ function tail(c: Ctx, f: FlatFrame) {
   const a = pt(47, -21 + 3 * Math.sin(phase));
   const b = pt(38, 2 + 3 * Math.cos(phase));
   const d = `M0 0 C20 6 28 9 ${pair(b)} S${pair(a)} ${pair(tip)}`;
-  line(c, d, seam, 21);
-  line(c, d, coat, 17.7);
+  line(c, d, seam, 15.5);
+  line(c, d, coat, 12.6);
   // Stripes move with the sweep. Derive their orientation from the tangent.
   const sample = (u: number) => {
     const v = 1 - u;
@@ -46,7 +48,7 @@ function tail(c: Ctx, f: FlatFrame) {
     c.save();
     c.translate(q.x, q.y);
     c.rotate(angle);
-    patch(c, 'M-4 -8.7 Q-1 0 -5 8.7 L3 8.7 Q7 0 4 -8.7Z', band);
+    patch(c, 'M-3.6 -6.2 Q-1 0 -4 6.2 L2.7 6.2 Q6 0 3.6 -6.2Z', band);
     c.restore();
   };
   ring(pt(23, 4.85 + Math.cos(phase) * 0.65), -0.01);
@@ -67,14 +69,17 @@ function haunch(f: FlatFrame, i: number) {
   const hip = spine(f, 0.72);
   const chest = spine(f, 0.36);
   const thigh = pt(
-    f.base.x * 0.7 + hip.x * 0.3 + s * (49 - 16 * hang + f.squash * 3),
+    f.base.x * 0.7 + hip.x * 0.3 + s * (43 - 12 * hang + f.squash * 3),
     f.base.y - 25 - 3 * f.asleep,
   );
   const toe = (x: number, y: number) => pt(foot.x + s * x, foot.y + y);
-  const upper = pt(chest.x + s * (41 - 8 * hang), chest.y - 19 * f.asleep - 7 * f.lean * s);
-  const edge = toe(10 - 1.5 * hang, -2);
-  const outer = toe(10 - hang, 6 + hang * 3);
-  const inner = toe(-10 + hang, 6 + hang * 3);
+  const upper = pt(
+    chest.x + s * (28 - 2 * hang - (i === 0 ? 18 * f.lean : 0)),
+    chest.y - 19 * f.asleep - 7 * f.lean * s,
+  );
+  const edge = toe(9 - 0.5 * hang, -2);
+  const outer = toe(9, 6 + hang * 3);
+  const inner = toe(-9, 6 + hang * 3);
   return {
     s,
     foot,
@@ -83,12 +88,12 @@ function haunch(f: FlatFrame, i: number) {
     edge,
     outer,
     inner,
-    neck: pt(f.head.x + s * 22, f.head.y + 4),
-    flank: pt(thigh.x, thigh.y - 15),
+    neck: pt(f.head.x + s * 23, f.head.y + 4),
+    flank: pt(thigh.x, thigh.y - 14),
     round: pt(thigh.x, thigh.y + 14),
     calf: pt(edge.x + s * (0.4 + hang), edge.y - 5 - 13 * hang),
-    heel: toe(-10 + hang, -2),
-    bend: pt(f.base.x + s * (21 - 13 * hang), f.base.y - 6 + hang * 4),
+    heel: toe(-9, -2),
+    bend: pt(f.base.x + s * (20 - 12 * hang), f.base.y - 6 + hang * 4),
     belly: pt(f.base.x + f.swing * 3 + s * (13 - 9 * hang), f.base.y - 3 - 4 * hang),
     pad: toe(0, 6 + hang * 3),
   };
@@ -111,16 +116,6 @@ function body(c: Ctx, f: FlatFrame) {
   const contour = patch(c, d, coat);
   c.save();
   c.clip(contour);
-  const neck = spine(f, 0.29),
-    chest = spine(f, 0.46);
-  // The bib has a single rounded point. Keep it behind the forelegs.
-  patch(
-    c,
-    `M${neck.x - 23} ${neck.y - 14} L${neck.x + 21} ${neck.y - 14}
-    C${neck.x + 24} ${neck.y + 10} ${chest.x + 14} ${chest.y + 9} ${chest.x} ${chest.y + 19}
-    C${chest.x - 13} ${chest.y + 11} ${neck.x - 21} ${neck.y + 10} ${neck.x - 23} ${neck.y - 14} Z`,
-    milk,
-  );
   for (const { s, foot, thigh } of [a, b]) {
     c.save();
     c.translate(foot.x, foot.y);
@@ -130,7 +125,7 @@ function body(c: Ctx, f: FlatFrame) {
     c.save();
     c.globalAlpha *= 1 - f.loose;
     patch(c, `M${dx + 3} ${dy - 14} q-22 5 -22 11 q3 4 23 -1Z`, band);
-    line(c, 'M-10 -2 C-10 -13 -9 -20 0 -22', '#b55c27', 1.28);
+    line(c, 'M-9 -2 C-9 -13 -8 -20 0 -22', '#b55c27', 1.28);
     c.restore();
     patch(c, 'M-11 -2 C-9 -10 8 -10 11 -3 L13 11 L-11 11Z', milk);
     toes(c, 6 + 3 * f.loose);
@@ -141,6 +136,23 @@ function body(c: Ctx, f: FlatFrame) {
   c.lineWidth = weight;
   c.stroke(contour);
   return contour;
+}
+
+// Keep the bib continuous over the shoulder roots as the forelegs pivot.
+// Its point ends above the inner seams and disappears under a sleeping chin.
+function bib(c: Ctx, f: FlatFrame, torso: Path2D) {
+  const neck = spine(f, 0.17);
+  const chest = spine(f, 0.43);
+  c.save();
+  c.clip(torso);
+  patch(
+    c,
+    `M${neck.x - 16} ${neck.y} H${neck.x + 15}
+    C${neck.x + 16} ${neck.y + 9} ${chest.x + 9} ${chest.y - 9} ${chest.x} ${chest.y}
+    C${chest.x - 11} ${chest.y - 6} ${neck.x - 18} ${neck.y + 12} ${neck.x - 16} ${neck.y}Z`,
+    milk,
+  );
+  c.restore();
 }
 
 function toes(c: Ctx, cap: number) {
@@ -160,10 +172,10 @@ function arm(c: Ctx, f: FlatFrame, i: number, torso: Path2D) {
   const dx = paw.x - x,
     dy = paw.y - y;
   const len = Math.hypot(dx, dy);
-  const r = 9.85 + 1.1 * paw.squish;
+  const r = 8.75 + 1.1 * paw.squish;
   const cap = 8.1 - 1.5 * paw.squish;
-  const wide = 14;
-  const bend = side * Math.min(9 + 6 * paw.curl, len * 0.36);
+  const wide = 10.8;
+  const bend = side * Math.min(6 + 5 * paw.curl, len * 0.36);
   const angle = Math.atan2(-dx, dy);
   // The wrist normal follows the final tangent, including when both paws
   // fold in. A rigid end cap here makes a sharp corner at the sock.
@@ -178,7 +190,7 @@ function arm(c: Ctx, f: FlatFrame, i: number, torso: Path2D) {
   const matrix = c.getTransform();
   c.translate(x, y);
   c.rotate(angle);
-  const edge = new Path2D();
+  const full = new Path2D();
   const part = new Path2D();
   // Begin the interior seams below the shoulder, merging the upper arms
   // into the chest. The outside contour stays unbroken at any reach.
@@ -187,27 +199,39 @@ function arm(c: Ctx, f: FlatFrame, i: number, torso: Path2D) {
     const left = tip(-r, 0),
       right = tip(r, 0);
     target.moveTo(
-      -u * u * wide + 2 * u * start * (bend - 12) + start * start * left[0],
+      -u * u * wide + 2 * u * start * (bend - 10) + start * start * left[0],
       u * start * len + start * start * left[1],
     );
     target.quadraticCurveTo(
-      u * (bend - 12) + left[0] * start,
+      u * (bend - 10) + left[0] * start,
       (u * len) / 2 + left[1] * start,
       ...left,
     );
     target.bezierCurveTo(...tip(-r, cap * 0.72), ...tip(-r * 0.54, cap), ...tip(0, cap));
     target.bezierCurveTo(...tip(r * 0.54, cap), ...tip(r, cap * 0.72), ...right);
     target.quadraticCurveTo(
-      u * (bend + 12) + right[0] * start,
+      u * (bend + 10) + right[0] * start,
       (u * len) / 2 + right[1] * start,
-      u * u * wide + 2 * u * start * (bend + 12) + start * start * right[0],
+      u * u * wide + 2 * u * start * (bend + 10) + start * start * right[0],
       u * start * len + start * start * right[1],
     );
   }
-  draw(edge, 0);
-  const full = new Path2D(edge);
-  full.quadraticCurveTo(0, -10, -wide, 0);
-  draw(part, Math.min(0.49, 30 / Math.max(len, 1)) * (1 - groom * 0.54));
+  draw(full, 0);
+  // The mouse arm reaches out below the chin. Extend the root toward the
+  // jaw in foreleg coordinates and round it into the outer leg tangent.
+  const lean = i ? 0 : f.lean * (1 - groom);
+  const neckX = f.head.x - 17 - x;
+  const neckY = f.head.y + 10 - y;
+  const cos = Math.cos(angle),
+    sin = Math.sin(angle);
+  const u = lean * (neckX * cos + neckY * sin);
+  const v = lean * (neckY * cos - neckX * sin);
+  full.lineTo(u, v - (1 - lean) * 8);
+  full.bezierCurveTo(u - 4 * lean, v + 18 * lean - (1 - lean) * 10, -wide + lean, -9, -wide, 0);
+  draw(
+    part,
+    Math.min(0.49, (30 - (i === 0 ? 16 * f.lean : 0)) / Math.max(len, 1)) * (1 - groom * 0.54),
+  );
   c.fillStyle = coat;
   c.fill(full);
   c.save();
@@ -226,7 +250,7 @@ function arm(c: Ctx, f: FlatFrame, i: number, torso: Path2D) {
   c.clip(outside, 'evenodd');
   c.translate(x, y);
   c.rotate(angle);
-  c.stroke(edge);
+  c.stroke(full);
   c.restore();
 }
 export function paint(c: Ctx, f: FlatFrame, tags = true) {
@@ -244,6 +268,7 @@ export function paint(c: Ctx, f: FlatFrame, tags = true) {
   const liftedPaw = f.grooming > 0.71;
   if (!liftedPaw) arm(c, f, 0, torso);
   arm(c, f, 1, torso);
+  bib(c, f, torso);
 
   c.save();
   c.translate(f.head.x, f.head.y);
@@ -261,8 +286,8 @@ export function pick(c: Ctx, f: FlatFrame, x: number, y: number) {
 }
 export function icon(c: Ctx) {
   c.save();
-  c.translate(120, 129);
-  c.scale(2.1, 2.1);
-  head(c, { look: 0, nod: 0, ex: -0.12, ey: 0, shut: 0, pet: 0, asleep: 0, startled: 0 });
+  c.translate(120, 136);
+  c.scale(2.68, 2.68);
+  head(c, { look: -0.56, nod: -0.15, ex: -0.56, ey: -0.15, shut: 0, pet: 0, startled: 0 });
   c.restore();
 }
