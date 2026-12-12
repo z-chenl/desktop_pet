@@ -1,8 +1,15 @@
 # 当前状态
 
+## PET-MOTION · r1 · 动作校对
+
+在 `feature/pet-motion-r1` 接入 r3.3，调整 14 种动作及点击遮罩。[手机演示](iterations/PET-MOTION/DEMO.md) · [计划](iterations/PET-MOTION/PLAN.md) · [用户决定与复核](iterations/PET-MOTION/REVIEW.md) · [测试与交接](iterations/PET-MOTION/WORKLOG.md)。
+
+- 实现 `931bbdc643c4739a417f3fe78527ebf03e5b50d3`，视频与 X11 证据 `80134f025188d6a81fbedeaff6bf6f92c9a5bf29`，手机完整动图 `470abeacd45ad1b34da6a68b23e3afad3628084b`，均已同步并核实。
+- 102 项测试与两套构建通过。Linux Electron 180、240、300 三档实测通过。待用户验收、外部 Work 审核及 Windows 实机复测。未合并、未发布，原 M1 草稿 PR 和安装包均不含本轮改动。
+
 ## CAT-PIXEL · r3.3 橘色虹膜与每侧三根胡须
 
-用户已确认 r3.1 整体形象，并指定橘色眼睛和每侧三根胡须。[当前主稿](iterations/CAT-PIXEL/README.md)位于 `art/tabby-pixel-r3`，图稿提交 `3ebc7f73f48342b2799fb4ea6470f7c426f7900b`，已核实远程文件。见[用户决定](iterations/CAT-PIXEL/REVIEW.md)与[测试记录](iterations/CAT-PIXEL/WORKLOG.md)。后续以此稿为准，应用和 UI 暂未修改。
+用户已确认 r3.1 整体形象，并指定橘色眼睛和每侧三根胡须。[当前主稿](iterations/CAT-PIXEL/README.md)位于 `art/tabby-pixel-r3`，图稿提交 `3ebc7f73f48342b2799fb4ea6470f7c426f7900b`，已核实远程文件。见[用户决定](iterations/CAT-PIXEL/REVIEW.md)与[测试记录](iterations/CAT-PIXEL/WORKLOG.md)。原画阶段仅确定形象。PET-MOTION 以此稿为准接入应用。
 
 ## CAT-STUDY · 历史卡通形象稿 r2
 
