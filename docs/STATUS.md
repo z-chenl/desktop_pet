@@ -1,5 +1,11 @@
 # 当前状态
 
+## TABBY-2D · r1 · 二维效果方案待审核
+
+用户要求按录屏重新研究 2D 效果。分支 `feature/tabby-2d` 已完成 A0。审核目标 `211c9916b5b0cf7e05046df01b5643e3598808f9` 已核实远程。[方案](iterations/TABBY-2D/PLAN.md) · [录屏与上版测量对照](iterations/TABBY-2D/WORKLOG.md) · [用户要求与审核](iterations/TABBY-2D/REVIEW.md)。
+
+当前仅提交方案文档。桌宠程序仍是前一版。待用户审核和 Work 复核，获准后先做三张二维姿势稿。历史 3D 分支和像素分支保留。
+
 ## TABBY-3D · r1 · 键盘前的橘白虎斑
 
 `feature/tabby-3d` 已按用户要求改为代码构建的三维橘猫。桌宠、托盘及面板头像采用新造型。[手机动图与操作](iterations/TABBY-3D/DEMO.md) · [计划](iterations/TABBY-3D/PLAN.md) · [验收与复核](iterations/TABBY-3D/REVIEW.md) · [问题与测试记录](iterations/TABBY-3D/WORKLOG.md)。
