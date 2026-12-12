@@ -1,0 +1,16 @@
+> vue-tsc --noEmit
+> node --import tsx --test packages/persona-core/test/core.test.ts packages/local-model/test/client.test.ts "test/*.test.ts"
+✔ 坐稳时后脚分列在身体两侧，支撑爪落在内侧并留出脚背 (3.192558ms)
+ℹ tests 140
+ℹ suites 0
+ℹ pass 140
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1676.348231
+> node scripts/build.mjs
+✓ built in 334ms
+> node scripts/build-pet.mjs
+dist/pet/ui/assets/Surface-DWrtwZXR.js                    65.48 kB │ gzip: 19.51 kB
+✓ built in 341ms

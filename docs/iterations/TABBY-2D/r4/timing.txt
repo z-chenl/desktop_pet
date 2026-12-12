@@ -1,0 +1,5 @@
+Baseline b54547cc5234d200238960b2db9b55cf7299f8bc
+Identical cursor, clock, head X, tilt, gaze, blink, lean, mouse, grip, click, typing, pressures, tags, paw curl and compression across frames: 591
+Fully pressed paw samples: 32 maximum distance: 0
+Full mouse grip samples: 274 maximum distance: 1.4210854715202004e-14
+Maximum forepaw distance across all positions including new resting targets: 0.004703481806302534
