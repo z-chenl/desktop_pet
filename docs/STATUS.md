@@ -1,8 +1,8 @@
 # 当前状态
 
-## CAT-PIXEL · r3.2 橘色虹膜
+## CAT-PIXEL · r3.3 橘色虹膜与每侧三根胡须
 
-用户已确认 r3.1 整体形象，并指定橘色眼睛。[当前主稿](iterations/CAT-PIXEL/README.md)位于 `art/tabby-pixel-r3`，图稿提交 `61784d70412a162258866ac8de35fea0dad49544`，已核实远程文件。见[用户决定](iterations/CAT-PIXEL/REVIEW.md)与[测试记录](iterations/CAT-PIXEL/WORKLOG.md)。后续以此稿为准，应用和 UI 暂未修改。
+用户已确认 r3.1 整体形象，并指定橘色眼睛和每侧三根胡须。[当前主稿](iterations/CAT-PIXEL/README.md)位于 `art/tabby-pixel-r3`，图稿提交 `3ebc7f73f48342b2799fb4ea6470f7c426f7900b`，已核实远程文件。见[用户决定](iterations/CAT-PIXEL/REVIEW.md)与[测试记录](iterations/CAT-PIXEL/WORKLOG.md)。后续以此稿为准，应用和 UI 暂未修改。
 
 ## CAT-STUDY · 历史卡通形象稿 r2
 
