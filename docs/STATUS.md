@@ -1,8 +1,8 @@
 # 当前状态
 
-## CAT-PIXEL · 统一角色形象稿 r3.1
+## CAT-PIXEL · r3.2 橘色虹膜
 
-分支 `art/tabby-pixel-r3` 当前交付[单一像素主稿](iterations/CAT-PIXEL/README.md)。综合多张实拍确定特征，用独立坐姿展示。设计与验证提交 `dede5ed62016eea7ac5848f1cc78610523f3baa3` 已核实远端和下载重绘结果。见[任务](iterations/CAT-PIXEL/PLAN.md)、[日志](iterations/CAT-PIXEL/WORKLOG.md)与[用户更正](iterations/CAT-PIXEL/REVIEW.md)。待用户验收，应用及 UI 保持不变。
+用户已确认 r3.1 整体形象，并指定橘色眼睛。[当前主稿](iterations/CAT-PIXEL/README.md)位于 `art/tabby-pixel-r3`，图稿提交 `61784d70412a162258866ac8de35fea0dad49544`，已核实远程文件。见[用户决定](iterations/CAT-PIXEL/REVIEW.md)与[测试记录](iterations/CAT-PIXEL/WORKLOG.md)。后续以此稿为准，应用和 UI 暂未修改。
 
 ## CAT-STUDY · 历史卡通形象稿 r2
 
