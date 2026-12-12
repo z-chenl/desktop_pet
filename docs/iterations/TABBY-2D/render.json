@@ -1,0 +1,81 @@
+{
+  "markers": [
+    {
+      "t": 1.17,
+      "headXPercent": 8.4,
+      "mouseWeight": 1,
+      "keys": []
+    },
+    {
+      "t": 3.53,
+      "headXPercent": 20.7,
+      "mouseWeight": 1,
+      "keys": [
+        "S"
+      ]
+    },
+    {
+      "t": 5,
+      "headXPercent": 49.8,
+      "mouseWeight": 0,
+      "keys": [
+        "J",
+        "S"
+      ]
+    },
+    {
+      "t": 6.69,
+      "headXPercent": 51.3,
+      "mouseWeight": 0,
+      "keys": []
+    },
+    {
+      "t": 7.22,
+      "headXPercent": 10.4,
+      "mouseWeight": 1,
+      "keys": []
+    }
+  ],
+  "travel": 41.4,
+  "planted": 0,
+  "contacts": 20,
+  "poses": [
+    "idle",
+    "groom",
+    "sleep",
+    "wake",
+    "stretch",
+    "rub",
+    "sulk",
+    "lift",
+    "land",
+    "pounce",
+    "focus",
+    "peek",
+    "walk",
+    "offer"
+  ],
+  "reports": [
+    {
+      "size": 180,
+      "connected": 605,
+      "minMargin": 10,
+      "maxRects": 167,
+      "keys": 55
+    },
+    {
+      "size": 240,
+      "connected": 605,
+      "minMargin": 13,
+      "maxRects": 220,
+      "keys": 55
+    },
+    {
+      "size": 300,
+      "connected": 605,
+      "minMargin": 17,
+      "maxRects": 274,
+      "keys": 55
+    }
+  ]
+}
