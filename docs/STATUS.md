@@ -1,6 +1,13 @@
 # 当前状态
 
-## TABBY-2D · r8 · 体侧与前臂虎斑
+## TABBY-2D · r9 · 侧倾时的肩胸与腰腹
+
+分支 `feature/tabby-2d` 已完成 H1–H3。[手机对照图与同步回放](iterations/TABBY-2D/r9/README.md) · [计划](iterations/TABBY-2D/PLAN.md) · [自测与交接](iterations/TABBY-2D/WORKLOG.md) · [反馈与复核](iterations/TABBY-2D/REVIEW.md)
+
+- 实现 `ec4c1a0cc5076beaa7963319cd93c95a5b52d37f`，含测试证据的复核目标 `2899912b5863c0534ecd34433c3e0f931384bcdc`。已核实 GitHub。侧倾时加宽肩胸，调顺背线和前腿内侧。591 帧动作数据、独立头部和键鼠图层与 r8 一致，保留虎斑样式、数量和配色。
+- 140 项测试、两套构建、三档渲染、3,228 帧关节检查和七组 Linux 实窗通过。125% 缩放有原有的 1 DIP 边界取整差。用户视觉验收、Work 独立审核和 Windows、macOS 实测待完成。未合并、未发布。
+
+## TABBY-2D · r8 · 上一版体侧与前臂虎斑
 
 分支 `feature/tabby-2d` 已完成 G1–G3。[手机对照图、动图及实窗](iterations/TABBY-2D/r8/README.md) · [计划](iterations/TABBY-2D/PLAN.md) · [自测与交接](iterations/TABBY-2D/WORKLOG.md) · [反馈与复核](iterations/TABBY-2D/REVIEW.md)
 
