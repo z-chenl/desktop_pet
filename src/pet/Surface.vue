@@ -2,6 +2,7 @@
 import { computed, shallowRef, onUnmounted, nextTick } from 'vue';
 import Cat from './Cat.vue';
 import { CatBehavior, frameRate } from './behavior.ts';
+import { FrameClock } from './frame-clock.ts';
 import { catHit, silhouette } from './mask.ts';
 import { DragSway, stageSize, toyAt } from './motion.ts';
 import { leftMs } from './tasks.ts';
@@ -21,7 +22,8 @@ const frame = shallowRef({
   line: '',
   heart: false,
 });
-let next: number | undefined;
+const clock = new FrameClock(window, draw);
+let revision = 0;
 let held: number | undefined;
 let cursor: Point | undefined;
 let hit: boolean | undefined;
@@ -53,9 +55,9 @@ function hitTest() {
   }
 }
 function draw() {
-  window.clearTimeout(next);
+  const stamp = ++revision;
   const s = state.value;
-  if (!s || s.settings.hidden || s.locked) return;
+  if (!s || s.settings.hidden || s.locked || document.hidden) return clock.stop();
   const now = performance.now();
   brain.advance(now);
   frame.value = {
@@ -69,10 +71,12 @@ function draw() {
     heart: brain.pose === 'rub' && now - brain.since < 950,
   };
   void nextTick(() => {
+    // Multiple cues can arrive before Vue paints. Publish only the final mask.
+    if (stamp !== revision) return;
     if (s.nativeShape) pet.shape(silhouette());
     else hitTest();
   });
-  next = window.setTimeout(draw, 1000 / frameRate(brain.pose, brain.playing));
+  clock.schedule(frameRate(brain.pose, brain.playing), now);
 }
 function react(cue: Cue) {
   if (blocked(state.value)) return;
@@ -163,15 +167,25 @@ function menu(event: MouseEvent) {
   if (interactive(event.clientX, event.clientY)) pet.intent('menu');
 }
 function toss() {
+  const since = brain.since;
   brain.pounce(performance.now());
-  draw();
+  // Taps that only extend toy availability leave the current swing scheduled.
+  if (
+    brain.since !== since ||
+    brain.pose !== frame.value.pose ||
+    brain.playing !== frame.value.playing
+  )
+    draw();
 }
 function putAway() {
   brain.closeToy(performance.now());
   draw();
 }
+document.addEventListener('visibilitychange', draw);
 onUnmounted(() => {
-  window.clearTimeout(next);
+  document.removeEventListener('visibilitychange', draw);
+  revision++;
+  clock.stop();
   dispose();
 });
 </script>

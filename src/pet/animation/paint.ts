@@ -1,3 +1,6 @@
+import { changeSkin } from './handoff.ts';
+import { drawSkin } from './skin.ts';
+import { drawTail } from './tail.ts';
 import { layer, palette, whiskers } from './layers.ts';
 import { Raster } from './raster.ts';
 import { paintFace } from './face.ts';
@@ -165,6 +168,14 @@ function paintHead(dst: Raster, rig: Rig, f: Frame) {
 
 export function renderCat(frame: Frame, rig = sample(frame)) {
   const dst = new Raster(stageSize, origin.x, origin.y);
+  if (rig.skeleton) {
+    drawTail(dst, rig, rig.skeleton.tail);
+    drawSkin(dst, rig);
+    paintHead(dst, rig, frame);
+    if (rig.handoff)
+      changeSkin(dst, renderCat(frame, rig.handoff.previous), rig.handoff.t, rig.chest.x);
+    return dst;
+  }
   paintTail(dst, rig);
   paintBody(dst, rig);
   rig.rear.forEach((leg, i) => {

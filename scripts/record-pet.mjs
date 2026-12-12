@@ -105,6 +105,9 @@ async function prepare() {
     return id;
   };
   window.clearTimeout = (id) => pending.delete(id);
+  // Keep gesture refreshes on the same deterministic clock as idle timers.
+  window.requestAnimationFrame = (callback) => window.setTimeout(() => callback(now), 1000 / 60);
+  window.cancelAnimationFrame = window.clearTimeout;
   function advance(duration) {
     const target = now + duration;
     for (;;) {

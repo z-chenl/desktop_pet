@@ -84,8 +84,12 @@ test('optional short walk can be interrupted and fps budgets are state-specific'
       frameRate('idle', false),
       frameRate('rub', false),
       frameRate('idle', true),
+      frameRate('walk', false),
+      frameRate('pounce', true),
+      frameRate('lift', false),
+      frameRate('land', false),
     ],
-    [6, 10, 16, 30],
+    [6, 10, 16, 30, 30, 60, 60, 60],
   );
 });
 

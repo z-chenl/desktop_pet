@@ -1,4 +1,5 @@
 import type { Cue, Pose } from './contracts.ts';
+import { activeFps } from './frame-clock.ts';
 
 // Timings shared by the pose clock and the articulated motion curves.
 export const durations = {
@@ -15,7 +16,8 @@ export const durations = {
 } as const satisfies Partial<Record<Pose, number>>;
 const timed: Partial<Record<Pose, number>> = durations;
 export function frameRate(pose: Pose, playing: boolean) {
-  if (playing || ['lift', 'land', 'pounce', 'walk'].includes(pose)) return 30;
+  if (pose === 'lift' || pose === 'land' || pose === 'pounce') return activeFps;
+  if (playing || pose === 'walk') return 30;
   if (pose === 'sleep') return 6;
   if (pose === 'idle' || pose === 'focus') return 10;
   return 16;
