@@ -1,9 +1,13 @@
 # 当前状态
 
-## M1-DESKTOP-PET · r1.1
+## M1-DESKTOP-PET · r1.1 · Cloud 交接
 
-开发分支 `feature/m1-desktop-pet`。固定计划 70905ae 已经 Cloud 独立审核。A–D 代码已推送至 dd1e1eff4c2c1e4b53b0ce970dadf89d129d892f，正在复核与采样。[草稿 PR #4](https://github.com/z-chenl/desktop_pet/pull/4)。[自测](iterations/M1-DESKTOP-PET/EVIDENCE.md) · [试用](iterations/M1-DESKTOP-PET/RUNBOOK.md)。Windows 实机、Mac 及用户体验待验收。
+**A–D 已完成 Cloud 可验证部分，待 Windows x64 实机与用户验收。** [草稿 PR #4](https://github.com/z-chenl/desktop_pet/pull/4) 保持打开，未合并、未发布。手机可看[动作演示与窗口截图](iterations/M1-DESKTOP-PET/DEMO.md)。
 
-[计划与基线](iterations/M1-DESKTOP-PET/PLAN.md) · [实施日志](iterations/M1-DESKTOP-PET/WORKLOG.md) · [审核和授权](iterations/M1-DESKTOP-PET/REVIEW.md)
+- 仓库 `z-chenl/desktop_pet`，分支 `feature/m1-desktop-pet`，本次路径 `/workspace/desktop_pet`。切换会话后先核对实际路径及分支，不依赖 Cloud 缓存。
+- [计划 r1.1](iterations/M1-DESKTOP-PET/PLAN.md) 的固定目标 `70905aec43346f0cf969c9a57f83dae4df27c6d6` 及用户决定见 [审核与授权](iterations/M1-DESKTOP-PET/REVIEW.md)。
+- 最终代码 `dd1e1eff4c2c1e4b53b0ce970dadf89d129d892f`。含证据的独立复核目标 `25336a9abab86bb14abe6d6a060bc510c104d6f0` 已与远程分支核实，Cloud 复核通过。后续提交只补充复核原文、日志、资源数据与交接。未收到外部 Work 或用户实机验收报告。
+- Debian 13 x64、Electron 45.4.1。83 项测试通过。Linux 目录包实测点击、拖放、提醒、断网与数据隔离。Windows x64 ZIP 完成结构与摘要核验，未签名，仅保留在 Cloud 工作区 `release/pet/`，不随仓库分发。详见 [工作日志](iterations/M1-DESKTOP-PET/WORKLOG.md) · [证据与校验值](iterations/M1-DESKTOP-PET/EVIDENCE.md)。
+- 下一步由 Windows 端实施者按[复测手册](iterations/M1-DESKTOP-PET/RUNBOOK.md)验证启动、托盘、穿透、混合缩放、多屏、电源事件与资源。Linux 150% 边缘有取整差异，内存 RSS 合计超过 300 MB。优先确认 Windows 工作集和长期稳定性。由用户验收实际手感与打扰程度后决定后续动作。Mac 好友包后置。
 
-M0-WIN-VERIFY 已归档。M0-LOCAL-MODEL 与 M0-PERSONA-STYLE 仍在原草稿分支，[历史状态](https://github.com/z-chenl/desktop_pet/blob/9d7ebcb085e1752f6652d080cd779f530393cccc/docs/STATUS.md) 不变。
+M0-WIN-VERIFY 已归档。M0-LOCAL-MODEL 与 M0-PERSONA-STYLE 仍在原草稿分支，个人语气停在 33/120，[历史状态](https://github.com/z-chenl/desktop_pet/blob/9d7ebcb085e1752f6652d080cd779f530393cccc/docs/STATUS.md) 不变。
