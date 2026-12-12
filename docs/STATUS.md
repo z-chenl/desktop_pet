@@ -1,10 +1,11 @@
 # 当前状态
 
-## TABBY-2D · r1 · 二维效果方案待审核
+## TABBY-2D · r2 · 键盘前的二维橘猫
 
-用户要求按录屏重新研究 2D 效果。分支 `feature/tabby-2d` 已完成 A0。审核目标 `211c9916b5b0cf7e05046df01b5643e3598808f9` 已核实远程。[方案](iterations/TABBY-2D/PLAN.md) · [录屏与上版测量对照](iterations/TABBY-2D/WORKLOG.md) · [用户要求与审核](iterations/TABBY-2D/REVIEW.md)。
+分支 `feature/tabby-2d` 已按用户确认完成 A1–A4 并接入默认桌宠。见[手机演示与实窗](iterations/TABBY-2D/DEMO.md) · [方案](iterations/TABBY-2D/PLAN.md) · [故障、验证和交接](iterations/TABBY-2D/WORKLOG.md) · [用户指令与审核](iterations/TABBY-2D/REVIEW.md)。
 
-当前仅提交方案文档。桌宠程序仍是前一版。待用户审核和 Work 复核，获准后先做三张二维姿势稿。历史 3D 分支和像素分支保留。
+- 实现 `9ea600349480248a401a9bcae9d6b55def935fd5`，含证据的复核目标 `5acaa90f3e08bcacb9ff230ed3e24bd7619fb751`，均已核实远程。139 项测试和两套构建通过。三档 1,815 个渲染样本及 Linux 七组窗口验证通过，125% 缩放可见 1 DIP 窗口边界取整差。
+- 保留窗口外光标方向，敲键由虚拟键、菜单演示和面板匿名节拍驱动。未增加全局键鼠监听。用户视觉验收与外部 Work 审核待完成。Windows、macOS、多屏、实际音效及长期资源占用待实机验证。未合并、未发布。
 
 ## TABBY-3D · r1 · 键盘前的橘白虎斑
 
