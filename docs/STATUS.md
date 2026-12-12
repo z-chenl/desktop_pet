@@ -1,11 +1,18 @@
 # 当前状态
 
-## PET-MOTION · r2 · 三个核心动作待验收
+## TABBY-3D · r1 · 键盘前的橘白虎斑
+
+`feature/tabby-3d` 已按用户要求改为代码构建的三维橘猫。桌宠、托盘及面板头像采用新造型。[手机动图与操作](iterations/TABBY-3D/DEMO.md) · [计划](iterations/TABBY-3D/PLAN.md) · [验收与复核](iterations/TABBY-3D/REVIEW.md) · [问题与测试记录](iterations/TABBY-3D/WORKLOG.md)。
+
+- D1–D4 的程序提交 `586f605a03119720ea9f0a41c332afdd9c4e0f28`，含演示与实窗证据的完整审核目标 `dade7267825a3f5af405c90ff57dce0ca27c4717`，均已核实远程。全库 125 项测试、两套构建、192 帧渲染抽检、Linux 两条渲染路径三档尺寸与菜单补测通过。
+- 窗口外可追光标，键盘互动限桌宠虚拟键盘、右键演示和本应用面板的匿名节拍。跨应用键盘未接入。待用户审看及外部 Work 复核，Windows、macOS 真机与音效体验待测。未合并、未发布。
+
+## PET-MOTION · r2 · 历史像素版，已停止后续迁移
 
 `feature/pet-motion-r2` 已完成 P0–P3，保留 r3.3 像素母版。[手机演示](iterations/PET-MOTION-R2/DEMO.md) · [范围](iterations/PET-MOTION-R2/PLAN.md) · [用户决定与复核](iterations/PET-MOTION-R2/REVIEW.md) · [问题与测试记录](iterations/PET-MOTION-R2/WORKLOG.md)。
 
 - 实现 `c7fddf92c90c168b762549ea5cab249d8095131b`，含对比动图、慢放、逐帧审计和实窗记录的完整复核目标 `7e7085554b6752375a181ab2ff6ab8005fdb260a`，均已核实 GitHub 远程分支指针。
-- 115 项测试、两套构建、Linux Electron 三档尺寸通过。等待用户观察单爪拍球、悬空拖动和落地缓冲，以及外部 Work 复核。Windows、多屏与性能待实机验证。其余 11 个动作仍沿用 r1。未合并、未发布，既有安装包不包含本次实验。
+- 115 项测试、两套构建、Linux Electron 三档尺寸通过。原定的动作验收和复核已随方向调整暂停。Windows、多屏与性能待实机验证。其余 11 个动作仍沿用 r1。未合并、未发布，既有安装包不包含本次实验。
 
 ## PET-MOTION · r1 · 动作校对
 
