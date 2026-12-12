@@ -293,3 +293,9 @@ cmp /tmp/tabby-r7/icon.png src/pet/icon.png
 | 同帧回放、实窗和验证证据 | `b35ec4f39bcd30530f70fde410208e1b2e6b70b5` |
 
 保持原有权限与依赖，无迁移。保留 r6。下步为用户验收身形和 Work 独立审核。Windows、macOS、多屏和长期运行仍待实机验证。未合并、未发布。
+
+## r8 · 2026-12-12 · Codex 开始 G1–G3
+
+Cloud 路径 /workspace/desktop_pet，分支 feature/tabby-2d，初始工作区干净，基线与 GitHub 均为 `9d33f7288e80e043c82c47a687909a460b80a0da`。范围见 [PLAN r8](PLAN.md) 与 [用户要求](REVIEW.md)。
+
+G1 对照本次橘猫坐姿照片。体侧纹路从背部斜向腹侧，前肢纹路沿手臂横向环绕，腕部过渡到白爪。r7 两侧各一块短斑，前臂未绘花纹。采用少量有长短变化的条纹并保留大面积橘色底毛，复用原有额纹和尾环的暖橙色。
