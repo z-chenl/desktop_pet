@@ -1,5 +1,9 @@
 # 当前状态
 
+## CAT-STUDY · 卡通形象审稿 r2
+
+仅在 `art/tabby-review-r2` 归档[正脸与趴姿](iterations/CAT-STUDY/README.md)，[任务](iterations/CAT-STUDY/PLAN.md)和[自测](iterations/CAT-STUDY/WORKLOG.md)已记录。目标 `f3bfca0ca9066a64cc271d653f4948809268ee61` 已核实远端和两张图片直链。[用户验收](iterations/CAT-STUDY/REVIEW.md)待定。应用形象及 UI 保持原样。
+
 ## M1-DESKTOP-PET · r1.1 · Cloud 交接
 
 **A–D 已完成 Cloud 可验证部分，待 Windows x64 实机与用户验收。** [草稿 PR #4](https://github.com/z-chenl/desktop_pet/pull/4) 保持打开，未合并、未发布。手机可看[动作演示与窗口截图](iterations/M1-DESKTOP-PET/DEMO.md)。

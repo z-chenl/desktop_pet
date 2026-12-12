@@ -13,3 +13,9 @@
 - 设计依据与任务提交 `32526e46e07b632c53d957f22a399d15cdea2fb4`。绘制脚本导出两个自包含 SVG，Chromium 离线渲染两张浅底 PNG。未使用图像生成服务。工具只用于画稿自测，未变更桌宠构建配置。
 - Debian 13 x64，Node 24.22.3，Playwright 1.62.1，Chromium 156.0.8078.79。执行 `node cat.mjs` 和 `node verify.cjs`。XML、唯一 ID、局部引用、无外部资源、同一头部图形比对通过。每张按 144、390 像素宽及原尺寸渲染，合计 6 项，未出现浏览器报错。手动对照脸型、白胸和前爪。Prettier 通过。
 - 趴姿 1330 × 1000，非透明区域为 (51,82) 到 (1287,926)。正脸 860 × 860，非透明区域为 (50,57) 到 (809,859)，下沿按半身构图裁切。两次导出逐文件 SHA-256 一致。验证仅覆盖静态形象，不代表 iPhone 和 Windows 实机结果。
+
+## 2026-12-12 · 同步与交接
+
+仓库 `z-chenl/desktop_pet`，Cloud 路径 `/workspace/desktop_pet-art`，分支 `art/tabby-review-r2`，任务 CAT-01 至 CAT-03，范围见 [PLAN r2](PLAN.md)，用户方向确认见 [REVIEW](REVIEW.md)。绘制代码和看稿提交 `f3bfca0ca9066a64cc271d653f4948809268ee61` 已推送并核对远端指针。按完整提交从 GitHub Raw 重新请求 cat.png、front.png、cat.svg、front.svg、cat.mjs，五项均为 HTTP 200，逐文件 cmp 与 Cloud 原件一致。后续只补交接记录。
+
+原应用分支仍为 `86347a8ca15dd11e707aecbc5296db5ef074cfd6`，没有合并、发布或界面变更。下一步等用户就两张看稿给出意见或验收。跨会话先查看当前分支状态，核对提交，保留用户变更。

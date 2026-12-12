@@ -9,3 +9,10 @@
 ## 成稿
 
 待审核。角色形象和 UI 还未通过用户验收。
+
+## CAT-03 · 提交与证据
+
+审稿目标 [f3bfca0ca9066a64cc271d653f4948809268ee61](https://github.com/z-chenl/desktop_pet/commit/f3bfca0ca9066a64cc271d653f4948809268ee61)。[趴姿](https://raw.githubusercontent.com/z-chenl/desktop_pet/f3bfca0ca9066a64cc271d653f4948809268ee61/docs/iterations/CAT-STUDY/cat.png) · [正脸](https://raw.githubusercontent.com/z-chenl/desktop_pet/f3bfca0ca9066a64cc271d653f4948809268ee61/docs/iterations/CAT-STUDY/front.png)
+
+- Codex 自测记录和局限见 [WORKLOG](WORKLOG.md)。过程中的辅助看稿只用于调整轮廓和配色，未取得正式 Work 报告。
+- 用户待验收。重点请确认脸型、眼神和白围脖的辨识度，趴姿与补画的尾巴是否合适。后续意见单独留存。
