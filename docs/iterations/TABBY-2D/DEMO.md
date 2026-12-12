@@ -1,4 +1,4 @@
-[查看 r5 肩颈对照和动图](r5/README.md) · [r4 眼神调整](r4/README.md) · [r3 蹲姿调整](r3/README.md)
+[查看 r6 嘴角与白胸毛对照和动图](r6/README.md) · [查看 r5 肩颈对照和动图](r5/README.md) · [r4 眼神调整](r4/README.md) · [r3 蹲姿调整](r3/README.md)
 
 # 键盘前的橘猫 · 2D 桌面版
 

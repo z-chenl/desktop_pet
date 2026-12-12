@@ -1,6 +1,13 @@
 # 当前状态
 
-## TABBY-2D · r5 · 保留头部，调整肩颈和身体
+## TABBY-2D · r6 · 白胸毛收圆，嘴角随鼻子自然移动
+
+分支 `feature/tabby-2d` 已完成 E1–E3。[手机对照图、动图与实窗](iterations/TABBY-2D/r6/README.md) · [计划](iterations/TABBY-2D/PLAN.md) · [自测与交接](iterations/TABBY-2D/WORKLOG.md) · [用户反馈与复核](iterations/TABBY-2D/REVIEW.md)
+
+- 实现 `bb3b69d09ab548c4dfd3d86ac9de8abf64fd8dc4`，含验证证据的复核目标 `2453a21201f8ef480df57b8adb776405277d0a8b`，均已核实 GitHub。591 帧按鼻尖对齐后嘴型一致，359 帧握鼠标侧倾时胸毛右缘无突出。眼神、头型和动作时序不变。
+- 140 项测试、两套构建、三档渲染、关节及 Linux 七组实窗检查通过。125% 缩放有原有的 1 DIP 边界取整差。用户视觉验收、Work 独立审核与 Windows、macOS 实机验证待完成。未合并、未发布。
+
+## TABBY-2D · r5 · 上一版肩颈和身体调整
 
 分支 `feature/tabby-2d` 已完成 D1–D3。[手机对照图、动图与实窗](iterations/TABBY-2D/r5/README.md) · [计划](iterations/TABBY-2D/PLAN.md) · [自测与交接](iterations/TABBY-2D/WORKLOG.md) · [用户要求和复核](iterations/TABBY-2D/REVIEW.md)
 

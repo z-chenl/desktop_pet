@@ -211,3 +211,40 @@ node scripts/record-tabby-2d.mjs /tmp/tabby-r5
 ## r6 · 2026-12-12 · Codex 开始 E1–E3
 
 在 Cloud 核实 feature/tabby-2d 工作区干净，基线与 GitHub 同为 `778f1f3b9363194d7c692f434b85c0cd5393630b`。对照用户截图定位到胸毛下缘的一段相对直线，以及右侧嘴角端点对视线幅度和闭眼程度的依赖。计划与用户要求见 [PLAN r6](PLAN.md) 和 [REVIEW r6](REVIEW.md)。
+
+### E1–E2 修正和回归检查
+
+- `src/pet/flat/paint.ts` 去掉白胸毛下方的短折线。两段三次曲线在底边共用水平切线，控制点随肩部中心和胸口高度变化。保留躯干裁切与下巴阴影。
+- `src/pet/flat/face.ts` 删除随视线幅度和闭眼程度改变右嘴角的逻辑。两边嘴角等高，闭嘴线与鼻子共用位移。用同源代码更新 `src/pet/icon.png`。
+- `scripts/check-tabby-2d.mjs` 增加嘴型与胸毛检查。先在 r5 基线上[复现失败](r6/baseline.txt)，591 帧中仅 12 帧与静息嘴型相同，胸毛右缘向外折回 1.75 个绘制单位。r6 在头部局部坐标按鼻尖对齐，8 倍取样后 591 帧均相同，静息嘴角高度一致。4 倍取样检查 359 帧握鼠标深侧倾，白胸毛下部右缘折回量为 0，肩颈仍无内凹。[渲染结果](r6/render.json)
+
+### E3 验证与交付
+
+在 Cloud Debian 13，Node 24.22.3、Playwright 1.62.1、Chromium 156、Electron 45.4.1、FFmpeg 7.1.5 下验证。
+
+1. [新旧版对照](r6/preservation.txt)显示 591 帧的指针与全部动作参数相同。逐帧比较 200 × 200 头部画布，口鼻小区域外 RGBA 一致。[对照图](r6/comparison.png)取两版代码回放的第 0.45 秒，未使用用户截图作为素材。
+2. [类型检查、140 项测试和两套构建](r6/check.txt)通过。三档各 605 个渲染样本连通，最小留边分别为 10、13、17 像素，按键命中 20 次，支撑脚位移为 0。[关节检查](r6/joints.json)覆盖回放、主动动作、中断、55 键，共 3,228 个缩边样本，失败 0。
+3. 使用相同构建 Surface-BjTDfyeD.js 的隔离副本，Linux X11 [100%](r6/x11-1.txt) 和 [200%](r6/x11-2.txt) 各三档及 [125% 大档](r6/x11-125.txt) 共七组实窗通过。6,779 次边缘采样无裁切，77 张关键帧最小留边 23 画布像素，无控制台错误或警告。125% 下已有的 1 DIP 边界取整差仍在，保存锚点准确。
+4. [手机回放](r6/README.md)两段 GIF 与两段 MP4 均经 FFmpeg 完整解码。[媒体规格](r6/media.txt)与 [26 项校验值](r6/SHA256SUMS)已记录。在证据提交上回读 GitHub 原始文件，对照图、两张动图、姿势总览、眼神、首个姿势、尺寸图和两段视频均返回 HTTP 200，字节一致。
+
+在仓库根目录沿用 r2 工具环境复现。旧版对照需单独导出基线的 src/pet，将检查脚本的 esbuild resolveDir 指向该临时目录。对照两版 replay() 返回值，并用 head() 分别绘制后排除随鼻尖移动的口鼻小区域再比较像素。
+
+```sh
+npm run check
+node scripts/check-tabby-2d.mjs /tmp/tabby-r6-grid.png
+node scripts/check-tabby-joints.mjs
+node scripts/record-tabby-2d.mjs /tmp/tabby-r6
+(cd docs/iterations/TABBY-2D/r6 && sha256sum -c SHA256SUMS)
+```
+
+### r6 交接
+
+仓库 z-chenl/desktop_pet，路径 /workspace/desktop_pet，分支 feature/tabby-2d。各节点均已推送并核实远程。
+
+| 节点 | 完整提交 |
+| --- | --- |
+| 用户反馈和范围 | `a52cc681fec12399bcf7a7217407edf3d3e63fad` |
+| E1–E3 绘制和检查脚本 | `bb3b69d09ab548c4dfd3d86ac9de8abf64fd8dc4` |
+| 回放、实窗和验证记录 | `2453a21201f8ef480df57b8adb776405277d0a8b` |
+
+沿用现有权限和依赖，无数据迁移。保留 r5。待用户视觉验收、Work 独立审核与 Windows、macOS、多屏和长期运行实机验证。未合并、未发布。
