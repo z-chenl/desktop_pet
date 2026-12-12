@@ -86,3 +86,7 @@ npm run dev:pet
 | 含运行证据的复核目标 | `5acaa90f3e08bcacb9ff230ed3e24bd7619fb751` |
 
 从 GitHub 按目标提交回读动图、原速、半速、三姿势、尺寸图及实窗毛球图，均返回 HTTP 200 并与本地一致。MP4 以通用二进制类型返回，部分手机会下载。待用户视觉验收与独立 Work 复核。Windows、macOS、多屏、实际扬声器、长时间内存与耗电仍待实机。未合并、未发布，已有安装包未变。
+
+## r3 · 2026-12-12 · Codex 接手
+
+核对 /workspace/desktop_pet 及远程 z-chenl/desktop_pet，feature/tabby-2d 起始工作树干净，GitHub 与本地均为 406532b3f0cb3c8560d58a2590dfc43410bb68ff。检查 r2 的动作图，后爪被腹部轮廓切断、收起时肘部偏折、白爪与前臂交界处有横线。按 PLAN r3 连续实施 B1–B3。
