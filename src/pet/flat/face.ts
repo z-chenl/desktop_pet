@@ -112,13 +112,9 @@ export function head(c: CanvasRenderingContext2D, f: Expression) {
     milk,
   );
   for (const side of [-1, 1]) eye(c, side, f);
-  const curl = Math.abs(f.look) * (1 - f.shut);
-  line(
-    c,
-    `M-4.2 13 Q-1.8 14.4 0 12.6 Q3.9 15.1 ${5.4 + 1.65 * curl} ${12.9 - 2.9 * curl} M0 12.6 L0 11`,
-    ink,
-    1.3,
-  );
+  // A resting mouth shares the nose transform. Neither gaze nor blinking
+  // changes the corners relative to the nose.
+  line(c, 'M-4 13.9 Q-1.7 13.9 0 12.6 Q1.7 13.9 4 13.9 M0 12.6 V11', ink, 1.25);
   patch(
     c,
     'M-2.3 9 Q0 8.2 2.3 9 C3.2 9.7 0.8 11.6 0 11.6 C-0.8 11.6 -3.2 9.7 -2.3 9',

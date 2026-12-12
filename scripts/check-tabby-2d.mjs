@@ -122,6 +122,25 @@ function audit() {
     check(dx > 6 && dy > 3, 'pupil tracking ' + i);
     return { dx: +dx.toFixed(1), dy: +dy.toFixed(1) };
   });
+  // Align the nose in head-local coordinates. A glance or a blink must not
+  // pull either corner of the closed mouth away from its resting position.
+  const muzzle = canvas(128, 40);
+  function mouthMask(f) {
+    muzzle.setTransform(8, 0, 0, 8, 64 - 8 * 3.8 * f.look, -8 * (11 + 2.4 * f.nod));
+    muzzle.clearRect(-14, 6, 28, 16);
+    window.Cat.head(muzzle, f);
+    const { data } = muzzle.getImageData(0, 0, 128, 40);
+    return Uint8Array.from(
+      { length: data.length / 4 },
+      (_, i) => +(data[4 * i] < 128 && data[4 * i + 3] > 200),
+    );
+  }
+  const resting = mouthMask(neutral);
+  const mouthFrames = clip.filter((f) => {
+    const mask = mouthMask(f);
+    return mask.every((v, i) => v === resting[i]);
+  }).length;
+
   // A connected silhouette can still pinch in under the jaw. In the
   // deepest mouse lean, follow the outside of the arm, not the armpit.
   const zoom = 4,
@@ -131,6 +150,7 @@ function audit() {
   const leaning = clip.filter((f) => f.grip > 0.99 && f.lean > 0.98);
   check(leaning.length > 0, 'missing mouse-side lean');
   const neck = { frames: leaning.length, maxInset: 0, minShoulderSpan: Infinity };
+  let bibSpike = 0;
   for (const f of leaning) {
     crop.setTransform(zoom, 0, 0, zoom, half, 0);
     crop.clearRect(-55, 0, 110, 58);
@@ -156,6 +176,19 @@ function audit() {
       }
       throw new Error('missing shoulder at ' + f.time);
     });
+    // In this pose the white chest tapers below the chin. An outward
+    // reversal on its lower right edge reveals a protruding tuft.
+    let right = rows.width;
+    for (let y = 4 * zoom; y < rows.height; y++) {
+      for (let x = rows.width - 1; x >= 0; x--) {
+        const i = (y * rows.width + x) * 4;
+        if (rows.data[i + 2] < 220 || rows.data[i + 3] < 240) continue;
+        bibSpike = Math.max(bibSpike, (x - right) / zoom);
+        right = Math.min(right, x);
+        break;
+      }
+    }
+    check(right < rows.width, 'missing chest fur at ' + f.time);
     const inner = Math.max(...edge);
     neck.maxInset = Math.max(neck.maxInset, (inner - edge[0]) / zoom);
     neck.minShoulderSpan = Math.min(neck.minShoulderSpan, (half - inner) / zoom);
@@ -164,6 +197,14 @@ function audit() {
     neck.maxInset <= 2 && neck.minShoulderSpan >= width / 5,
     'neck pinch ' + JSON.stringify(neck),
   );
+
+  check(
+    mouthFrames === clip.length && bibSpike <= 0.5,
+    'mouth/bib ' + JSON.stringify({ mouthFrames, bibSpike }),
+  );
+  // Probe the ink near each end, 3.75 units either side of the nose.
+  const corner = (column) => Math.floor(resting.findIndex((v, i) => v && i % 128 === column) / 128);
+  check(corner(34) >= 16 && Math.abs(corner(34) - corner(93)) <= 1, 'raised mouth corner');
 
   const markers = [1.17, 3.53, 5, 6.69, 7.22].map((t) => {
     const f = at(t);
@@ -249,7 +290,19 @@ function audit() {
   }
   return {
     png: grid.canvas.toDataURL().split(',')[1],
-    report: { headPercent, pupilTravel, neck, markers, travel, planted, contacts, poses, reports },
+    report: {
+      headPercent,
+      pupilTravel,
+      mouthFrames,
+      bibSpike,
+      neck,
+      markers,
+      travel,
+      planted,
+      contacts,
+      poses,
+      reports,
+    },
   };
 }
 const browser = await chromium.launch({

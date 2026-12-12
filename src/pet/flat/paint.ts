@@ -144,20 +144,20 @@ function body(c: Ctx, f: FlatFrame) {
   return contour;
 }
 
-// Keep the bib continuous over the shoulder roots as the forelegs pivot.
-// Its point ends above the inner seams and disappears under a sleeping chin.
+// Both sides meet with a common horizontal tangent. Scale the controls
+// with the chest height so the curve stays smooth when the cat curls up.
 function bib(c: Ctx, f: FlatFrame, torso: Path2D) {
   const neck = spine(f, 0.11);
-  const chest = spine(f, 0.53 - 0.045 * f.loose);
-  const tip = spine(f, shoulderLevel).x;
+  const center = spine(f, shoulderLevel).x;
+  const bottom = spine(f, 0.53 - 0.045 * f.loose).y - 2;
+  const mid = neck.y + (bottom - neck.y) * 0.58;
   c.save();
   c.clip(torso);
   const fur = patch(
     c,
-    `M${neck.x - 21} ${neck.y} H${neck.x + 22}
-    C${neck.x + 24} ${neck.y + 16} ${tip + 17} ${chest.y - 8} ${tip + 5} ${chest.y - 4}
-    l2 2 Q${tip - 6} ${chest.y} ${tip - 13} ${chest.y - 9}
-    Q${neck.x - 23} ${chest.y - 14} ${neck.x - 21} ${neck.y}Z`,
+    `M${neck.x - 21} ${neck.y} H${neck.x + 21}
+    C${neck.x + 21} ${mid} ${center + 11} ${bottom} ${center} ${bottom}
+    C${center - 11} ${bottom} ${neck.x - 21} ${mid} ${neck.x - 21} ${neck.y}Z`,
     milk,
   );
   // Cast a small shadow onto the white fur, tracking the chin tilt.
