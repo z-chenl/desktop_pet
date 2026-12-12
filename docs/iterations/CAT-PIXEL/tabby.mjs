@@ -1,4 +1,4 @@
-// 橘白虎斑 · 统一角色设计 r3.1 原生像素稿。Node 22.2+ 执行 node tabby.mjs
+// 橘白虎斑 · 统一角色设计 r3.2 原生像素稿。Node 22.2+ 执行 node tabby.mjs
 import { sheet, png } from './pixels.mjs';
 
 // 轮廓、焦糖虎斑、杏橙底毛、暖白毛、内耳与眼睛。
@@ -25,9 +25,9 @@ const palette = {
   z: 'ffd1a9',
   n: '33212a',
   e: '5b3c38',
-  g: '8d9855',
-  y: 'cad571',
-  j: 'ffef96',
+  g: 'dc611c',
+  y: 'ff9226',
+  j: 'ffca62',
   A: 'fff6e8',
   B: 'f4d9bc',
   C: 'deae8d',

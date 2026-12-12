@@ -2,7 +2,7 @@
 
 2026-12-12，用户在 r2 看稿后补充侧卧实拍并要求“改成手绘像素卡通风，身体参考如图”。延续[此前的代码绘制要求和 UI 验收顺序](../CAT-STUDY/REVIEW.md)。当前仅重新设计猫咪。
 
-成稿待审核。
+r3.1 造型已确认，眼色决定见下文。
 
 ## r3.1 · 用户更正
 
@@ -14,4 +14,8 @@
 
 审核目标为 [dede5ed62016eea7ac5848f1cc78610523f3baa3](https://github.com/z-chenl/desktop_pet/commit/dede5ed62016eea7ac5848f1cc78610523f3baa3)。[手机看稿](https://raw.githubusercontent.com/z-chenl/desktop_pet/dede5ed62016eea7ac5848f1cc78610523f3baa3/docs/iterations/CAT-PIXEL/preview.png)与[透明图](https://raw.githubusercontent.com/z-chenl/desktop_pet/dede5ed62016eea7ac5848f1cc78610523f3baa3/docs/iterations/CAT-PIXEL/cat.png)对应同一份母版。
 
-Codex 自测见 [WORKLOG](WORKLOG.md)。过程中的辅助看稿用于检查轮廓和小尺寸辨识度，未取得正式 Work 报告。用户验收待定。重点为是否保留本猫神态、毛色分布和体格，以及是否认可整体手绘像素风格。
+Codex 自测见 [WORKLOG](WORKLOG.md)。过程中的辅助看稿用于检查轮廓和小尺寸辨识度，未取得正式 Work 报告。当时用户验收待定。重点为是否保留本猫神态、毛色分布和体格，以及是否认可整体手绘像素风格。
+
+## 2026-12-12 · r3.2 用户决定
+
+用户原话“形象确认，把眼睛颜色改成橘色”。确认对象为上方 r3.1 的整体形象，按要求更新为[橘色虹膜版](preview.png)。后续造型沿用该配色。此次记录不包含程序、UI 或发布验收。
