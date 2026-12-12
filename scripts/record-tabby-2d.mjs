@@ -13,10 +13,11 @@ const output = resolve(process.argv[2] ?? 'tabby-2d-review');
 const fps = 60;
 const duration = 9.85;
 const count = Math.round(duration * fps);
+const studyCount = 7 * 30;
 const stills = [1.17, 3.53, 5].map((t) => Math.round(t * fps));
 
 function mount({ count, stills }) {
-  const { replay, paint, icon } = window.Tabby;
+  const { replay, paint, icon, Director } = window.Tabby;
   const frames = replay();
   if (frames.length !== count) throw new Error('Expected ' + count + ' replay frames');
 
@@ -36,6 +37,40 @@ function mount({ count, stills }) {
   sizes.imageSmoothingQuality = 'high';
   strip.imageSmoothingQuality = 'high';
   const arrow = new Path2D('M0 0 L0.45 12 L3.4 9.2 L5.6 13.3 L7.4 12.4 L5.2 8.4 L9.3 8.1 Z');
+
+  // A separate pose check. Keep the real drawing and gesture durations,
+  // but skip the long idle wait before sleep.
+  const study = new Director();
+  const poses = [
+    [0, 'idle'],
+    [500, 'rub'],
+    [1750, 'idle'],
+    [2100, 'lift'],
+    [3600, 'land'],
+    [4150, 'idle'],
+    [4600, 'sleep'],
+    [6100, 'idle'],
+  ];
+  const sample = surface(432);
+  window.gesture = (i) => {
+    const time = (i * 1000) / 30;
+    const [start, pose] = poses.findLast(([at]) => at <= time);
+    const frame = study.sample({
+      time,
+      pose,
+      elapsed: time - start,
+      playing: false,
+      liftDuration: pose === 'land' ? 1500 : 0,
+      sway: 2.1 * Math.sin((time - 2100) / 220),
+    });
+    sample.save();
+    sample.fillStyle = '#fffefb';
+    sample.fillRect(0, 0, 432, 432);
+    sample.scale(432 / 240, 432 / 240);
+    paint(sample, frame);
+    sample.restore();
+    return image(sample);
+  };
 
   window.take = (i) => {
     const { frame, cursor } = frames[i];
@@ -95,6 +130,7 @@ async function record(dir) {
     stdin: {
       resolveDir: process.cwd(),
       contents: `
+        export { Director } from './src/pet/flat/motion.ts';
         export { replay } from './src/pet/flat/replay.ts';
         export { paint, icon } from './src/pet/flat/paint.ts';
       `,
@@ -121,6 +157,12 @@ async function record(dir) {
     await page.addScriptTag({ content: bundle.outputFiles[0].text });
     const portrait = await page.evaluate(mount, { count, stills });
     writeFileSync(join(output, 'icon.png'), portrait, 'base64');
+    const studyDir = join(dir, 'study');
+    mkdirSync(studyDir);
+    for (let i = 0; i < studyCount; i++) {
+      const data = await page.evaluate((n) => window.gesture(n), i);
+      writeFileSync(join(studyDir, i + '.png'), data, 'base64');
+    }
     for (let i = 0; i < count; i++) {
       const { png, files } = await page.evaluate((n) => window.take(n), i);
       if (errors.length) throw new Error(errors.join('\n'));
@@ -164,6 +206,12 @@ try {
     '-frames:v',
     String(Math.round((7.6 - 3.1) * fps)),
     ...h264,
+  ]);
+  encode(join(dir, 'study'), 'gestures.gif', 30, 0, [
+    '-filter_complex',
+    'split[a][b];[a]palettegen=reserve_transparent=0[p];[b][p]paletteuse=dither=none:diff_mode=rectangle',
+    '-loop',
+    '0',
   ]);
   encode(dir, 'tabby.gif', fps, 0, [
     '-filter_complex',

@@ -1,13 +1,19 @@
-// Original ginger tabby. All points are in the local frame of the cheek line.
+// Local coordinates are centred on the face, just above the eyes.
 import type { FlatFrame } from './motion.ts';
-export const coat = '#f59b46',
-  band = '#d56a29',
-  milk = '#fff3db',
-  ink = '#48281f',
-  seam = '#944722';
-const outline =
-  'M-31 -9 Q-33 -25 -30 -34 Q-28 -39 -23 -36 Q-17 -33 -11 -26 Q0 -29 11 -26 Q18 -34 24 -37 Q29 -39 30 -34 Q33 -26 31 -9 C41 10 30 26 5 28 Q0 29 -5 28 C-30 26 -41 10 -31 -9 Z';
-
+export const coat = '#ffb457',
+  band = '#ec7d32',
+  milk = '#fff8e9',
+  ink = '#48291f',
+  seam = '#723d26',
+  weight = 1.65;
+const outline = `M-43 -10
+  C-44 -22 -43 -40 -38 -43
+  C-33 -46 -21 -36 -16 -31
+  Q0 -35 16 -31
+  C21 -36 33 -46 38 -43
+  C43 -40 44 -22 43 -10
+  C56 13 43 32 0 32
+  C-43 32 -56 13 -43 -10 Z`;
 export function patch(
   c: CanvasRenderingContext2D,
   d: string,
@@ -58,89 +64,90 @@ type Expression = Pick<
 >;
 function eye(c: CanvasRenderingContext2D, side: number, f: Expression) {
   c.save();
-  c.translate(side * 14, -0.45);
-  c.rotate(-side * (0.14 - 0.27 * f.startled));
+  c.translate(side * 17.5 + f.ex * 1.15, 4.1 + f.ey * 0.86);
+  c.rotate(-side * (0.05 - 0.24 * f.startled));
   const open = 1 - f.shut;
-  const rx = 9.9,
-    ry = 8.05 * open;
-  // As the eyelids meet the resting curve softens, or bows up under a pat.
-  const bow = (1 - 2 * f.pet) * 3.4 * f.shut;
-  if (ry > 0.65) {
+  const bow = (1 - 2 * f.pet) * 2.6 * f.shut;
+  const h = 6.35 * open;
+  if (h > 0.8) {
     c.beginPath();
-    c.moveTo(-rx, 0);
-    c.bezierCurveTo(-rx, -ry * 0.56, -rx * 0.55, -ry + bow, 0, -ry + bow);
-    c.bezierCurveTo(rx * 0.55, -ry + bow, rx, -ry * 0.56, rx, 0);
-    c.bezierCurveTo(rx, ry * 0.56, rx * 0.55, ry + bow, 0, ry + bow);
-    c.bezierCurveTo(-rx * 0.55, ry + bow, -rx, ry * 0.56, -rx, 0);
-    c.fillStyle = '#ffb12d';
+    c.moveTo(-5.65, 0);
+    for (const sign of [1, -1]) {
+      c.bezierCurveTo(
+        -5.65 * sign,
+        -h * 0.66 * sign,
+        -3.4 * sign,
+        bow - h * sign,
+        0,
+        bow - h * sign,
+      );
+      c.bezierCurveTo(3.4 * sign, bow - h * sign, 5.65 * sign, -h * 0.66 * sign, 5.65 * sign, 0);
+    }
+    c.closePath();
+    c.fillStyle = '#ff9c24';
     c.fill();
-    c.lineWidth = 1.16;
+    c.lineWidth = 1.65;
     c.strokeStyle = ink;
     c.stroke();
     c.clip();
-    const x = f.ex * 5.35 - side * 0.72,
-      y = f.ey * 3.3;
-    oval(c, x, y, 4.13, 6.6, '#302021');
-    oval(c, x - 1.12, y - 3.6, 0.99, 1.05, '#fff9e9');
+    const x = f.ex * 2.25 - side * 0.23,
+      y = f.ey * 1.62 - 1.38;
+    oval(c, x, y, 4.48, 5.15, '#40251c');
+    oval(c, x - 1.42, y - 1.88, 1.48, 1.48, '#fffdf4');
   } else {
-    line(c, `M-8.4 0 Q0 ${bow * 1.95} 8.4 0`, ink, 1.86);
+    line(c, `M-5.8 0 Q0 ${bow * 2} 5.8 0`, ink, 2.15);
   }
   c.restore();
 }
 export function head(c: CanvasRenderingContext2D, f: Expression) {
   c.save();
   c.lineCap = c.lineJoin = 'round';
-  const shape = patch(c, outline, coat, seam, 0.93);
+  const shape = patch(c, outline, coat);
   c.save();
   c.clip(shape);
   for (const side of [-1, 1]) {
     c.save();
     c.scale(side, 1);
-    patch(c, 'M16 -23 Q24 -33 26 -32 Q29 -30 28 -14 Q24 -20 16 -23', '#f28365');
-    patch(c, 'M21 -22 Q25 -26 26 -29 L26 -23 L27 -24 L27 -17 Z', '#ffb995');
-    patch(c, 'M37 0 Q31 4 24 5 Q21 6 25 7.4 Q33 8 37 5 M36 9 Q29 12 23 12 Q22 14.3 33 15 Z', band);
+    patch(c, 'M22 -29 Q32 -39 36 -37 Q39 -36 39 -17 Q33 -25 22 -29', '#ff9882');
+    patch(
+      c,
+      'M40 -11 Q36 -10 32 -6 Q31 -3 38 -4 L49 -6 L47 -14Z M49 -1 Q42 -1 36 2 Q33 5 41 6 L50 7Z',
+      band,
+    );
     c.restore();
   }
-  c.save();
-  c.translate(f.look * 2.8, 0);
+  c.translate(5 * f.look, 2.4 * f.nod);
   patch(
     c,
-    'M-4 -29 Q-3 -14 0 -13 Q3 -14 4 -29 M-13 -29 Q-12 -18 -6 -16 Q-4.8 -17 -7 -29 M7 -29 Q5 -16 6 -16 Q12 -18 13 -29',
+    'M-5 -37 Q-4 -17 0 -17 Q4 -17 5 -37 M-16 -37 Q-16 -22 -10 -21 Q-8 -21 -10 -37 M10 -37 Q8 -21 10 -21 Q16 -22 16 -37',
     band,
   );
-  c.restore();
-  c.translate(4.65 * f.look, 2.4 * f.nod);
   patch(
     c,
-    'M-25 25 Q-18 23 -13 17 C-11 12 -9 10 -4 10 Q0 4 4 10 Q10 10 13 17 Q18 23 25 25 L19 34 L-20 34Z',
+    'M-44 24 Q-31 25 -19 16 C-12 10 -10 6 0 6 C10 6 12 10 19 16 Q31 25 44 24 L44 40 L-44 40Z',
     milk,
   );
-  eye(c, -1, f);
-  eye(c, 1, f);
-  line(c, 'M0 12 L0 14 Q-2.5 17 -5.4 14.4 M0 14 Q2.5 17 5.4 14.4', ink, 1.03);
+  for (const side of [-1, 1]) {
+    oval(c, side * 26, 12, 5.8, 2.55, '#ff9172');
+    eye(c, side, f);
+  }
+  line(c, 'M-6.3 13.1 Q-4.4 17.3 0 13.3 Q4.4 17.3 6.3 13.1 M0 13.3 L0 11.1', ink, 1.5);
   patch(
     c,
-    'M-3.1 10 Q0 9 3.1 10 Q4.2 10.8 1 13 Q0 13.75 -1 13 Q-4.2 10.8 -3.1 10',
-    '#f38e80',
-    '#813c32',
-    0.75,
+    'M-2.6 9.3 Q0 8.3 2.6 9.3 C3.9 10.1 1.1 12.3 0 12.3 C-1.1 12.3 -3.9 10.1 -2.6 9.3',
+    '#fa8b83',
+    '#9f4a37',
+    0.86,
   );
   c.restore();
+  c.lineWidth = weight;
+  c.strokeStyle = seam;
+  c.stroke(shape);
   for (const side of [-1, 1]) {
     c.save();
-    c.translate(f.look * 4.6, f.nod * 2.4);
     c.scale(side, 1);
-    for (let j = 0; j < 3; j++) {
-      const x = 17 + j * 0.4,
-        y = 10.5 + j * 3.25;
-      const length = 20 - 1.15 * j - side * f.look * 2.8;
-      line(
-        c,
-        `M${x} ${y} q${length * 0.53} ${j * 0.8 - 1.8} ${length} ${j * 3.1 - 2.4}`,
-        '#633819',
-        0.82,
-      );
-    }
+    c.translate(side * 2.7 * f.look, f.nod * 1.6);
+    line(c, 'M36 10 Q44 8 51 7 M36 14 Q44 14 51 15 M35 18 Q41 19 47 22', seam, 1.25);
     c.restore();
   }
   c.restore();

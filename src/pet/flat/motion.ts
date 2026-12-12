@@ -322,13 +322,13 @@ export class Director {
         3 * gait +
         stretch * 8,
       y:
-        70 +
+        84 +
         6.4 * typing +
         nod * 3 +
         breath * 1.05 +
         pet * 5 +
-        asleep * 59 -
-        18 * lift +
+        asleep * 46 -
+        20 * lift +
         squash * 12 +
         stretch * 22 +
         grooming * 10 +
@@ -342,9 +342,9 @@ export class Director {
     const feet = ([-1, 1] as const).map((side) => ({
       x:
         base.x +
-        side * (24 - 6 * loose) +
-        swing * 9 +
-        step * side * Math.cos(local('walk') * 0.009) * 6,
+        side * (32 - 15 * loose) +
+        swing * 5 +
+        step * side * Math.cos(local('walk') * 0.009) * 3,
       y:
         base.y -
         2 +
@@ -354,8 +354,11 @@ export class Director {
     }));
     const arms = ([this.left, this.right] as const).map((paw, i) => {
       const side = i === 0 ? -1 : 1;
-      const curled = hand(base.x + side * 27 + rock * 2, 139 + 2 * Math.sin(clock * 6 + side), 1);
-      const seated = hand(base.x + side * 14 + gait * side * 8, 166 + Math.min(0, gait * side) * 8);
+      const curled = hand(base.x + side * 21 + rock * 2, 143 + 2 * Math.sin(clock * 6 + side), 1);
+      const seated = hand(
+        base.x + side * (12 - lean * 4) + gait * side * 4,
+        164 + Math.min(0, gait * side) * 8,
+      );
       let dest = { ...between(seated, curled, curl), curl, squish: 0 };
       const place = (p: Hand, w: number) => {
         dest = {
@@ -366,19 +369,20 @@ export class Director {
       };
       if (i === 0) place(hand(mx + 1, my - 6 + click * 2.5), grip);
       place(hand(base.x + side * 20, 139 + breath * 1.8, 1), pet);
-      place(hand(base.x + side * 20, base.y + 4), asleep);
-      place(hand(base.x + side * 22, 177 + side * 3), stretch);
+      place(hand(base.x + side * 17, base.y + 2), asleep);
+      place(hand(base.x + side * 19, 177 + side * 3), stretch);
       if (i === 0) {
         const ball = toyAt(0);
         place(hand(ball.x * 1.5 + 19, ball.y * 1.5 - 12), reach);
-        place(hand(head.x - 14, head.y + 32 - 15 * lickAt(local('groom')), 0.95), grooming);
+        place(hand(head.x - 14, head.y + 36 - 18 * lickAt(local('groom')), 0.18), grooming);
+        dest.x -= 16 * Math.sin(Math.PI * grooming);
       } else {
-        place(hand(187, 99 + Math.sin(clock * 13) * 5, 0.18), wave);
-        place(hand(base.x + 25, 166), toy);
+        place(hand(199, 122 + Math.sin(clock * 13) * 5, 0.18), wave);
+        place(hand(base.x + 12, 164), toy);
       }
       place(
         hand(
-          130 + side * 23 + 12 * swing + 3 * Math.sin(5 * clock + side),
+          130 + side * 26 + 12 * swing + 3 * Math.sin(5 * clock + side),
           161 + loose * 14 + 4 * Math.cos(6 * clock + side),
         ),
         lift,

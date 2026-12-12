@@ -239,3 +239,20 @@ test('左爪回握后的鼠标闪色不催落右爪，右爪按原来的节奏�
   for (let t = 910; t <= 1100; t += 10) frame(d, t);
   assert.ok(frame(d, 1110).arms[1]!.curl < 0.05);
 });
+
+test('坐稳时后脚分列在身体两侧，支撑爪落在内侧并留出脚背', () => {
+  const d = new Director();
+  for (const [round, playing] of [false, true, false].entries()) {
+    const start = round * 1100;
+    for (let i = 0; i <= 1000; i += 10) {
+      const f = frame(d, start + i, { playing });
+      if (i < 850) continue;
+      const [left, right] = f.feet;
+      assert.ok(left && right);
+      assert.ok(left.x < f.base.x && right.x > f.base.x);
+      assert.ok(Math.abs(left.y - right.y) < 0.1);
+      assert.ok(f.arms[1]!.x < right.x - 19);
+      if (playing) assert.ok(f.arms[0]!.x > left.x + 19);
+    }
+  }
+});
