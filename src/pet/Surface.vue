@@ -2,7 +2,7 @@
 import { computed, ref, shallowRef, onUnmounted, nextTick } from 'vue';
 import Cat from './Cat.vue';
 import { Purr } from './studio/purr.ts';
-import { Director } from './studio/director.ts';
+import { Director } from './flat/motion.ts';
 import { CatBehavior, frameRate } from './behavior.ts';
 import { FrameClock } from './frame-clock.ts';
 import { catHit, silhouette } from './mask.ts';
@@ -36,6 +36,7 @@ const frame = shallowRef({
 });
 const clock = new FrameClock(window, draw);
 let revision = 0;
+let emptyMasks = 0;
 let held: number | undefined;
 let cursor: Point | undefined;
 let hit: boolean | undefined;
@@ -90,13 +91,19 @@ function draw() {
   void nextTick(() => {
     // Multiple cues can arrive before Vue paints. Publish only the final mask.
     if (stamp !== revision) return;
-    if (s.nativeShape) pet.shape(silhouette());
-    else hitTest();
+    if (!s.nativeShape) return hitTest();
+    // At fractional scale the initial viewport can still be resizing.
+    // Retry once before falling back to per-point hit testing.
+    const mask = silhouette();
+    if (!mask.length && ++emptyMasks < 2) return;
+    emptyMasks = 0;
+    pet.shape(mask);
   });
   const pace = frameRate(brain.pose, brain.playing);
   const moving = animation.busy(now) || (brain.pose === 'sleep' && frame.value.elapsed < 1100);
-  const fps = moving ? Math.max(30, pace) : pace;
-  clock.schedule(cat.value?.mode === 'software' ? Math.min(fps, 30) : fps, now);
+  const blinking = now % 3960 > 2440 && now % 3960 < 2750;
+  const active = moving || (blinking && brain.pose !== 'sleep');
+  clock.schedule(active ? 60 : pace === 10 ? 16 : pace, now);
 }
 function react(cue: Cue) {
   if (blocked(state.value)) return;

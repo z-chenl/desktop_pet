@@ -1,0 +1,180 @@
+// Offline Chromium audit. The optional output is just a contact sheet for visual review.
+import { createRequire } from 'node:module';
+import { writeFileSync } from 'node:fs';
+import { build } from 'esbuild';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const { outputFiles } = await build({
+  stdin: {
+    resolveDir: process.cwd(),
+    contents: `
+ export { Director,score } from './src/pet/flat/motion.ts';
+ export { replay } from './src/pet/flat/replay.ts';
+ export { paint,pick,shoulder } from './src/pet/flat/paint.ts';
+ export { keys } from './src/pet/flat/desk.ts';
+ export { runs,validMask } from './src/pet/mask.ts';`,
+  },
+  bundle: true,
+  write: false,
+  format: 'iife',
+  globalName: 'Cat',
+});
+function audit() {
+  const { replay, paint, pick, Director, score, keys, shoulder, runs, validMask } = window.Cat;
+  function check(ok, what) {
+    if (!ok) throw new Error(what);
+  }
+  function canvas(w, h = w) {
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    return c.getContext('2d', { willReadFrequently: true });
+  }
+  const clip = replay().map((item) => item.frame);
+  const at = (t) => clip[Math.round(t * 60)];
+  const poses = [
+    'idle',
+    'groom',
+    'sleep',
+    'wake',
+    'stretch',
+    'rub',
+    'sulk',
+    'lift',
+    'land',
+    'pounce',
+    'focus',
+    'peek',
+    'walk',
+    'offer',
+  ];
+  const frames = poses.map((pose, i) => {
+    const target = [530, 760, 1520, 330, 640, 540, 405, 780, 230, 350, 590, 480, 940, 660][i];
+    const d = new Director();
+    let out;
+    for (let t = -1320; t <= target; t += 10) {
+      const before = pose === 'wake' ? 'sleep' : pose === 'land' ? 'lift' : 'idle';
+      const row = t < 0 ? before : pose;
+      out = d.sample({
+        pose: row,
+        time: 1800 + t,
+        playing: pose === 'pounce',
+        sway: 2.7,
+        liftDuration: pose === 'land' ? 1320 : 0,
+        elapsed: t < 0 ? t + 1320 : t,
+      });
+    }
+    return out;
+  });
+  const picks = [at(1.17), at(3.53), at(5), at(6.69), ...frames, at(7.22), at(9.56)];
+  const grid = canvas(320 * 4, 320 * 5);
+  picks.forEach((frame, i) => {
+    grid.save();
+    grid.translate((i % 4) * 320, Math.floor(i / 4) * 320);
+    grid.fillStyle = i % 4 === 3 ? '#293248' : '#fffefb';
+    grid.fillRect(0, 0, 320, 320);
+    grid.scale(320 / 240, 320 / 240);
+    paint(grid, frame);
+    grid.restore();
+  });
+  const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  const origin = at(1.17);
+  const markers = [1.17, 3.53, 5, 6.69, 7.22].map((t) => {
+    const f = at(t);
+    return {
+      t,
+      headXPercent: +((f.head.x - 72) / 1.52).toFixed(1),
+      mouseWeight: +f.grip.toFixed(2),
+      keys: Array.from(f.pressures.keys()),
+    };
+  });
+  const travel = markers[2].headXPercent - markers[0].headXPercent;
+  check(travel >= 38 && travel <= 43, 'head travel ' + travel);
+  check(markers[1].mouseWeight > 0.98 && markers[1].keys.length === 1, 'split handling');
+  check(markers[2].keys.length === 2, 'missing simultaneous press');
+  const planted = Math.max(
+    ...clip.flatMap((f) => f.feet.map((p, i) => distance(p, origin.feet[i]))),
+  );
+  check(planted <= 152 * 0.02, 'unintended foot slide');
+  let contacts = 0;
+  for (const f of clip) {
+    for (const tag of f.tags.filter((tag) => tag.age < 1000 / 60)) {
+      check(
+        f.pressures.has(tag.key.id) && f.arms.some((a) => distance(a, tag.key) < 2.28),
+        'key sync at ' + f.time,
+      );
+      contacts++;
+    }
+  }
+  check(contacts === score.length, 'count ' + contacts);
+  const reports = [];
+  for (const size of [180, 240, 300]) {
+    // Render the cat alone: desk and labels cannot conceal a disconnected paw.
+    const g = canvas(size);
+    const sc = size / 240;
+    g.scale(sc, sc);
+    let margin = size,
+      maxRects = 0,
+      joined = 0;
+    const stack = new Int32Array(size * size);
+    for (const f of [...clip, ...frames]) {
+      const desc = size + ' ' + f.pose + ' ' + f.time;
+      g.clearRect(0, 0, 240, 240);
+      paint(g, { ...f, desk: 0 }, false);
+      const data = g.getImageData(0, 0, size, size).data;
+      const pixel = (p) => Math.floor(p.y * sc) * size + Math.floor(p.x * sc);
+      const center = pixel(f.head);
+      stack[0] = center;
+      let len = 1;
+      const seen = new Uint8Array(size * size);
+      seen[center] = 1;
+      const next = (k) => {
+        if (!seen[k] && data[k * 4 + 3] > 64) {
+          seen[k] = 1;
+          stack[len++] = k;
+        }
+      };
+      while (len) {
+        const i = stack[--len];
+        next(i - 1);
+        next(i + 1);
+        next(i - size);
+        next(i + size);
+      }
+      for (const point of [...f.feet, ...f.arms, shoulder(f, 0), shoulder(f, 1)]) {
+        check(seen[pixel(point)], 'disconnected ' + desc + ' ' + JSON.stringify(point));
+      }
+      joined++;
+      g.clearRect(0, 0, 240, 240);
+      paint(g, f);
+      const pixels = g.getImageData(0, 0, size, size).data;
+      const rects = runs(pixels, size, size);
+      check(validMask(rects), 'invalid mask ' + desc);
+      maxRects = Math.max(maxRects, rects.length);
+      for (const r of rects)
+        margin = Math.min(margin, r.x, r.y, size - r.x - r.width, size - r.y - r.height);
+      check(margin > 0, 'outline clipped ' + desc);
+    }
+    check(pick(g, origin, origin.head.x, origin.head.y) === 'head', 'head pick');
+    check(pick(g, origin, 126, 136) === 'body', 'body pick');
+    check(pick(g, origin, origin.mx, origin.my) === 'mouse', 'mouse pick');
+    for (const k of keys) check(pick(g, origin, k.x, k.y) === k.id, k.id + ' pick');
+    reports.push({ size, connected: joined, minMargin: margin, maxRects, keys: keys.length });
+  }
+  return {
+    png: grid.canvas.toDataURL().split(',')[1],
+    report: { markers, travel, planted, contacts, poses, reports },
+  };
+}
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM ?? '/usr/bin/chromium',
+  args: ['--disable-background-networking'],
+});
+try {
+  const page = await browser.newPage({ offline: true, serviceWorkers: 'block' });
+  await page.addScriptTag({ content: outputFiles[0].text });
+  const { png, report } = await page.evaluate(audit);
+  if (process.argv[2]) writeFileSync(process.argv[2], Buffer.from(png, 'base64'));
+  console.log(JSON.stringify(report, null, 2));
+} finally {
+  await browser.close();
+}

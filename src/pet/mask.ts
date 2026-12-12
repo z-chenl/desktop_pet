@@ -78,12 +78,15 @@ export function silhouette() {
   ctx.clearRect(0, 0, width, height);
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  // Match the antialiased edges of the 3D canvas at the current window size.
+  // Match the antialiased edges of the vector artwork at the current window size.
   const cat = document.querySelector<HTMLCanvasElement>('.cat canvas');
   if (cat) {
     ctx.imageSmoothingEnabled = true;
     ctx.drawImage(cat, 0, 0, width, height);
   }
+  // Electron's native shape also clips visible output, including labels.
+  const letters = document.querySelector<HTMLCanvasElement>('.cat canvas.letters:not([hidden])');
+  if (letters) ctx.drawImage(letters, 0, 0, width, height);
   const ball = document.querySelector('.ball')?.getBoundingClientRect();
   if (ball) {
     const radius = ball.width / 2;
