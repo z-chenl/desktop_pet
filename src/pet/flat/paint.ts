@@ -109,7 +109,7 @@ function haunch(f: FlatFrame, i: number) {
 // cheek to haunch. The near flank rolls away as the cat leans left.
 function flankMarks(c: Ctx, f: FlatFrame, h: ReturnType<typeof haunch>) {
   const { s, neck, upper, flank, thigh } = h;
-  const roll = s < 0 ? 1.45 * f.lean : 0.45 * (1 - f.lean);
+  const roll = s < 0 ? 1.45 * f.lean + 0.7 * f.reach : 0.45 * (1 - f.lean);
   c.save();
   c.globalAlpha *= 0.9 * (1 - f.loose);
   function stripe(u: number, length: number, width: number) {
