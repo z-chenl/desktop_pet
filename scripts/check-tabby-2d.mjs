@@ -206,6 +206,37 @@ function audit() {
   const corner = (column) => Math.floor(resting.findIndex((v, i) => v && i % 128 === column) / 128);
   check(corner(34) >= 16 && Math.abs(corner(34) - corner(93)) <= 1, 'raised mouth corner');
 
+  // Read the continuous shoulder span just below the chin. Keep the
+  // keyboard, floating letters and tail tip out of the measurement.
+  const section = canvas(240 * zoom, 1);
+  function chest(f) {
+    section.setTransform(zoom, 0, 0, zoom, 0, -(f.head.y + 29) * zoom);
+    section.clearRect(0, 0, 240, 240);
+    paint(section, { ...f, desk: 0 }, false);
+    const row = section.getImageData(0, 0, section.canvas.width, 1).data;
+    const center = Math.round(f.head.x * zoom);
+    let left = center,
+      right = center;
+    while (left > 0 && row[4 * (left - 1) + 3] >= 128) left--;
+    while (right < section.canvas.width && row[4 * right + 3] >= 128) right++;
+    check(left < center && right > center, 'missing chest at ' + f.time);
+    return { span: (right - left) / zoom, back: (right - center) / zoom };
+  }
+  const posture = {
+    maxBackReach: Math.max(...leaning.map((f) => chest(f).back)),
+    typingWidth: chest(at(5)).span,
+    foldedWidth: chest(at(6.69)).span,
+    minSeatHeight: +Math.min(...clip.map((f) => f.base.y - f.head.y)).toFixed(2),
+  };
+  check(
+    posture.maxBackReach <= width * 0.82 &&
+      [posture.typingWidth, posture.foldedWidth].every(
+        (w) => w >= width * 0.8 && w <= width * 1.1,
+      ) &&
+      posture.minSeatHeight >= width * 1.15,
+    'seated posture ' + JSON.stringify(posture),
+  );
+
   const markers = [1.17, 3.53, 5, 6.69, 7.22].map((t) => {
     const f = at(t);
     return {
@@ -296,6 +327,7 @@ function audit() {
       mouthFrames,
       bibSpike,
       neck,
+      posture,
       markers,
       travel,
       planted,

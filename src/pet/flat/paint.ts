@@ -8,7 +8,7 @@ const pt = (x: number, y: number) => ({ x, y });
 const pair = ({ x, y }: Point) => x + ' ' + y;
 
 // Both shoulders and the bib turn together above the planted haunches.
-const shoulderLevel = 0.23;
+const shoulderLevel = 0.27;
 export function spine(f: FlatFrame, u: number) {
   const t = 1 - u;
   return pt(
@@ -17,12 +17,12 @@ export function spine(f: FlatFrame, u: number) {
   );
 }
 export function shoulder(f: FlatFrame, i: number) {
-  // Keep the shoulder sockets together under the cheeks, even on a deep lean.
+  // Drop the mouse shoulder slightly while the far shoulder follows the back.
   const p = spine(f, shoulderLevel);
   const side = i ? 1 : -1;
   return pt(
-    p.x + side * (14 + f.asleep * 2 + f.loose) - f.lean * 2.5,
-    p.y - side * 1.5 * f.lean - 5 * f.asleep,
+    p.x + side * (13 + f.asleep * 3 + f.loose) - (i ? 6 : 10) * f.lean,
+    p.y + (i ? 0 : 6 * f.lean) - 5 * f.asleep,
   );
 }
 
@@ -70,20 +70,22 @@ function haunch(f: FlatFrame, i: number) {
   const hang = f.loose;
   const hip = spine(f, 0.72);
   const chest = spine(f, 0.28);
+  // Roll the near thigh inward under the leaning chest. The paw stays planted.
+  const roll = i ? 0 : 4 * f.lean;
   const thigh = pt(
-    f.base.x * 0.7 + hip.x * 0.3 + s * (45 - 13 * hang + f.squash * 3),
-    f.base.y - 25 - 3 * f.asleep,
+    f.base.x * 0.7 + hip.x * 0.3 + s * (40 - 8 * hang + f.squash * 3) + roll,
+    f.base.y - 27,
   );
   const toe = (x: number, y: number) => pt(foot.x + s * x, foot.y + y);
-  // Broaden the upper back on the outside of the lean. During sleep
-  // the back rounds up behind the lowered head.
+  // Let the outer shoulder slope from cheek to hip. Only a tucked
+  // sleeping pose needs to round the back behind the head.
   const upper = pt(
-    chest.x + s * (38 - 5 * hang + 6 * f.lean),
-    chest.y - 29 * f.asleep - (i ? 19 * f.lean : 0),
+    chest.x + s * (24 + 5 * hang + 11 * f.asleep) - (i ? 4 : 16) * f.lean,
+    chest.y + 2 * f.lean - 29 * f.asleep,
   );
-  const edge = toe(9 - 0.5 * hang, -2);
+  const edge = toe(7.5 + 0.5 * hang, -4 + 2 * hang);
   const outer = toe(9, 6 + hang * 3);
-  const inner = toe(-9, 6 + hang * 3);
+  const inner = toe(-8, 6 + hang * 3);
   return {
     s,
     foot,
@@ -92,13 +94,13 @@ function haunch(f: FlatFrame, i: number) {
     edge,
     outer,
     inner,
-    neck: pt(f.head.x + s * 23, f.head.y + 5 - 26 * f.asleep),
-    flank: pt(thigh.x, thigh.y - 22 + 10 * f.asleep),
-    round: pt(thigh.x, thigh.y + 14),
-    calf: pt(edge.x + s * (0.4 + hang), edge.y - 5 - 13 * hang),
-    heel: toe(-9, -2),
-    bend: pt(f.base.x + s * (20 - 12 * hang), f.base.y - 6 + hang * 4),
-    belly: pt(f.base.x + f.swing * 3 + s * (13 - 9 * hang), f.base.y - 3 - 4 * hang),
+    neck: pt(f.head.x + s * 24, f.head.y + 6 - 26 * f.asleep),
+    flank: pt(thigh.x - roll, thigh.y - 21 + 9 * f.asleep),
+    round: pt(thigh.x + roll * 0.5, thigh.y + 11),
+    calf: pt(edge.x + s * (0.25 + hang), edge.y - 3 - 15 * hang),
+    heel: toe(-8, -2),
+    bend: pt(f.base.x + s * (18 - 10 * hang), f.base.y - 4 + hang * 2),
+    belly: pt(f.base.x + f.swing * 3 + s * (13 - 9 * hang), f.base.y - 2 - 5 * hang),
     pad: toe(0, 6 + hang * 3),
   };
 }
@@ -131,9 +133,12 @@ function body(c: Ctx, f: FlatFrame) {
     // The near-side stripe rolls out of view behind the supporting leg.
     const wrap = s < 0 ? 20 * f.lean : 0;
     patch(c, `M${dx + 3 + wrap} ${dy - 14 + 6 * f.asleep} q-17 3 -18 8 q1 5 20 1Z`, band);
-    line(c, 'M-9 -2 C-9 -13 -8 -20 0 -22', '#b55c27', 1.28);
     c.restore();
-    patch(c, 'M-11 -2 C-9 -10 8 -10 11 -3 L13 11 L-11 11Z', milk);
+    patch(c, 'M-11 -1 C-9 -9 8 -9 11 -2 L13 11 L-11 11Z', milk);
+    c.save();
+    c.globalAlpha *= 1 - f.loose;
+    line(c, 'M-8 -2 Q-8 -11 -1 -14', '#b55c27', 1.28);
+    c.restore();
     toes(c, 6 + 3 * f.loose);
     c.restore();
   }
@@ -148,16 +153,16 @@ function body(c: Ctx, f: FlatFrame) {
 // with the chest height so the curve stays smooth when the cat curls up.
 function bib(c: Ctx, f: FlatFrame, torso: Path2D) {
   const neck = spine(f, 0.11);
-  const center = spine(f, shoulderLevel).x;
-  const bottom = spine(f, 0.53 - 0.045 * f.loose).y - 2;
+  const center = spine(f, shoulderLevel).x - 3 * f.lean;
+  const bottom = spine(f, 0.48).y - 2;
   const mid = neck.y + (bottom - neck.y) * 0.58;
   c.save();
   c.clip(torso);
   const fur = patch(
     c,
-    `M${neck.x - 21} ${neck.y} H${neck.x + 21}
-    C${neck.x + 21} ${mid} ${center + 11} ${bottom} ${center} ${bottom}
-    C${center - 11} ${bottom} ${neck.x - 21} ${mid} ${neck.x - 21} ${neck.y}Z`,
+    `M${neck.x - 19} ${neck.y} H${neck.x + 19}
+    C${neck.x + 19} ${mid} ${center + 9} ${bottom} ${center} ${bottom}
+    C${center - 9} ${bottom} ${neck.x - 19} ${mid} ${neck.x - 19} ${neck.y}Z`,
     milk,
   );
   // Cast a small shadow onto the white fur, tracking the chin tilt.
@@ -185,10 +190,11 @@ function arm(c: Ctx, f: FlatFrame, i: number, torso: Path2D) {
   const dx = paw.x - x,
     dy = paw.y - y;
   const len = Math.hypot(dx, dy);
-  const r = 8.75 + 1.1 * paw.squish;
-  const cap = 8.1 - 1.5 * paw.squish;
-  const wide = 13;
-  const bend = side * Math.min(8 + 3 * paw.curl, len * 0.36);
+  const r = 7.65 + 1.1 * paw.squish;
+  const cap = 7.6 - 1.5 * paw.squish;
+  const wide = 10,
+    elbow = 6.8;
+  const bend = side * Math.min(4 + 4 * paw.curl, len * 0.36);
   const angle = Math.atan2(-dx, dy);
   // The wrist normal follows the final tangent, including when both paws
   // fold in. A rigid end cap here makes a sharp corner at the sock.
@@ -212,27 +218,27 @@ function arm(c: Ctx, f: FlatFrame, i: number, torso: Path2D) {
     const left = tip(-r, 0),
       right = tip(r, 0);
     target.moveTo(
-      -u * u * wide + 2 * u * start * (bend - 10) + start * start * left[0],
+      -u * u * wide + 2 * u * start * (bend - elbow) + start * start * left[0],
       u * start * len + start * start * left[1],
     );
     target.quadraticCurveTo(
-      u * (bend - 10) + left[0] * start,
+      u * (bend - elbow) + left[0] * start,
       (u * len) / 2 + left[1] * start,
       ...left,
     );
     target.bezierCurveTo(...tip(-r, cap * 0.72), ...tip(-r * 0.54, cap), ...tip(0, cap));
     target.bezierCurveTo(...tip(r * 0.54, cap), ...tip(r, cap * 0.72), ...right);
     target.quadraticCurveTo(
-      u * (bend + 10) + right[0] * start,
+      u * (bend + elbow) + right[0] * start,
       (u * len) / 2 + right[1] * start,
-      u * u * wide + 2 * u * start * (bend + 10) + start * start * right[0],
+      u * u * wide + 2 * u * start * (bend + elbow) + start * start * right[0],
       u * start * len + start * start * right[1],
     );
   }
   draw(full, 0);
   // Round off the shoulder inside the torso instead of attaching the arm to the jaw.
   full.bezierCurveTo(wide, -11, -wide, -11, -wide, 0);
-  const inset = 24 - (i ? 0 : 7 * f.lean) - 2 * f.loose;
+  const inset = 24 - (i ? 0 : 2 * f.lean) - 2 * f.loose;
   draw(part, Math.min(0.54, inset / Math.max(1, len)) * (1 - groom * 0.54));
   c.fillStyle = coat;
   c.fill(full);

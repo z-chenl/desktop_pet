@@ -306,7 +306,7 @@ export class Director {
     );
     const breath = Math.sin(clock * 3.09);
     const gait = step * Math.sin(local('walk') * 0.009);
-    const base = { x: 129 + swing * 12 + gait * 4, y: 168 + loose * 11 - lift * 7 + step * 1.2 };
+    const base = { x: 131 + swing * 12 + gait * 4, y: 168 + loose * 11 - lift * 7 + step * 1.2 };
     const head = {
       x:
         146 -
@@ -321,10 +321,12 @@ export class Director {
         4 * peek +
         3 * gait +
         stretch * 8,
-      // Rest the chin on the shoulders. Keep the sleeping height at 130.
+      // Sit tall over the planted feet. Ease out the added seated height
+      // when the body compresses or hangs, keeping the sleeping chin low.
       y:
-        85 +
-        6.4 * typing +
+        85 -
+        11 * (1 - asleep) * (1 - lift) * (1 - squash) +
+        4 * typing +
         nod * 3 +
         breath * 1.05 +
         pet * 5 +
@@ -343,7 +345,7 @@ export class Director {
     const feet = ([-1, 1] as const).map((side) => ({
       x:
         base.x +
-        side * (30 - 13 * loose) +
+        side * (27.5 - 10.5 * loose) +
         swing * 5 +
         step * side * Math.cos(local('walk') * 0.009) * 3,
       y:
@@ -356,10 +358,7 @@ export class Director {
     const arms = ([this.left, this.right] as const).map((paw, i) => {
       const side = i === 0 ? -1 : 1;
       const curled = hand(base.x + side * 21 + rock * 2, 143 + 2 * Math.sin(clock * 6 + side), 1);
-      const seated = hand(
-        base.x + side * (10 - lean * 2) + gait * side * 4,
-        164 + Math.min(0, gait * side) * 8,
-      );
+      const seated = hand(base.x + side * 8 + gait * side * 4, 164 + Math.min(0, gait * side) * 8);
       let dest = { ...between(seated, curled, curl), curl, squish: 0 };
       const place = (p: Hand, w: number) => {
         dest = {
@@ -379,7 +378,7 @@ export class Director {
         dest.x -= 16 * Math.sin(Math.PI * grooming);
       } else {
         place(hand(199, 122 + Math.sin(clock * 13) * 5, 0.18), wave);
-        place(hand(base.x + 10, 164), toy);
+        place(seated, toy);
       }
       place(
         hand(
