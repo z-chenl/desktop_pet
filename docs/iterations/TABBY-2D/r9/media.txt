@@ -1,0 +1,12 @@
+tabby.gif
+stream,gif,432,432,30/1,9.850000,296
+gestures.gif
+stream,gif,432,432,30/1,7.000000,210
+tabby.mp4
+stream,h264,720,720,60/1,9.850000,591
+slow.mp4
+stream,h264,720,720,30/1,9.000000,270
+together.gif
+stream,gif,748,342,20/1,9.850000,197
+together.mp4
+stream,h264,1360,620,60/1,9.850000,591

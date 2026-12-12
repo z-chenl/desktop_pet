@@ -1,0 +1,139 @@
+{
+  "headPercent": 45.9,
+  "pupilTravel": [
+    {
+      "dx": 9.5,
+      "dy": 4.7
+    },
+    {
+      "dx": 9.5,
+      "dy": 4.7
+    }
+  ],
+  "mouthFrames": 591,
+  "bibSpike": 0,
+  "neck": {
+    "frames": 359,
+    "maxInset": 0,
+    "minShoulderSpan": 22.75
+  },
+  "posture": {
+    "minLeanWidth": 75.5,
+    "minArmOpening": 7,
+    "maxBackReach": 56,
+    "typingWidth": 63.25,
+    "foldedWidth": 63.5,
+    "minSeatHeight": 86.16
+  },
+  "markings": [
+    {
+      "time": 1.17,
+      "arms": [
+        2,
+        2
+      ],
+      "flank": 3
+    },
+    {
+      "time": 3.53,
+      "arms": [
+        2,
+        2
+      ]
+    },
+    {
+      "time": 5,
+      "arms": [
+        2,
+        2
+      ],
+      "flank": 3
+    },
+    {
+      "time": 6.69,
+      "arms": [
+        2,
+        2
+      ]
+    }
+  ],
+  "markers": [
+    {
+      "t": 1.17,
+      "headXPercent": 8.4,
+      "mouseWeight": 1,
+      "keys": []
+    },
+    {
+      "t": 3.53,
+      "headXPercent": 20.7,
+      "mouseWeight": 1,
+      "keys": [
+        "S"
+      ]
+    },
+    {
+      "t": 5,
+      "headXPercent": 49.8,
+      "mouseWeight": 0,
+      "keys": [
+        "J",
+        "S"
+      ]
+    },
+    {
+      "t": 6.69,
+      "headXPercent": 51.3,
+      "mouseWeight": 0,
+      "keys": []
+    },
+    {
+      "t": 7.22,
+      "headXPercent": 10.4,
+      "mouseWeight": 1,
+      "keys": []
+    }
+  ],
+  "travel": 41.4,
+  "planted": 0,
+  "contacts": 20,
+  "poses": [
+    "idle",
+    "groom",
+    "sleep",
+    "wake",
+    "stretch",
+    "rub",
+    "sulk",
+    "lift",
+    "land",
+    "pounce",
+    "focus",
+    "peek",
+    "walk",
+    "offer"
+  ],
+  "reports": [
+    {
+      "size": 180,
+      "connected": 605,
+      "minMargin": 9,
+      "maxRects": 169,
+      "keys": 55
+    },
+    {
+      "size": 240,
+      "connected": 605,
+      "minMargin": 13,
+      "maxRects": 218,
+      "keys": 55
+    },
+    {
+      "size": 300,
+      "connected": 605,
+      "minMargin": 16,
+      "maxRects": 273,
+      "keys": 55
+    }
+  ]
+}

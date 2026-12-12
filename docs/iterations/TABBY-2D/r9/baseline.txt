@@ -1,0 +1,1 @@
+page.evaluate: Error: leaning contour {"neck":{"frames":359,"maxInset":0.75,"minShoulderSpan":14.75},"posture":{"minLeanWidth":64,"minArmOpening":2.25,"maxBackReach":52,"typingWidth":63.25,"foldedWidth":63.5,"minSeatHeight":86.16}}
