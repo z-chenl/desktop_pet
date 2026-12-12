@@ -1,0 +1,5 @@
+Baseline b1d0fdcdbf888486b03306db04adc48ca5ea79ab
+Frames with identical cursor, input, expressions, tilt, head.x and all state except head.y, base, feet, arms: 591
+Vertical head offset [min, max] in 240 stage units: -13.40 -11.00
+Recentered, isolated head renders, 200x200 RGBA, pixel-identical frames: 591
+Isolated keyboard, mouse and tag renders, 240x240 RGBA, pixel-identical frames: 591

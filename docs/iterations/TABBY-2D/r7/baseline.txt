@@ -1,0 +1,1 @@
+page.evaluate: Error: seated posture {"maxBackReach":79.5,"typingWidth":88.75,"foldedWidth":86.25,"minSeatHeight":72.76}

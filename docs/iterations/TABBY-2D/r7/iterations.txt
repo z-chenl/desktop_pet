@@ -1,0 +1,8 @@
+one-err:page.evaluate: Error: neck pinch {"frames":359,"maxInset":0,"minShoulderSpan":13}
+two-err:page.evaluate: Error: neck pinch {"frames":359,"maxInset":1.25,"minShoulderSpan":8.75}
+five-err:page.evaluate: Error: neck pinch {"frames":359,"maxInset":3.5,"minShoulderSpan":12.5}
+✖ 坐稳时后脚分列在身体两侧，支撑爪落在内侧并留出脚背 (10.330257ms)
+ℹ tests 140
+ℹ pass 139
+ℹ fail 1
+✖ 坐稳时后脚分列在身体两侧，支撑爪落在内侧并留出脚背 (10.330257ms)
