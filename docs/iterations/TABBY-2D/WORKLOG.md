@@ -123,3 +123,7 @@ node scripts/record-tabby-2d.mjs /tmp/tabby-r3
 | 最终导出脚本和验证证据 | `779551277739c7fd589fffe3633d306cbfcef8bd` |
 
 工作区未新增依赖、在线生成服务、权限或数据迁移。旧版资料仍在上级目录。Windows、macOS 真机、实际多屏和长期资源使用留待实机验证。用户视觉验收和独立 Work 审核待完成，未合并或发布。
+
+## r4 · 2026-12-12 · Codex 开始 C1–C3
+
+Cloud 核对 feature/tabby-2d 工作区干净，本地与远程均为 `b54547cc5234d200238960b2db9b55cf7299f8bc`。已重看用户黑猫录屏和 r3 同时刻的键鼠姿态，原片中的头宽约为键盘宽度的 46%，r3 约为 63%。本次重点是眼神、头形与肩背比例，范围见 [PLAN](PLAN.md) 与 [REVIEW](REVIEW.md)。
