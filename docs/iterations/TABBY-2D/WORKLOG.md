@@ -23,3 +23,7 @@
 ## 交接卡
 
 Cloud 仓库 `/workspace/desktop_pet`，远程 `z-chenl/desktop_pet`，分支 `feature/tabby-2d`。A0 方案 r1 审核目标 `211c9916b5b0cf7e05046df01b5643e3598808f9` 已提交推送并核实远程分支指针，PLAN.md 直链返回 HTTP 200，回读与本地内容逐字节一致。用户原话见 REVIEW.md。本次仅完成录屏复核与设计方案。下一步请 Work 对比例与动作规则复核，由用户决定是否采用方案。无产品测试结果或新安装包。
+
+## r2 · 2026-12-12 · Codex 开始实现
+
+核查路径 /workspace/desktop_pet、远程 z-chenl/desktop_pet 和分支 feature/tabby-2d，远程与本地基线 117b724b6ad8601d510a793e52bbeb638c23ffb3 一致，起始工作区干净。用户确认后的范围和参考依据见 PLAN r2 及 REVIEW。继续保留 feature/tabby-3d 作为回退分支。
