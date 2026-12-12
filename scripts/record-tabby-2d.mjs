@@ -79,18 +79,10 @@ function mount({ count, stills }) {
     ctx.scale(3, 3);
     paint(ctx, frame);
     ctx.restore();
-    // A white backing is only added to the review footage. Keep the icon transparent.
-    ctx.save();
-    ctx.globalCompositeOperation = 'destination-over';
-    ctx.fillStyle = '#fffefb';
-    ctx.fillRect(0, 0, 720, 720);
-    ctx.restore();
-
     const index = stills.indexOf(i);
-    const files = {};
+    // Composite the transparent artwork onto each background before
+    // adding the solid review backing for video and individual stills.
     if (index >= 0) {
-      strip.drawImage(ctx.canvas, index * 432, 0, 432, 432);
-      files['pose-' + 'abc'[index] + '.png'] = image(ctx);
       // Native CSS sizes on light and dark surfaces, without the simulated cursor.
       let row = 0;
       for (const color of ['#fffefb', '#293248']) {
@@ -102,6 +94,18 @@ function mount({ count, stills }) {
           row += size;
         }
       }
+    }
+    // A white backing is only added to the review footage. Keep the icon transparent.
+    ctx.save();
+    ctx.globalCompositeOperation = 'destination-over';
+    ctx.fillStyle = '#fffefb';
+    ctx.fillRect(0, 0, 720, 720);
+    ctx.restore();
+
+    const files = {};
+    if (index >= 0) {
+      strip.drawImage(ctx.canvas, index * 432, 0, 432, 432);
+      files['pose-' + 'abc'[index] + '.png'] = image(ctx);
       if (index === stills.length - 1) {
         files['poses.png'] = image(strip);
         files['sizes.png'] = image(sizes);
