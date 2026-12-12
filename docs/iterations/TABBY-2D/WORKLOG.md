@@ -299,3 +299,43 @@ cmp /tmp/tabby-r7/icon.png src/pet/icon.png
 Cloud 路径 /workspace/desktop_pet，分支 feature/tabby-2d，初始工作区干净，基线与 GitHub 均为 `9d33f7288e80e043c82c47a687909a460b80a0da`。范围见 [PLAN r8](PLAN.md) 与 [用户要求](REVIEW.md)。
 
 G1 对照本次橘猫坐姿照片。体侧纹路从背部斜向腹侧，前肢纹路沿手臂横向环绕，腕部过渡到白爪。r7 两侧各一块短斑，前臂未绘花纹。采用少量有长短变化的条纹并保留大面积橘色底毛，复用原有额纹和尾环的暖橙色。
+
+### G2 绘制与修正
+
+`src/pet/flat/paint.ts` 沿面颊至后胯的现有三次曲线定位三道体侧纹，随身体侧倾和前伸转向。两只前臂各两道短弧纹，随前臂中心曲线的切线旋转，收爪时间距缩短。使用已有暖橙色，稍降低对比度。沿用身体与手臂裁切，纹路先于白爪绘制。
+
+试画比较过两道和三道体侧纹。选择中间长、两侧短的三道，留出腹部和腕部底色。[首轮拍球实窗](r8/paw-before.png)中前臂后方露出两小块条纹末端。将同侧花纹随伸爪幅度转向后方，检查[伸爪至收回的 12 个时刻](r8/reach-after.png)和[最终实窗](r8/window-paw-contact.png)，碎点已消除。两轮键鼠与摸头等演示导出文件字节相同，拍球单独验证。
+
+### G3 验证与复现
+
+Codex 在 Cloud Debian 13、Node 24.22.3、Playwright 1.62.1、Chromium 156、Electron 45.4.1、FFmpeg 7.1.5 下自测。
+
+1. `scripts/check-tabby-2d.mjs` 在去掉键盘及浮签的画布中沿前臂和露出的体侧采样。[r7 预期失败](r8/baseline.txt)，每臂 0 道，体侧 1 道。[r8 通过](r8/render.json)，1.17、3.53、5.00 和 6.69 秒每臂各 2 道，1.17 秒与 5.00 秒露出的两侧各 3 道。其余渲染指标与 r7 一致。
+2. [回放比对](r8/preservation.txt)的 591 帧指针和动作状态完全一致。隔离头部与键鼠浮签层逐帧比较 RGBA，均一致。240 画布非透明像素覆盖范围无变化，实心奶白色像素没有被改色。导出头像与仓库图标字节相同。
+3. [类型检查、140 项测试和两套构建](r8/check.txt)通过。180、240、300 三档各 605 个样本连通，最小留边 9、13、16 像素。[关节检查](r8/joints.json)共 3,228 个缩边样本，失败 0。Prettier 与 Git 差异检查通过。
+4. 首轮七组 Linux 实窗通过后仍根据拍球画面修正遮挡。最终构建 Surface-BFCyLupg.js 隔离副本 12 个文件一致，[100%](r8/x11-1.txt) 和 [200%](r8/x11-2.txt) 各三档、[125% 大档](r8/x11-125.txt) 共七组重新通过。6,812 次边缘采样无裁切，77 张关键帧最小留边 22 画布像素。控制台错误与警告均为零。125% 缩放仍有原有的 1 DIP 边界取整差，保存位置准确。
+5. [手机回放](r8/README.md)中的两段 GIF 和两段 MP4 经 FFmpeg 完整解码。[媒体规格](r8/media.txt) · [28 项校验值](r8/SHA256SUMS)。从证据提交回读 GitHub 原始文件，对照图、两段动图、姿势总览、首个姿势、尺寸图、两段视频与拍球实窗共九项均返回 HTTP 200，字节一致。
+
+在项目根目录沿用 r2 工具环境复现。基线对照需单独导出 r7 的 src/pet，令新版检查脚本的 esbuild resolveDir 指向该导出目录。按相同序号比较两版 replay() 全部状态及对应绘制结果。
+
+```sh
+npm run check
+node scripts/check-tabby-2d.mjs /tmp/tabby-r8-grid.png
+node scripts/check-tabby-joints.mjs
+node scripts/record-tabby-2d.mjs /tmp/tabby-r8
+cmp /tmp/tabby-r8/icon.png src/pet/icon.png
+(cd docs/iterations/TABBY-2D/r8 && sha256sum -c SHA256SUMS)
+```
+
+### r8 交接
+
+仓库 z-chenl/desktop_pet，路径 /workspace/desktop_pet，分支 feature/tabby-2d。按 [PLAN r8](PLAN.md) 和 [用户要求](REVIEW.md) 执行。以下节点均已推送并核实远程。
+
+| 节点 | 完整提交 |
+| --- | --- |
+| 用户反馈与 G1 | `53013058616849a6b8eece07a0a67d12f4a1256a` |
+| G2 绘制与 G3 检查脚本 | `7bf7e00f07fce336df83d3767d69fde7d04b7ba3` |
+| G2 伸爪时的遮挡修正 | `cca93fe143492928a29dad5fc0890cda8bed64ca` |
+| G3 回放、实窗和测试证据 | `1a988a010ec2d806a802b0f5bbe9ac6d6c20264d` |
+
+无新依赖、权限和数据迁移。保留 r7。下步为用户视觉验收和 Work 独立审核，Windows、macOS、多显示器与长期运行待实机验证。未合并、未发布。

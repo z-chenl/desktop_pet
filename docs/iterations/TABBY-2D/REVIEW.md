@@ -88,3 +88,9 @@
 > 身体的花纹太少了，猫的胳膊上也没有花纹，根据我发的图片在身体和胳膊上添加合适的花纹，整体要和谐，不要太复杂
 
 本次调整仅限躯干与前臂的毛色花纹。用户视觉验收和 Work 独立审核待完成。
+
+### r8 · Codex 自测与待审项
+
+用户要求与范围 `53013058616849a6b8eece07a0a67d12f4a1256a`。花纹和回归检查 `7bf7e00f07fce336df83d3767d69fde7d04b7ba3`，伸爪遮挡修正 `cca93fe143492928a29dad5fc0890cda8bed64ca`。含验证证据的复核目标为 [1a988a010ec2d806a802b0f5bbe9ac6d6c20264d](https://github.com/z-chenl/desktop_pet/commit/1a988a010ec2d806a802b0f5bbe9ac6d6c20264d)，已核实 GitHub。后续文档不改变目标。
+
+[同帧对照和回放](r8/README.md)供用户查看体侧疏密、前臂的转向与收爪时的留白。[Codex 自测](WORKLOG.md)单独记录。用户视觉验收与 Work 独立审核待完成。

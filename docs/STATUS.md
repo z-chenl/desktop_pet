@@ -1,6 +1,13 @@
 # 当前状态
 
-## TABBY-2D · r7 · 收窄身形，调整坐姿与肩背
+## TABBY-2D · r8 · 体侧与前臂虎斑
+
+分支 `feature/tabby-2d` 已完成 G1–G3。[手机对照图、动图及实窗](iterations/TABBY-2D/r8/README.md) · [计划](iterations/TABBY-2D/PLAN.md) · [自测与交接](iterations/TABBY-2D/WORKLOG.md) · [反馈与复核](iterations/TABBY-2D/REVIEW.md)
+
+- 最终实现 `cca93fe143492928a29dad5fc0890cda8bed64ca`，含验证证据的复核目标 `1a988a010ec2d806a802b0f5bbe9ac6d6c20264d`，均已核实 GitHub。仅修改花纹绘制及其验证脚本。与 r7 对照的 591 帧动作、头部、键鼠层和轮廓一致。
+- 140 项测试、两套构建、三档渲染、关节和七组 Linux 实窗通过。125% 边界仍有 1 DIP 取整差。用户视觉验收、Work 独立审核和 Windows、macOS 实机测试待完成。未合并、未发布。
+
+## TABBY-2D · r7 · 上一版坐姿与肩背
 
 分支 `feature/tabby-2d` 已完成 F1–F3。[手机对照图、同步动图与实窗](iterations/TABBY-2D/r7/README.md) · [计划](iterations/TABBY-2D/PLAN.md) · [自测与交接](iterations/TABBY-2D/WORKLOG.md) · [用户反馈与复核](iterations/TABBY-2D/REVIEW.md)
 
