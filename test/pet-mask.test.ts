@@ -1,6 +1,23 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { runs, validMask } from '../src/pet/mask.ts';
+import { nearestPixel, runs, validMask } from '../src/pet/mask.ts';
+
+test('透明区命中与 Chromium 近邻缩放一致，像素交界归较小的源坐标', () => {
+  for (const [size, tie, source] of [
+    [180, 4, 3],
+    [240, 1, 0],
+    [300, 7, 3],
+  ] as const) {
+    const sample = (x: number) => nearestPixel(x + 10, 10, size, 160);
+    assert.equal(sample(-1), -1);
+    assert.equal(sample(0), 0);
+    assert.equal(sample(tie), source);
+    assert.equal(sample(tie + 0.75), source);
+    assert.equal(sample(tie + 1), source + 1);
+    assert.equal(sample(size - 1), 159);
+    assert.equal(sample(size), 160);
+  }
+});
 
 function draw(rows: string[]) {
   const pixels = new Uint8ClampedArray(

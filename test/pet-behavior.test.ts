@@ -88,3 +88,119 @@ test('optional short walk can be interrupted and fps budgets are state-specific'
     [6, 10, 16, 30],
   );
 });
+
+test('连点毛球延长可玩时间，但不会倒退挥爪时钟或者排队', () => {
+  const cat = new CatBehavior(0);
+  cat.cue('play', 10);
+  cat.pounce(100);
+  for (const now of [110, 270, 390, 620, 1049]) {
+    cat.pounce(now);
+    assert.equal(cat.since, 100);
+  }
+  cat.advance(1050);
+  assert.equal(cat.pose, 'idle');
+  cat.advance(11048);
+  assert.equal(cat.playing, true);
+  cat.pounce(11049);
+  assert.equal(cat.pose, 'idle');
+  assert.equal(cat.playing, false);
+});
+
+test('挥爪和落地中的摸摸合并成一次，在当前动作结束后回应', () => {
+  const cat = new CatBehavior(0);
+  cat.cue('play', 10);
+  cat.pounce(100);
+  for (const now of [180, 450, 630, 820]) cat.cue('pet', now);
+  cat.cue('cancelGesture', 860);
+  cat.advance(1049);
+  assert.equal(cat.pose, 'pounce');
+  assert.equal(cat.since, 100);
+  cat.advance(1050);
+  assert.equal(cat.pose, 'rub');
+  assert.equal(cat.playing, true);
+  cat.advance(2300);
+  assert.equal(cat.pose, 'idle');
+
+  cat.cue('lift', 2400);
+  cat.cue('land', 2600);
+  cat.cue('pet', 2800);
+  cat.advance(3149);
+  assert.equal(cat.pose, 'land');
+  assert.equal(cat.liftDuration, 200);
+  cat.advance(3150);
+  assert.equal(cat.pose, 'rub');
+});
+
+test('主动收起、重新拖起、提醒和隐藏都会撤销尚未回应的摸摸', () => {
+  for (const action of ['stow', 'lift', 'alarm', 'reset'] as const) {
+    const cat = new CatBehavior(0);
+    cat.cue('play', 10);
+    cat.pounce(100);
+    cat.cue('pet', 400);
+    if (action === 'stow') cat.closeToy(550);
+    else if (action === 'reset') cat.resetInteraction(550);
+    else cat.cue(action, 550);
+    assert.equal(cat.playing, false);
+    cat.advance(1100);
+    assert.equal(cat.pose, action === 'alarm' ? 'offer' : action === 'lift' ? 'lift' : 'idle');
+  }
+  const cat = new CatBehavior(0);
+  cat.cue('pet', 10);
+  cat.cue('pet', 100);
+  cat.resetInteraction(200);
+  cat.cue('pet', 310);
+  assert.equal(cat.pose, 'rub');
+  cat.cue('lift', 400);
+  cat.resetInteraction(510);
+  cat.cue('land', 520);
+  assert.equal(cat.pose, 'idle');
+});
+
+test('快速提放保留真实悬空时长，打断挥爪和连摸计数', () => {
+  const cat = new CatBehavior(0);
+  cat.cue('pet', 50);
+  cat.cue('pet', 100);
+  cat.cue('play', 150);
+  cat.pounce(200);
+  cat.cue('lift', 360);
+  cat.cue('lift', 370);
+  cat.cue('land', 383);
+  cat.cue('land', 400);
+  assert.equal(cat.pose, 'land');
+  assert.equal(cat.since, 383);
+  assert.equal(cat.liftDuration, 23);
+  assert.equal(cat.playing, false);
+  cat.advance(933);
+  assert.equal(cat.liftDuration, 0);
+  cat.cue('pet', 1000);
+  assert.equal(cat.pose, 'rub');
+  cat.cue('lift', 1100);
+  cat.cue('land', 1100);
+  assert.equal(cat.liftDuration, 0);
+});
+
+test('放下时的提醒先让四爪落地，之后仅展示一次', () => {
+  const cat = new CatBehavior(0);
+  cat.cue('lift', 100);
+  cat.cue('land', 710);
+  cat.cue('alarm', 710);
+  cat.cue('alarm', 721);
+  cat.cue('pet', 733);
+  cat.cue('play', 742);
+  cat.cue('cancelGesture', 775);
+  assert.equal(cat.pendingOffer, true);
+  cat.configure(true, false, 900);
+  cat.advance(1259);
+  assert.equal(cat.pose, 'land');
+  assert.equal(cat.liftDuration, 610);
+  cat.advance(1260);
+  assert.equal(cat.pose, 'offer');
+  cat.advance(2860);
+  assert.equal(cat.pose, 'focus');
+  cat.cue('lift', 3200);
+  cat.cue('land', 4000);
+  cat.cue('alarm', 4000);
+  cat.dismissPendingOffer();
+  cat.advance(4550);
+  assert.equal(cat.pose, 'focus');
+});

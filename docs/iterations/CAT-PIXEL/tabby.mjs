@@ -39,10 +39,9 @@ function xy(points) {
   return pairs.flatMap((p) => p.split(',').map(Number));
 }
 const head = sheet();
-const { part, dots, stamp, line } = head;
 
 // 耳尖一高一低，脸颊、眼睛和白色口鼻沿同一倾角排布。
-function ears() {
+function ears({ part }) {
   part(xy('15,31 15,21 16,15 18,9 20,7 23,7 27,10 34,19 35,24'), 'o', ({ fill, line, dots }) => {
     fill('a', ...xy('15,18 17,11 21,7 24,7 29,13 32,21 24,16 16,26'));
     fill('l', ...xy('16,19 17,12 20,7 23,7 26,10 21,9 19,13'));
@@ -70,8 +69,16 @@ function ears() {
     },
   );
 }
-function face() {
-  ears();
+const whiskers = [
+  [15, 46, 9, 44, 1, 42],
+  [20, 50, 13, 48, 7, 47, 2, 47],
+  [19, 52, 10, 52, 4, 54],
+  [65, 49, 71, 47, 79, 46],
+  [58, 53, 66, 52, 77, 53],
+  [57, 55, 67, 56, 75, 59],
+];
+function face(target, showEyes = true, showWhiskers = true) {
+  const { part } = target;
   part(
     xy(
       '13,33 15,28 19,24 25,20 31,18 34,18 38,17 37,16 40,17 44,17 53,19 58,22 64,28 67,33 69,39 69,41 71,43 69,43 71,47 70,48 69,47 68,51 66,54 67,54 63,57 58,60 51,63 45,64 36,64 28,63 22,61 16,58 12,54 10,51 8,50 10,49 9,46 9,44 7,43 9,41 8,39 11,36',
@@ -136,11 +143,12 @@ function face() {
       dots('h', ...xy('18,29 19,28 35,29 45,30 56,33 64,38 66,40 63,45 36,43'));
     },
   );
-  furTips();
-  eyes();
-  muzzle();
+  furTips(target);
+  if (showEyes) eyes(target);
+  muzzle(target);
+  if (showWhiskers) for (const path of whiskers) target.line('b', ...path);
 }
-function eyes() {
+function eyes({ stamp, line, dots }) {
   const eye = `
  ....bbbbb....
  ..bnnnnnnnb..
@@ -165,7 +173,7 @@ function eyes() {
   dots('c', 24, 31, 25, 31, 48, 33, 49, 33, 50, 33);
   dots('l', ...xy('21,44 23,45 30,46 32,44 31,45 45,46 46,47 58,45 58,46'));
 }
-function muzzle() {
+function muzzle({ stamp, dots }) {
   stamp(
     32,
     46,
@@ -201,14 +209,8 @@ function muzzle() {
  `,
   );
   dots('q', 28, 50, 30, 51, 44, 52, 46, 52);
-  line('b', 15, 46, 9, 44, 1, 42);
-  line('b', 20, 50, 13, 48, 7, 47, 2, 47);
-  line('b', 19, 52, 10, 52, 4, 54);
-  line('b', 65, 49, 71, 47, 79, 46);
-  line('b', 58, 53, 66, 52, 77, 53);
-  line('b', 57, 55, 67, 56, 75, 59);
 }
-function furTips() {
+function furTips({ stamp, line, dots }) {
   line('t', 16, 25, 19, 22, 23, 20);
   // 耳根处短绒，边缘高光保持零散。
   stamp(
@@ -258,7 +260,7 @@ function furTips() {
 }
 const cat = sheet();
 // 坐姿由三角支撑与稍向右偏的重心构成。尾尖从身体后面向内弯。
-function tail() {
+function tail(cat) {
   cat.part(
     xy(
       '77,100 92,96 99,94 104,90 107,84 107,78 105,75 99,72 97,69 97,64 100,61 105,60 110,61 115,64 119,69 122,77 122,85 120,93 116,100 110,105 104,108 94,110 83,110',
@@ -302,7 +304,7 @@ function tail() {
   );
 }
 // 左右后腿在肩线之外，远侧后脚仅露白色趾尖。
-function body() {
+function body(cat) {
   cat.part(
     xy(
       '36,55 68,48 74,57 79,62 83,69 86,77 90,80 94,86 95,93 94,101 92,105 87,109 81,111 69,112 59,111 42,111 33,109 28,109 24,107 22,104 21,98 21,91 23,86 27,80 28,73 31,68',
@@ -353,7 +355,7 @@ function body() {
   );
 }
 // 两只前脚独立落地，中间留出浅色腹毛。胸前收尖的白围脖贯穿下颌。
-function shoulders() {
+function shoulders(cat) {
   cat.part(
     xy(
       '34,53 61,49 72,58 75,66 74,72 76,75 74,74 74,82 72,87 71,99 72,105 74,110 73,114 70,116 60,116 57,114 56,111 57,112 54,111 51,111 48,112 48,112 46,115 43,116 34,116 30,114 29,111 30,107 33,103 33,94 30,85 29,79 27,76 29,77 28,71 30,65',
@@ -481,10 +483,11 @@ function shoulders() {
   );
 }
 // 主视图共用一份母版，肩膀、前脚和脸部均留在同一网格。
-face();
-tail();
-body();
-shoulders();
+ears(head);
+face(head);
+tail(cat);
+body(cat);
+shoulders(cat);
 function place(dst, x0, y0, layer) {
   for (let y = 0; y < layer.h; y++)
     for (let x = 0; x < layer.w; x++) {
@@ -493,12 +496,15 @@ function place(dst, x0, y0, layer) {
     }
 }
 place(cat, 10, 2, head);
-cat.line('t', 75, 76, 74, 79, 74, 82);
-cat.line('r', 74, 82, 72, 88);
-cat.line('t', 28, 76, 29, 81, 30, 82);
-cat.dots('s', 27, 76, 28, 77, 29, 82);
-cat.line('s', 66, 69, 70, 65, 71, 62);
-cat.dots('h', 72, 65, 69, 68, 67, 70);
+seams(cat);
+function seams(cat) {
+  cat.line('t', 75, 76, 74, 79, 74, 82);
+  cat.line('r', 74, 82, 72, 88);
+  cat.line('t', 28, 76, 29, 81, 30, 82);
+  cat.dots('s', 27, 76, 28, 77, 29, 82);
+  cat.line('s', 66, 69, 70, 65, 71, 62);
+  cat.dots('h', 72, 65, 69, 68, 67, 70);
+}
 function proof() {
   const bg = sheet();
   for (let y = 0; y < bg.h; y++) bg.span('A', y, 0, bg.w - 1);
@@ -515,6 +521,35 @@ function proof() {
   place(bg, 0, 0, cat);
   return bg;
 }
-png('sprite.png', cat, palette);
-png('cat.png', cat, palette, 8);
-png('preview.png', proof(), palette, 8);
+// 仅在制作动画素材时运行。导出同一画稿的遮挡前图层。
+if (process.argv.includes('--layers')) {
+  const layers = {};
+  for (const [name, draw] of Object.entries({
+    head: (dst) => {
+      ears(dst);
+      face(dst);
+    },
+    ears,
+    face: (dst) => face(dst, true, false),
+    bare: (dst) => face(dst, false),
+    tail,
+    body,
+    shoulders: (dst) => {
+      shoulders(dst);
+      seams(dst);
+    },
+  })) {
+    const dst = sheet();
+    draw(dst);
+    const rows = dst.pixels.map((row) => row.join('').replace(/\.+$/, ''));
+    while (rows.length && !rows.at(-1)) rows.pop();
+    layers[name] = rows;
+  }
+  console.log(
+    JSON.stringify({ palette, layers, whiskers: whiskers.map((path) => path.join(',')) }, null, 2),
+  );
+} else {
+  png('sprite.png', cat, palette);
+  png('cat.png', cat, palette, 8);
+  png('preview.png', proof(), palette, 8);
+}

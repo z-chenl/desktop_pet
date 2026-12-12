@@ -2,16 +2,20 @@
 import { computed, shallowRef, onUnmounted, nextTick } from 'vue';
 import Cat from './Cat.vue';
 import { CatBehavior, frameRate } from './behavior.ts';
-import { silhouette } from './mask.ts';
+import { catHit, silhouette } from './mask.ts';
+import { DragSway, stageSize, toyAt } from './motion.ts';
 import { leftMs } from './tasks.ts';
 import type { SurfaceState, Point, Cue } from './contracts.ts';
 
 const pet = window.pet;
 const state = shallowRef<SurfaceState>();
 const brain = new CatBehavior(performance.now());
+const sway = new DragSway();
 const frame = shallowRef({
+  sway: 0,
   time: 0,
   elapsed: 0,
+  liftDuration: 0,
   pose: brain.pose,
   playing: false,
   line: '',
@@ -23,32 +27,26 @@ let cursor: Point | undefined;
 let hit: boolean | undefined;
 let message = '';
 let expires = 0;
-const catStyle = computed(() => {
-  const f = frame.value;
-  // The short out-and-back stroll stays inside the current work area.
-  const walk = f.pose === 'walk' ? Math.sin((f.elapsed / 3900) * Math.PI * 2) * 5 : 0;
-  return { transform: 'translateX(' + walk + '%)' };
-});
+// Artwork, contact and the button all use the same 160 × 160 stage clock.
+const toy = computed(() => toyAt(frame.value.pose === 'pounce' ? frame.value.elapsed : 0));
 const toyStyle = computed(() => {
-  const f = frame.value;
-  const t = f.time / 650;
-  const bounce =
-    f.pose === 'pounce' ? Math.sin(Math.min(1, Math.max(0, f.elapsed - 310) / 620) * Math.PI) : 0;
+  const { x, y, radius } = toy.value;
+  const percent = (value: number) => (100 * value) / stageSize + '%';
   return {
-    transform:
-      'translate(' +
-      (6 * Math.sin(t) - 4 * bounce) +
-      'px,' +
-      (-2 * Math.abs(Math.cos(t)) - 25 * bounce) +
-      'px) rotate(' +
-      (20 * Math.sin(t) - 130 * bounce) +
-      'deg)',
+    left: percent(x - radius),
+    top: percent(y - radius),
+    width: percent(2 * radius),
   };
 });
+function interactive(x: number, y: number) {
+  return !!document.elementFromPoint(x, y)?.closest('button') || catHit(x, y);
+}
+function blocked(s: SurfaceState | undefined) {
+  return !s || s.settings.hidden || s.settings.through || s.locked;
+}
 function hitTest() {
-  if (state.value?.nativeShape || !cursor || held !== undefined) return;
-  const el = document.elementFromPoint(cursor.x, cursor.y);
-  const over = !!el?.closest('.cat,button');
+  if (blocked(state.value) || state.value?.nativeShape || !cursor || held !== undefined) return;
+  const over = interactive(cursor.x, cursor.y);
   if (over !== hit) {
     hit = over;
     pet.intent(over ? 'hit' : 'miss');
@@ -61,11 +59,13 @@ function draw() {
   const now = performance.now();
   brain.advance(now);
   frame.value = {
+    sway: sway.sample(brain.pose, now, brain.lift ? window.screenX : 0),
     time: now,
     elapsed: now - brain.since,
+    liftDuration: brain.liftDuration,
     pose: brain.pose,
     playing: brain.playing,
-    line: now < expires ? message : '',
+    line: now < expires && brain.pose !== 'land' ? message : '',
     heart: brain.pose === 'rub' && now - brain.since < 950,
   };
   void nextTick(() => {
@@ -75,8 +75,11 @@ function draw() {
   next = window.setTimeout(draw, 1000 / frameRate(brain.pose, brain.playing));
 }
 function react(cue: Cue) {
+  if (blocked(state.value)) return;
   const now = performance.now();
   brain.cue(cue, now);
+  // An aborted pointer gesture or a tap during touchdown must not erase an alarm.
+  if (cue === 'cancelGesture' || (brain.pendingOffer && cue !== 'alarm')) return draw();
   const t = state.value?.timer;
   message = '';
   if (cue === 'alarm' && t?.phase === 'due') {
@@ -110,27 +113,25 @@ const dispose = pet.subscribe((event) => {
   if (event.type === 'surface') {
     const s = event.state;
     const t = s.timer;
+    const now = performance.now();
+    const reset = blocked(s) || blocked(state.value);
     if (
       s.settings.quiet ||
-      s.settings.hidden ||
-      s.locked ||
-      s.settings.through ||
+      reset ||
       t?.id !== state.value?.timer?.id ||
       t?.phase !== state.value?.timer?.phase
-    )
+    ) {
       message = '';
+      brain.dismissPendingOffer();
+    }
     state.value = s;
-    brain.configure(
-      t?.kind === 'focus' && t.phase === 'running',
-      s.settings.roam,
-      performance.now(),
-    );
-    if (s.settings.hidden || s.settings.through || s.locked) {
+    brain.configure(t?.kind === 'focus' && t.phase === 'running', s.settings.roam, now);
+    if (reset) {
       held = undefined;
       cursor = undefined;
       hit = false;
-      brain.closeToy(performance.now());
-      brain.cue('cancelGesture', performance.now());
+      brain.resetInteraction(now);
+      sway.sample(brain.pose, now, 0);
     }
     draw();
   } else if (event.type === 'cue') {
@@ -144,7 +145,7 @@ const dispose = pet.subscribe((event) => {
   }
 });
 function down(event: PointerEvent) {
-  if (event.button !== 0 || held !== undefined) return;
+  if (event.button !== 0 || held !== undefined || !catHit(event.clientX, event.clientY)) return;
   (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
   held = event.pointerId;
   pet.intent('down', { x: event.screenX, y: event.screenY });
@@ -157,6 +158,9 @@ function end(event: PointerEvent, cancel = false) {
 function mouse(event: MouseEvent) {
   cursor = { x: event.clientX, y: event.clientY };
   hitTest();
+}
+function menu(event: MouseEvent) {
+  if (interactive(event.clientX, event.clientY)) pet.intent('menu');
 }
 function toss() {
   brain.pounce(performance.now());
@@ -173,19 +177,18 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div v-if="state" class="den" @mousemove="mouse" @contextmenu.prevent="pet.intent('menu')">
+  <div v-if="state" class="den" @mousemove="mouse" @contextmenu.prevent="menu">
     <div v-if="frame.line" class="speech">{{ frame.line }}</div>
     <div
       class="cat"
       :data-pose="frame.pose"
-      :style="catStyle"
       @pointerdown="down"
       @pointerup="end($event)"
       @lostpointercapture="end($event, true)"
       @pointercancel="end($event, true)"
       @dragstart.prevent
     >
-      <Cat :pose="frame.pose" :time="frame.time" :elapsed="frame.elapsed" />
+      <Cat :frame="frame" />
     </div>
     <svg
       v-if="frame.heart"
@@ -231,15 +234,26 @@ onUnmounted(() => {
     </button>
     <template v-if="frame.playing">
       <button aria-label="扑毛线球" type="button" class="ball" :style="toyStyle" @click="toss">
-        <svg viewBox="0 0 50 50">
-          <circle cx="25" cy="25" r="22" fill="#72bcae" stroke="#274c47" stroke-width="3" />
-          <g fill="none" stroke-linecap="round" stroke-width="2.7">
+        <svg viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true">
+          <circle cx="12" cy="12" r="12" fill="#204744" />
+          <circle cx="12" cy="12" r="10.5" fill="#56c5a8" />
+          <g :transform="'rotate(' + toy.angle + ' 12 12)'">
+            <path d="M2 11H6V9H9V7H13V5H16V3H18V6H16V8H12V10H8V12H5V14H2Z" fill="#2a8a81" />
             <path
-              d="M8 13Q23 24 27 46M14 7Q32 20 33 44M21 4Q38 15 40 38M3 25L13 19M6 33L19 25M11 40L23 31M30 9L35 6M36 15L41 11M41 22L46 17"
-              stroke="#346b66"
+              d="M3 16H6V14H10V12H13V10H17V8H21V10H18V12H14V14H11V16H7V18H4Z M13 15H15V17H17V20H15V18H13Z M17 13H19V15H21V17H19V16H17Z M8 6H6V4H9V5H11V7H8Z"
+              fill="#297675"
             />
-            <path d="M12 10Q24 20 26 30M8 27L14 24" stroke="#d6f1cc" />
+            <path
+              d="M5 12H8V10H12V8H16V7H18V9H15V10H13V12H9V13H5Z M9 17H11V19H13V21H11V20H9Z"
+              fill="#88e4c3"
+            />
           </g>
+          <path
+            d="M2 14L5 17L9 19H16L20 16L22 12L21 17L17 21L12 23L7 21L3 18Z"
+            fill="#154841"
+            opacity=".42"
+          />
+          <path d="M5 7H7V5H10V7H8V8H5Z M4 9H6V11H4Z" fill="#d9ffde" />
         </svg>
       </button>
       <button type="button" aria-label="收起玩具" class="stow" @click="putAway">收起</button>
@@ -257,18 +271,19 @@ onUnmounted(() => {
 }
 .cat {
   position: absolute;
-  width: 91%;
-  height: 76%;
-  left: 4.5%;
-  bottom: 2%;
+  inset: 0;
+  pointer-events: auto;
   cursor: grab;
   touch-action: none;
 }
 .cat:active {
   cursor: grabbing;
 }
-.cat :deep(svg *) {
-  pointer-events: visiblePainted;
+.cat :deep(canvas) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
 }
 button {
   position: absolute;
@@ -285,8 +300,8 @@ button svg {
 }
 .paper {
   width: 19%;
-  left: 36%;
-  bottom: 3%;
+  right: 5%;
+  top: 31%;
   transform: rotate(-8deg);
 }
 .paper:hover,
@@ -328,10 +343,16 @@ button svg {
   left: 50%;
   transform: translateX(-50%);
 }
+.den:has(.stow) .speech {
+  left: 2%;
+  padding-inline: 4px;
+  font-size: clamp(11px, 5.5vw, 16px);
+  transform: none;
+}
 .ball {
-  width: 20%;
-  left: 6%;
-  bottom: 4%;
+  aspect-ratio: 1;
+  clip-path: circle(50%);
+  touch-action: manipulation;
 }
 .stow {
   right: 5%;

@@ -14,7 +14,9 @@ const { chromium } = require('playwright');
 const dir = resolve(process.argv[2] ?? 'demo');
 const preview = process.env.DEMO_PREVIEW === '1';
 const fps = 30;
-const size = 720;
+const size = 800;
+const seconds = 40;
+const strikes = new Set([1.3 * fps, 3.1 * fps]);
 function checkpoint() {
   if (process.env.DEMO_GATE) execFileSync(process.env.DEMO_GATE, [], { stdio: 'inherit' });
 }
@@ -54,106 +56,39 @@ const files = [bundle].flat().flatMap((part) => part.output);
 const script = files.find((item) => item.type === 'chunk').code;
 const css = files.find((item) => item.fileName.endsWith('.css')).source;
 
-// Presentation-only scenery. Capture the actual Surface at 2x display scale.
-// Keep the timer icon, ball and heart. Hide copy and the text-only stow control.
+// Presentation only. The 160-pixel pet surface lands on a 4x integer grid.
+// Hide text, never the toy, the paper or the cat. The desk shadow belongs to the stage.
 const scene = `<!doctype html>
 <meta charset="utf-8">
 <style>
 ${css}
 html,body { margin:0; overflow:hidden; }
-#pet { position:absolute; width:278px; height:252px; left:82px; top:72px; transform-origin:0 0; }
+#pet { position:absolute; width:320px; height:320px; left:80px; top:24px; transform-origin:0 0; }
 #pet .speech,#pet .stow,#pet .paper b { display:none!important; }
-#pet .ball,#pet .paper { filter:drop-shadow(1px 3px 1px #7e493734); }
-#pet .cat { filter:drop-shadow(0 3px 1px #8f57251f); }
-#shadow {position:absolute; width:470px; height:66px; left:138px; top:511px;
-background:radial-gradient(ellipse closest-side, #98522c63, #b5653847 66%, transparent);}
-#room {position:absolute; inset:0; }
+#desk { position:absolute; inset:0; pointer-events:none; }
+#shadow { position:absolute; left:144px; top:592px; width:484px; height:60px; }
+#ball-shadow { position:absolute; top:624px; width:96px; height:16px; }
 </style>
-<svg id="room" viewBox="0 0 720 720" width="720" height="720">
-<defs>
-  <linearGradient id="sky" x2="0" y2="1">
-    <stop stop-color="#9fd5d5"/><stop offset=".6" stop-color="#e3efcf"/><stop offset="1" stop-color="#fff4d5"/>
-  </linearGradient>
-  <linearGradient id="desk" x2="0" y2="1">
-    <stop stop-color="#eab68a"/><stop offset=".38" stop-color="#f7d2a1"/><stop offset="1" stop-color="#ffdeb2"/>
-  </linearGradient>
-  <linearGradient id="paint">
-    <stop stop-color="#f9b67b"/><stop offset=".53" stop-color="#f49877"/><stop offset="1" stop-color="#c27463"/>
-  </linearGradient>
-  <linearGradient id="leaf" x1="0" y1="0" x2="1" y2=".8">
-    <stop stop-color="#9ebf78"/><stop offset="1" stop-color="#548a73"/>
-  </linearGradient>
-  <linearGradient id="trim" x1="0" y1="0" x2="0" y2="1">
-    <stop stop-color="#fff9ed"/><stop offset=".23" stop-color="#fff3d3"/><stop offset=".26" stop-color="#e8bf91"/><stop offset="1" stop-color="#ffe0ad"/>
-  </linearGradient>
-  <radialGradient id="sun"><stop stop-color="#fffee4"/><stop offset="1" stop-color="#fff5ae" stop-opacity="0"/></radialGradient>
-  <filter id="far" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>
-  <filter id="near" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.4"/></filter>
-  <path id="sprig" d="M0 0 C-13-33 -69-84 -112-61 C-102-21 -65 18 0 0" fill="url(#leaf)"/>
-</defs>
-<rect width="720" height="720" fill="url(#sky)"/>
-<g filter="url(#far)">
- <g fill="#fffdf0" opacity=".82">
-  <path d="M-43 133C-24 91 16 86 65 99Q100 34 156 64Q177 75 185 103Q232 92 281 137Z"/>
-  <path d="M447 154Q499 118 535 129Q555 82 611 92Q665 95 675 126Q748 112 782 161Z"/>
- </g>
- <path d="M-35 130Q17 116 35 169Q103 136 122 186Q178 171 198 230Q317 173 398 255Q435 226 491 235Q498 196 548 194Q567 134 649 157Q702 103 774 123V387H-40" fill="#c1d896"/>
- <path d="M-64 198Q12 149 66 221Q150 202 176 294Q239 248 329 284Q421 250 493 286Q505 215 591 223Q630 162 677 192Q710 177 762 197V378H-64" fill="#99c596"/>
- <g fill="#fffdca" opacity=".8">
-  <circle cx="211" cy="233" r="12"/><circle cx="583" cy="180" r="19"/><circle cx="551" cy="132" r="8"/>
-  <circle cx="64" cy="194" r="22"/><circle cx="134" cy="245" r="14"/><circle cx="691" cy="236" r="26"/>
- </g>
-</g>
-<g filter="url(#near)">
- <path d="M96-20H129V353H96ZM601-20H633V353H601Z" fill="#dfc99d"/>
- <path d="M103-20H128V353H103ZM600-20H625V353H600Z" fill="#fff6da"/>
- <path d="M128-20V332M600-20V332" stroke="#fffef3" stroke-width="6"/>
- <rect x="-12" y="309" width="750" height="68" fill="url(#trim)"/>
- <path d="M-8 368H732" stroke="#cb966e" stroke-width="9"/>
-</g>
-<rect y="370" width="720" height="350" fill="url(#desk)"/>
-<g fill="none" stroke="#b57e52" opacity=".20" stroke-linecap="round">
- <path stroke-width="2" d="M0 448H720M0 571H720"/>
- <path stroke-width="3" d="M18 482Q29 486 128 484M81 492L166 491M534 526Q641 522 694 524M486 641L550 642M9 613Q88 619 227 613M93 626L187 625M313 687H442"/>
-</g>
-<g filter="url(#far)" fill="#ffefbe" opacity=".62">
- <path d="M186 365H601L202 746H-238Z"/><path d="M631 365H793L446 727H262Z"/>
-</g>
-<g filter="url(#near)">
- <ellipse cx="55" cy="437" rx="127" ry="16" fill="#a36448" opacity=".25"/>
- <g transform="translate(-60 380) rotate(5)">
-  <rect width="204" height="48" rx="8" fill="#669586"/>
-  <path d="M8 8H195V40H8Z" fill="#ffecc6"/>
-  <path d="M12 16H186M12 26H183" stroke="#e6c195" stroke-width="2"/>
-  <path d="M127 18H149V57L137 50L127 57Z" fill="#e48e64"/>
- </g>
- <g transform="translate(-60 357) rotate(-4)">
-  <rect width="187" height="35" rx="7" fill="#d99269"/>
-  <rect y="7" width="177" height="21" rx="4" fill="#ffefd6"/>
- </g>
- <g transform="translate(675 322)">
-  <ellipse cy="118" rx="89" ry="15" fill="#a36448" opacity=".24"/>
-  <path d="M-5 19Q-7-128 41-195M-5 9Q-19-79-73-104M-6-8Q10-60 57-85" stroke="#6a8c65" stroke-width="8" fill="none"/>
-  <use href="#sprig" transform="translate(4 -91) rotate(37) scale(.92)"/>
-  <use href="#sprig" transform="translate(-21 -58) rotate(-15) scale(.84)"/>
-  <use href="#sprig" transform="translate(24 -49) scale(-.88 .88) rotate(9)"/>
-  <use href="#sprig" transform="translate(27 -163) scale(-.99 .99) rotate(20)"/>
-  <use href="#sprig" transform="translate(-8 -7) rotate(-26) scale(.67)"/>
-  <path d="M-68 8L-53 99Q-51 121 0 121Q55 121 56 96L71 8Z" fill="url(#paint)"/>
-  <rect x="-76" y="-5" width="154" height="32" rx="12" fill="#e59369"/>
-  <path d="M-65 3H-4" stroke="#fdbd8c" stroke-width="6" stroke-linecap="round"/>
-  <path d="M-50 45L-45 84" stroke="#ffcf9f" opacity=".72" stroke-width="9" stroke-linecap="round"/>
- </g>
-</g>
-<circle cx="163" cy="45" r="264" fill="url(#sun)" opacity=".71"/>
-<g fill="#fffdeb" id="dust"></g>
-<g filter="url(#far)">
- <use href="#sprig" transform="translate(-31 740) scale(-1.5 1.5) rotate(-13)"/>
- <use href="#sprig" transform="translate(-10 741) scale(-1.5 1.5) rotate(36)"/>
- <use href="#sprig" transform="translate(747 773) scale(1.62 1.46) rotate(3)"/>
-</g>
+<svg id="desk" width="800" height="800" viewBox="0 0 200 200" shape-rendering="crispEdges">
+  <rect width="200" height="200" fill="#e1f0e6"/>
+  <path fill="#f0f6e9" d="M0 0H37V120H0ZM43 0H105V120H43ZM111 0H173V120H111Z"/>
+  <path fill="#e1f0e6" d="M0 30H175V36H0Z"/>
+  <path fill="#c8dfd3" d="M0 119H200V129H0Z"/>
+  <path fill="#fff7df" d="M0 120H200V126H0Z"/>
+  <path fill="#ffe9cd" d="M0 129H200V200H0Z"/>
+  <path fill="#ffefd8" d="M0 129H37L0 163ZM43 129H105L28 200H0V169ZM111 129H173L96 200H34Z"/>
+  <path fill="#f8d9b6" d="M0 130H200V131H0ZM0 185H200V186H0ZM0 147H12V148H0ZM18 147H23V148H18ZM171 142H196V143H171ZM14 173H40V174H14ZM152 166H175V167H152ZM178 166H182V167H178Z"/>
+  <path fill="#fff6dc" d="M0 184H200V185H0Z"/>
+  <path fill="#efcba8" d="M0 186H200V200H0Z"/>
+  <path fill="#e5bb9b" d="M0 188H200V191H0Z"/>
 </svg>
-<div id="shadow"></div>
+<svg id="shadow" viewBox="0 0 121 15" shape-rendering="crispEdges">
+  <path fill="#b66448" opacity=".16" d="M0 6H5V4H16V2H30V1H90V2H106V4H116V6H121V9H116V11H105V13H86V14H27V13H15V11H5V9H0Z"/>
+  <path fill="#a75f4d" opacity=".18" d="M7 6H18V4H32V3H81V4H93V6H102V9H93V10H78V12H25V11H15V9H7Z"/>
+</svg>
+<svg id="ball-shadow" viewBox="0 0 24 4" shape-rendering="crispEdges">
+  <path fill="#ac6849" d="M0 1H4V0H20V1H24V3H20V4H4V3H0Z"/>
+</svg>
 <div id="pet"></div>`;
 
 // Emulate the host clock and preload events, never assign a pose or access the app's files.
@@ -219,46 +154,38 @@ async function prepare() {
     due: null,
   };
   surface();
-  advance(83300);
+  // Jump only across idle delays. All motion and hold times run at the application's rate.
   const events = [
-    [5500, cue('pet')],
-    [9200, cue('pet')],
-    [10400, cue('pet')],
-    [11600, cue('pet')],
-    [13800, cue('lift')],
-    [16400, cue('land')],
-    [17600, cue('play')],
-    [18900, click('.ball')],
-    [21100, click('.ball')],
-    [22900, click('.ball')],
-    [24200, click('.stow')],
-    [26000, cue('lift')],
-    [28500, cue('land')],
-    [30300, () => advance(10000)],
-    [35200, () => advance(15000)],
-    [42300, () => surface({ ...timer, due: Date.now() + 60000 })],
-    [45400, cue('pet')],
+    [650, cue('play')],
+    [4500, click('.stow')],
+    [5100, cue('lift')],
+    [8500, cue('land')],
+    [9950, cue('pet')],
+    [11700, cue('pet')],
+    [12500, cue('pet')],
+    [13300, cue('pet')],
+    [15100, () => advance(11500)],
+    [18900, () => advance(17500)],
+    [23600, () => advance(23200)],
+    [27300, () => advance(20300)],
+    [30000, cue('pet')],
+    [33000, () => surface({ ...timer, due: Date.now() + 60000 })],
+    [34500, cue('pet')],
     [
-      49300,
+      36500,
       () => {
-        advance(53000);
+        advance(56500);
         surface({ ...timer, phase: 'due' });
         cue('alarm')();
       },
     ],
-    [51200, () => surface()],
-    [52600, cue('pet')],
-    [54200, () => advance(22800)],
+    [38600, () => surface()],
   ];
-  const ease = (u) => u * u * (3 - 2 * u);
-  const clamp = (t) => Math.min(1, Math.max(0, t));
-  const dust = Array.from({ length: 14 }, (_, i) => {
-    const node = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-    node.setAttribute('r', 1.3 + ((i * 7) % 4));
-    document.querySelector('#dust').append(node);
-    return node;
-  });
+  const host = document.querySelector('#pet');
+  const shadow = document.querySelector('#shadow');
+  const ballShadow = document.querySelector('#ball-shadow');
   let previous = 0;
+  Object.defineProperty(window, 'screenX', { get: () => host.getBoundingClientRect().left / 2 });
   window.render = async (t) => {
     while (events.length && events[0][0] <= t) {
       const [at, action] = events.shift();
@@ -270,26 +197,32 @@ async function prepare() {
     advance(t - previous);
     previous = t;
     await window.flushView();
-    const out = clamp((t - 13800) / 2600);
-    const back = clamp((t - 26000) / 2500);
-    const height = Math.sin(Math.PI * out) + Math.sin(Math.PI * back);
-    const x =
-      53 * (ease(out) - ease(back)) -
-      80 * Math.sin(out * Math.PI * 2) +
-      65 * Math.sin(back * Math.PI * 2);
-    const y = -103 * height;
-    document.querySelector('#pet').style.transform = 'translate(' + x + 'px,' + y + 'px) scale(2)';
-    const shadow = document.querySelector('#shadow');
-    shadow.style.opacity = 1 - 0.62 * height;
-    shadow.style.transform = 'translateX(' + x + 'px) scale(' + (1 - 0.35 * height) + ')';
-    dust.forEach((dot, i) => {
-      const phase = ((t * ((i % 3) + 3)) / 60000 + i * 1.83) * Math.PI * 2;
-      dot.setAttribute('cx', 28 + ((i * 79) % 645) + Math.cos(phase) * 28);
-      dot.setAttribute('cy', 28 + ((i * 47) % 293) + Math.sin(phase) * 25);
-      dot.setAttribute('opacity', 0.33 + 0.3 * Math.sin(phase));
-    });
+
+    // Simulate the window being picked up and moved by the user. The canvas
+    // itself is never translated, scaled or reposed relative to the window.
+    const progress = Math.max(0, Math.min(1, (t - 5100) / 3400));
+    const height = Math.min(1, progress * 6, (1 - progress) * 6);
+    const x = Math.round(54 * Math.sin(2 * Math.PI * progress) * height);
+    const y = -Math.round(32 * height * (2 - height));
+    host.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(2)';
+    shadow.style.opacity = 1 - height * 0.8;
+    shadow.style.transform = 'translateX(' + x + 'px) scale(' + (1 - height * 0.3) + ')';
+    const ball = host.querySelector('.ball')?.getBoundingClientRect();
+    ballShadow.style.opacity = ball ? 0.22 - (632 - ball.bottom) * 0.002 : 0;
+    if (ball) ballShadow.style.left = Math.round(ball.left) + 'px';
     if (document.body.innerText.trim()) throw new Error('Unexpected text on stage');
-    return document.querySelector('.cat').dataset.pose;
+    const canvas = host.querySelector('.cat canvas');
+    const box = canvas.getBoundingClientRect();
+    if (canvas.width !== 160 || canvas.height !== 160 || box.width !== 640 || box.height !== 640)
+      throw new Error('Expected the live 160 × 160 sprite at 4×');
+    // During a drag the transparent window top can leave the stage. No opaque
+    // row may leave it. The other edges stay fully inside the viewport.
+    if (box.top < 0) {
+      const clipped = canvas.getContext('2d').getImageData(0, 0, 160, Math.ceil(-box.top / 4)).data;
+      for (let i = 3; i < clipped.length; i += 4)
+        if (clipped[i]) throw new Error('Cropped ears at ' + t + 'ms');
+    }
+    return host.querySelector('.cat').dataset.pose;
   };
 }
 
@@ -315,11 +248,13 @@ try {
   const manifest = [];
   let last = '';
   const stills = new Set(
-    [0, 3, 6, 7.4, 9.7, 12, 15.1, 16.5, 19.3, 32.4, 38.6, 44, 46, 49.9, 53.1, 56, 59.9].map((t) =>
-      Math.round(t * fps),
-    ),
+    [
+      0, 1, 1.5, 1.67, 1.8, 2, 3.5, 5.3, 5.8, 6.3, 7.1, 8.3, 8.6, 8.8, 10.4, 13.7, 16.6, 20.2, 25,
+      29, 30.7, 31.9, 34, 35, 37.2, 39.9,
+    ].map((t) => Math.round(t * fps)),
   );
-  const movie = join(dir, 'Orange-Cat-M1-demo.mp4');
+  const movie = join(dir, 'Orange-Cat-motion.mp4');
+  const gifFrames = [];
   if (!preview) {
     encoder = spawn(
       'ffmpeg',
@@ -354,13 +289,21 @@ try {
       { stdio: ['pipe', 'ignore', 'inherit'] },
     );
   }
-  for (let frame = 0; frame < 60 * fps; frame++) {
+  for (let frame = 0; frame < seconds * fps; frame++) {
     if (frame % (fps * 3) === 0) {
       checkpoint();
       console.log('Recording', frame / fps, 's');
     }
-    if (preview && !stills.has(frame)) continue;
-    const pose = await page.evaluate((t) => window.render(t), (frame * 1000) / fps);
+    if (preview && !stills.has(frame) && !strikes.has(frame)) continue;
+    let pose = await page.evaluate((t) => window.render(t), (frame * 1000) / fps);
+    if (strikes.has(frame)) {
+      const ball = await page.locator('.ball').boundingBox();
+      if (!ball) throw new Error('Toy absent at frame ' + frame);
+      await page.mouse.click(ball.x + ball.width / 2, ball.y + ball.height / 2);
+      await page.mouse.move(0, 0);
+      pose = await page.locator('.cat').getAttribute('data-pose');
+      if (pose !== 'pounce') throw new Error('Toy did not accept pointer input');
+    }
     if (failures.length) throw new Error(failures.join('\n'));
     if (pose !== last) {
       poses.add(pose);
@@ -378,6 +321,7 @@ try {
       'base64',
     );
     if (encoder && !encoder.stdin.write(png)) await once(encoder.stdin, 'drain');
+    if (encoder && frame < fps * 10 && frame % 2 === 0) gifFrames.push(png);
     if (stills.has(frame))
       writeFileSync(join(dir, 'still-' + String(frame).padStart(4, '0') + '.png'), png);
     if (frame === 0) writeFileSync(join(dir, 'cover.png'), png);
@@ -411,6 +355,32 @@ try {
     }
     writeFileSync(join(dir, 'poses.json'), JSON.stringify(manifest, null, 2));
     renameSync(movie + '.tmp.mp4', movie);
+    // Use the original PNG frames for the 2× phone preview to preserve palette colours.
+    const gif = join(dir, 'preview.gif');
+    execFileSync(
+      'ffmpeg',
+      [
+        '-hide_banner',
+        '-loglevel',
+        'error',
+        '-y',
+        '-f',
+        'image2pipe',
+        '-framerate',
+        String(fps / 2),
+        '-vcodec',
+        'png',
+        '-i',
+        '-',
+        '-filter_complex',
+        'scale=400:400:flags=neighbor,split[one][two];[one]palettegen=max_colors=128[pal];[two][pal]paletteuse=dither=none',
+        '-loop',
+        '0',
+        gif + '.tmp.gif',
+      ],
+      { input: Buffer.concat(gifFrames) },
+    );
+    renameSync(gif + '.tmp.gif', gif);
   }
 } finally {
   encoder?.kill();
