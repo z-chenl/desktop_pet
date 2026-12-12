@@ -1,6 +1,13 @@
 # 当前状态
 
-## TABBY-2D · r6 · 白胸毛收圆，嘴角随鼻子自然移动
+## TABBY-2D · r7 · 收窄身形，调整坐姿与肩背
+
+分支 `feature/tabby-2d` 已完成 F1–F3。[手机对照图、同步动图与实窗](iterations/TABBY-2D/r7/README.md) · [计划](iterations/TABBY-2D/PLAN.md) · [自测与交接](iterations/TABBY-2D/WORKLOG.md) · [用户反馈与复核](iterations/TABBY-2D/REVIEW.md)
+
+- 实现 `d886f83823040d9038340432d31ac94799b0da8a`，含验证证据的复核目标 `b35ec4f39bcd30530f70fde410208e1b2e6b70b5`。均已核实 GitHub。改动限于身体绘制与姿态、验证脚本。回放 591 帧对齐头部后头部绘制与 r6 一致，键鼠和浮签独立绘制一致。
+- 140 项测试、两套构建、三档渲染、关节和 Linux 七组实窗通过。125% 边界仍有 1 DIP 取整差。用户视觉验收、Work 独立审核和目标桌面平台验证待完成。未合并、未发布。
+
+## TABBY-2D · r6 · 上一版白胸毛与嘴角
 
 分支 `feature/tabby-2d` 已完成 E1–E3。[手机对照图、动图与实窗](iterations/TABBY-2D/r6/README.md) · [计划](iterations/TABBY-2D/PLAN.md) · [自测与交接](iterations/TABBY-2D/WORKLOG.md) · [用户反馈与复核](iterations/TABBY-2D/REVIEW.md)
 
