@@ -1,0 +1,17 @@
+Started medium x11 { x: 680, y: 380, width: 240, height: 240 }
+testing off-remote
+testing local-left
+testing local-right
+testing local-both-buttons
+testing local-drag-out
+testing settings
+testing global-combos
+testing local-while-syncing
+testing global-clicks
+testing very-short
+testing middle
+testing through
+testing hidden
+testing off-again
+testing cat-menu
+PASS {"size":"medium","side":240,"mode":"x11","dpr":2,"frames":{"local-initial":"58cdbf1ace","local-left":"fe926d115a","local-right":"3b8c07e102","neutral":"8bbd4d9b6e","left":"99450f433c","both":"f5d1c90e5b","right":"cbaa029a11","release":"1988cfd925"},"errors":[],"packaged":true,"asar":"6b8d3b1e237329d961e358d23c950cb6cd9f46632c6ca1f43e9ea0a1c77597f0","ffi":"6e9555a127087ef1003d2f07bde43910f8dab17093a92b87241da77b540ac984","exe":"03100c52299d74c8f05a8f95338e24ffc65bcff36eb40776a00389fc2fc409af","ffiLoadedByDefault":false,"before":{"x":680,"y":380,"width":240,"height":240},"off":true,"lit":{"local-initial":[0,null],"local-left":[194,41.2],"local-right":[136,50.4],"neutral":[0,null],"left":[195,46.4],"both":[371,50.6],"right":[134,55.8],"release":[0,null]},"minMarginTRBL":[65,32,66,58],"local":true,"localChord":true,"dragOutReleased":true,"unpackedNativeModuleLoaded":true,"combos":[1,3,2,0],"localWhenEnabled":[2,0],"clicks":[2,0,1,0,1,0],"quick":[1,0,2,0],"middleIgnored":true,"through":true,"resumed":true,"hidden":true,"offAgain":true,"catMenu":[184,443,804,75],"warnings":0}

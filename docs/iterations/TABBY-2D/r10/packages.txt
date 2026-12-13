@@ -1,0 +1,19 @@
+> npm run build:pet -- --win && electron-builder --config scripts/pet-builder.cjs --win zip --x64 --publish never
+  • packaging       platform=win32 arch=x64 electron=45.4.1 appOutDir=release/pet/win-unpacked
+Verified pet app.asar [
+  'KOFFI-LICENSE.txt',
+  'mouse-ffi.node'
+  • file signing skipped via signExecutable configuration  file=release/pet/win-unpacked/Orange Cat.exe
+  • Cannot detect repository by .git/config. Please specify "repository" in the package.json (https://docs.npmjs.com/files/package.json#repository).
+> npm run build:pet -- --linux && electron-builder --config scripts/pet-builder.cjs --linux dir --x64 --publish never
+  • packaging       platform=linux arch=x64 electron=45.4.1 appOutDir=release/pet/linux-unpacked
+  • Cannot detect repository by .git/config. Please specify "repository" in the package.json (https://docs.npmjs.com/files/package.json#repository).
+Verified pet app.asar [
+  'KOFFI-LICENSE.txt',
+  'mouse-ffi.node'
+No errors detected in compressed data of OrangeCat-0.1.0-alpha.1-win-x64.zip.
+0929026cf6593680e1bd7a881444f41bba1cf017c71df2b7b2b41cf0c8ddde82  OrangeCat-0.1.0-alpha.1-win-x64.zip
+6b8d3b1e237329d961e358d23c950cb6cd9f46632c6ca1f43e9ea0a1c77597f0  linux-unpacked/resources/app.asar
+645f2dab5d9f1563ba62c93149c2d3e1a7bebb2402eb36538ae3455f887c3a3a  win-unpacked/resources/app.asar
+6e9555a127087ef1003d2f07bde43910f8dab17093a92b87241da77b540ac984  linux-unpacked/resources/app.asar.unpacked/mouse-ffi.node
+b79db60f075258ca5274e060095c3956ab153b15345dd5e4653107ca3fd7992d  win-unpacked/resources/app.asar.unpacked/mouse-ffi.node

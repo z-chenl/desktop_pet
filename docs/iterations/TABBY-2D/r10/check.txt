@@ -1,0 +1,25 @@
+> vue-tsc --noEmit
+> node --import tsx --test packages/persona-core/test/core.test.ts packages/local-model/test/client.test.ts "test/*.test.ts"
+✔ 鼠标椭圆跟随握爪位置并排除四角 (0.21882ms)
+✔ 高亮裁在鼠标轮廓中，左右分区独立继承桌面透明度 (0.49096ms)
+✔ 左爪回握后的鼠标闪色不催落右爪，右爪按原来的节奏放下 (1.598377ms)
+✔ 鼠标左右键分别保持、重叠按下、独立松开，按住时不重复触发高帧率 (2.943123ms)
+✔ 帧间短按、同键连点与右键演示都可见，取消和重置清空左右键 (0.442747ms)
+✔ 鼠标按压不抢占键盘动作、演示或睡眠 (29.35386ms)
+✔ 状态源保留快按、同按和独立松开，长按不重复，启动时不追认按下 (1.576434ms)
+✔ 默认不开启，只传两位变化，隐藏、穿透、锁屏和退出都清空并关闭来源 (4.708902ms)
+✔ 来源缺失或运行错误时停用，不重复请求，关掉再开启可恢复 (0.2725ms)
+✔ 旧版偏好原样载入，不默默开启跨应用按钮同步，重启保留显式选择 (2.034554ms)
+ℹ tests 148
+ℹ suites 0
+ℹ pass 148
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3207.17621
+> node scripts/build.mjs
+✓ built in 622ms
+> node scripts/build-pet.mjs
+dist/pet/ui/assets/Surface-CvAo-IFy.js                    68.97 kB │ gzip: 20.85 kB
+✓ built in 552ms
