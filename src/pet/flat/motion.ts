@@ -112,6 +112,26 @@ export const score: readonly (readonly [number, string])[] = [
   [3080, 'D'],
 ];
 
+// Each button has its own attack and release. A down/up pair can arrive
+// between paints, so keep a short tap visible for at least a few frames.
+class MouseButton {
+  private start = -Infinity;
+  private release = -Infinity;
+  set(held: boolean, time: number) {
+    if (held === (this.release === Infinity)) return false;
+    if (held) {
+      this.start = time;
+      this.release = Infinity;
+    } else {
+      this.release = Math.max(time, this.start + 88);
+    }
+    return true;
+  }
+  pressure(time: number) {
+    return ramp(time - this.start, 0, 38) * (1 - ramp(time - this.release, 0, 84));
+  }
+}
+
 export class Director {
   private left = new Paw(50, 178);
   private right = new Paw(142, 166);
@@ -119,7 +139,8 @@ export class Director {
   private last = -Infinity;
   private previousTap = -Infinity;
   private bothUntil = -Infinity;
-  private clicked = -Infinity;
+  private mouseLeft = new MouseButton();
+  private mouseRight = new MouseButton();
   private demoStart = -Infinity;
   private next = 0;
   private awake = -Infinity;
@@ -153,7 +174,7 @@ export class Director {
     this.left.cancel(time);
     this.right.cancel(time);
     this.demoStart = -Infinity;
-    this.previousTap = this.bothUntil = this.clicked = -Infinity;
+    this.previousTap = this.bothUntil = -Infinity;
     this.tags = [];
     this.awake = time + duration;
   }
@@ -171,12 +192,21 @@ export class Director {
     if (active) this.rest(time, 600);
     else this.awake = Math.max(this.awake, time + 680);
   }
-  click(time: number) {
-    // Once the mouse hand has returned, its click should not also
-    // drop the opposite paw from its brief folded pose.
-    if (this.grip.x < 0.98 || Number.isFinite(this.demoStart)) this.rest(time, 590);
-    else this.awake = Math.max(this.awake, time + 590);
-    this.clicked = time;
+  clearMouse() {
+    this.mouseLeft = new MouseButton();
+    this.mouseRight = new MouseButton();
+  }
+  mouseButtons(mask: number, time: number) {
+    // A click must not cancel a keystroke or force either paw off the keyboard.
+    const left = this.mouseLeft.set(!!(mask & 1), time);
+    const right = this.mouseRight.set(!!(mask & 2), time);
+    if (left || right) this.awake = Math.max(this.awake, time + 200);
+  }
+  click(time: number, button: 'left' | 'right' = 'left') {
+    const target = button === 'left' ? this.mouseLeft : this.mouseRight;
+    if (!target.set(true, time)) return;
+    target.set(false, time);
+    this.awake = Math.max(this.awake, time + 200);
   }
   strike(time: number, id?: string) {
     this.demoStart = -Infinity;
@@ -283,7 +313,9 @@ export class Director {
     const lastKey = this.tags.at(-1);
     const bias = lastKey ? bound((lastKey.key.x - 148) / 60) : 0;
     const rock = this.momentum.step(bias * typing, dt, 78);
-    const click = pulse(t - this.clicked, 5, 53, 115, 217);
+    const mouseLeft = this.mouseLeft.pressure(t);
+    const mouseRight = this.mouseRight.pressure(t);
+    const click = Math.max(mouseLeft, mouseRight);
     const mx = this.mx.step(49 + gaze.x * 7 * grip, dt, 38);
     const my = this.my.step(184 + gaze.y * 5 * grip, dt, 40);
 
@@ -367,7 +399,10 @@ export class Director {
           squish: mix(dest.squish, p.squish, w),
         };
       };
-      if (i === 0) place(hand(mx + 1, my - 6 + click * 2.5), grip);
+      if (i === 0) {
+        const shift = (mouseRight - mouseLeft) * 0.8;
+        place(hand(mx + 1 + shift, my - 6 + click * 1.3), grip);
+      }
       place(hand(base.x + side * 20, 139 + breath * 1.8, 1), pet);
       place(hand(base.x + side * 17, base.y + 2), asleep);
       place(hand(base.x + side * 19, 177 + side * 3), stretch);
@@ -428,6 +463,8 @@ export class Director {
       arms,
       mx,
       my,
+      mouseLeft,
+      mouseRight,
       click,
       desk: 1 - ramp(hide, 0, 0.75),
       pressures,

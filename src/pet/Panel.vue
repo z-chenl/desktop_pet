@@ -10,6 +10,7 @@ const switches = {
   onTop: '保持置顶',
   roam: '在窝边散步',
   quiet: '勿扰模式',
+  mouseSync: '同步桌面鼠标左右键',
   through: '鼠标穿透',
   hidden: '隐藏橘猫',
 };
@@ -414,6 +415,12 @@ function patch(changes: Partial<PetState['settings']>) {
         >
           {{ name }}<span />
         </button>
+        <p v-if="state.mouseSyncFailed" class="caption" role="status">
+          当前系统无法同步桌面鼠标。仍可直接左击或右击猫爪下的小鼠标。
+        </p>
+        <p v-else class="caption">
+          开启同步后，在其他应用按左右键，小鼠标也会亮起。仅在本机处理，不保存点击记录。
+        </p>
         <p class="caption">穿透或隐藏后，可从托盘恢复互动。勿扰时仅记录到期事项。</p>
         <div class="actions">
           <button @click="issue({ type: 'home' })">回主屏并恢复互动</button>

@@ -1,6 +1,6 @@
 const { createHash } = require('node:crypto');
 const { createReadStream } = require('node:fs');
-const { rm } = require('node:fs/promises');
+const { rm, readFile } = require('node:fs/promises');
 const { join, resolve } = require('node:path');
 const { listPackage } = require('@electron/asar');
 const { version } = require('electron/package.json');
@@ -11,6 +11,8 @@ const required = [
   'preload.cjs',
   'icon.png',
   'THREE-LICENSE.txt',
+  'KOFFI-LICENSE.txt',
+  'mouse-ffi.node',
   'ui/index.html',
 ];
 
@@ -38,11 +40,12 @@ async function config() {
     // Vite and esbuild already bundle all runtime dependencies. Avoid pulling Lab dependencies from the repository root.
     beforeBuild: async () => false,
     asar: true,
+    asarUnpack: 'mouse-ffi.node',
     files: [...required, 'ui/assets/*.{js,css,png,svg,webp}'],
     artifactName: 'OrangeCat-${version}-${os}-${arch}.${ext}',
     win: { target: 'zip', signExecutable: false, icon: 'src/pet/icon.png' },
     linux: { target: 'dir', executableName: 'orange-cat-pet' },
-    async afterPack({ appOutDir }) {
+    async afterPack({ appOutDir, electronPlatformName }) {
       const resources = join(appOutDir, 'resources');
       // electron-builder leaves the stock demo in place for custom ZIPs.
       await rm(join(resources, 'default_app.asar'), { force: true });
@@ -61,6 +64,11 @@ async function config() {
       ) {
         throw new Error('Incomplete desktop pet archive');
       }
+      const binary = await readFile(join(resources, 'app.asar.unpacked', 'mouse-ffi.node'));
+      const target = await readFile(
+        `node_modules/koffi/build/koffi/${electronPlatformName}_x64/koffi.node`,
+      );
+      if (!binary.equals(target)) throw new Error('Incorrect platform for mouse library');
       console.log('Verified pet app.asar', files);
     },
   };

@@ -20,6 +20,7 @@ export type Point = { x: number; y: number };
 export type Settings = {
   size: 'small' | 'medium' | 'large';
   onTop: boolean;
+  mouseSync: boolean;
   through: boolean;
   quiet: boolean;
   roam: boolean;
@@ -31,6 +32,7 @@ export type PetState = {
   settings: Settings;
   revision: number;
   storageWarning: string;
+  mouseSyncFailed: boolean;
 };
 export type Page = 'note' | 'timer' | 'settings';
 export type Command =
@@ -44,6 +46,7 @@ export type SurfaceState = {
   settings: Settings;
   locked: boolean;
   nativeShape: boolean;
+  mouseSyncActive: boolean;
 };
 export type Cue = 'pet' | 'lift' | 'land' | 'play' | 'alarm' | 'done' | 'cancelGesture';
 export type PetEvent =
@@ -52,6 +55,7 @@ export type PetEvent =
   | { type: 'point'; point: Point }
   | { type: 'gaze'; x: number; y: number }
   | { type: 'tap' }
+  | { type: 'mouseButtons'; buttons: number }
   | { type: 'keyDemo' }
   | { type: 'cue'; cue: Cue };
 export type Intent =

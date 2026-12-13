@@ -19,6 +19,7 @@ import { validMask } from './mask.ts';
 import { step, tick } from './tasks.ts';
 import { anchor, dragged, isDrag, petBounds } from './geometry.ts';
 import { Attention } from './studio/attention.ts';
+import { MouseSync } from './mouse.ts';
 import type {
   Command,
   Cue,
@@ -52,6 +53,7 @@ function start() {
   let positionFailed = false;
   let revision = 0;
   let locked = false;
+  let suspended = false;
   let surfaceReady = false;
   let panelReady = false;
   let panel: BrowserWindow | undefined;
@@ -126,6 +128,10 @@ function start() {
     if (win && !win.isDestroyed() && !win.webContents.isDestroyed())
       win.webContents.send('pet:event', event);
   }
+  const mouse = new MouseSync((buttons) => send(surface, { type: 'mouseButtons', buttons }));
+  function syncMouse() {
+    mouse.configure(data.settings, surfaceReady && !quitting && !locked && !suspended);
+  }
   function cue(c: Cue) {
     if (surfaceReady) send(surface, { type: 'cue', cue: c });
   }
@@ -137,6 +143,7 @@ function start() {
           settings: data.settings,
           locked,
           nativeShape,
+          mouseSyncActive: mouse.active,
           timer: data.tasks.timer,
           hasNote: !!data.tasks.note,
         },
@@ -151,6 +158,7 @@ function start() {
           settings: data.settings,
           revision,
           storageWarning: storageWarning(),
+          mouseSyncFailed: mouse.failed,
         },
         page: requested,
       });
@@ -216,6 +224,7 @@ function start() {
     lastPoint = undefined;
   }
   function applySettings() {
+    syncMouse();
     if (gesture) endDrag(true);
     ignore(!nativeShape || !shaped || blocked());
     reposition();
@@ -424,6 +433,14 @@ function start() {
   }
   function pointLoop() {
     if (quitting || !surfaceReady || surface.isDestroyed() || blocked()) return;
+    // Drain both button edges even when the cursor is stationary.
+    if (mouse.active) {
+      mouse.poll();
+      if (mouse.failed) {
+        updateSurface();
+        updatePanel();
+      }
+    }
     const now = performance.now();
     if (nativeShape && !gesture && !attention.due(now)) return;
     const pointer = screen.getCursorScreenPoint();
@@ -462,8 +479,8 @@ function start() {
   ipcMain.on('pet:ready', (e) => {
     if (trusted(e, surface)) {
       surfaceReady = true;
-      updateSurface();
       applySettings();
+      updateSurface();
     } else if (trusted(e, panel)) {
       panelReady = true;
       updatePanel(page);
@@ -546,6 +563,7 @@ function start() {
   screen.on('display-metrics-changed', refreshDisplays);
   powerMonitor.on('lock-screen', () => {
     locked = true;
+    syncMouse();
     endDrag(true);
     attention.reset();
     ignore(true);
@@ -554,10 +572,21 @@ function start() {
   powerMonitor.on('unlock-screen', () => {
     tickClock();
     locked = false;
+    syncMouse();
     updateSurface();
+    updatePanel();
     lastPoint = undefined;
   });
+  powerMonitor.on('suspend', () => {
+    suspended = true;
+    syncMouse();
+    updateSurface();
+  });
   powerMonitor.on('resume', () => {
+    suspended = false;
+    syncMouse();
+    updateSurface();
+    updatePanel();
     tickClock();
     refreshDisplays();
   });
@@ -571,6 +600,7 @@ function start() {
   app.on('activate', () => operate({ type: 'settings', patch: { through: false, hidden: false } }));
   app.on('before-quit', () => {
     quitting = true;
+    mouse.stop();
     gesture = undefined;
     clearInterval(timer);
     clearInterval(pointer);

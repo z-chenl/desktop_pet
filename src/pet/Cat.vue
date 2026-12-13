@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue';
-import { paint, pick as target } from './flat/paint.ts';
-import { drawTags } from './flat/desk.ts';
+import { paint, drawFeedback, pick as target } from './flat/paint.ts';
 import type { FlatFrame } from './flat/motion.ts';
 
 const props = defineProps<{ frame: FlatFrame }>();
 const canvas = ref<HTMLCanvasElement>();
 const labels = ref<HTMLCanvasElement>();
-let hadLabels = false;
+let hadFeedback = false;
 let ctx: CanvasRenderingContext2D | null = null;
 
 function draw() {
@@ -20,17 +19,17 @@ function draw() {
   ctx.setTransform(px / 240, 0, 0, px / 240, 0, 0);
   ctx.clearRect(0, 0, 240, 240);
   paint(ctx, props.frame, false);
-  // Keep floating letters out of catHit. A press on empty space under
-  // a label must never start a drag or turn into a petting gesture.
-  if (!hadLabels && !props.frame.tags.length) return;
+  // Mouse glints and key labels should not participate in catHit.
+  const feedback = props.frame.tags.length > 0 || (props.frame.click > 0 && props.frame.desk > 0);
+  if (!hadFeedback && !feedback) return;
   const layer = labels.value!;
   if (layer.width !== px || layer.height !== px) layer.width = layer.height = px;
   const tagCtx = layer.getContext('2d', { willReadFrequently: true })!;
   tagCtx.setTransform(px / 240, 0, 0, px / 240, 0, 0);
   tagCtx.clearRect(0, 0, 240, 240);
-  hadLabels = props.frame.tags.length > 0;
-  layer.hidden = !hadLabels;
-  if (hadLabels) drawTags(tagCtx, props.frame.tags);
+  hadFeedback = feedback;
+  layer.hidden = !feedback;
+  if (feedback) drawFeedback(tagCtx, props.frame);
 }
 
 onMounted(() => {

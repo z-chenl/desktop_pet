@@ -39,6 +39,14 @@ await buildUi({
 });
 await copyFile('src/pet/icon.png', `${output}/icon.png`);
 await copyFile('node_modules/three/LICENSE', `${output}/THREE-LICENSE.txt`);
+// Cross-packaging from Cloud must include the target's native binary, not the host's.
+const target = process.argv.includes('--win')
+  ? 'win32_x64'
+  : process.argv.includes('--linux')
+    ? 'linux_x64'
+    : `${process.platform}_${process.arch}`;
+await copyFile(`node_modules/koffi/build/koffi/${target}/koffi.node`, `${output}/mouse-ffi.node`);
+await copyFile('node_modules/koffi/LICENSE.txt', `${output}/KOFFI-LICENSE.txt`);
 const manifest = {
   name: 'orange-cat-pet',
   productName: 'Orange Cat',

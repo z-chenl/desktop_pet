@@ -377,7 +377,7 @@ export function paint(c: Ctx, f: FlatFrame, tags = true) {
   if (f.desk > 0) {
     c.save();
     c.globalAlpha *= f.desk;
-    drawDesk(c, f.mx, f.my, f.click, f.pressures);
+    drawDesk(c, f.mx, f.my, f.mouseLeft, f.mouseRight, f.pressures);
     c.restore();
   }
   const liftedPaw = f.grooming > 0.71;
@@ -391,8 +391,39 @@ export function paint(c: Ctx, f: FlatFrame, tags = true) {
   head(c, f);
   c.restore();
   if (liftedPaw) arm(c, f, 0, torso);
-  if (tags) drawTags(c, f.tags);
+  if (tags) drawFeedback(c, f);
   c.restore();
+}
+
+// The floating marks and key labels are visible but must never start a drag.
+export function drawFeedback(c: Ctx, f: FlatFrame) {
+  if (f.click && f.desk) {
+    c.save();
+    c.translate(f.mx, f.my);
+    c.lineWidth = 1.8;
+    c.lineCap = 'round';
+    c.strokeStyle = '#ed8938';
+    // A small directional glint stays visible even when the paw covers
+    // most of the button in the smallest window.
+    const glint = (side: number, pressure: number) => {
+      if (!pressure) return;
+      c.save();
+      c.scale(side, 1);
+      c.translate(pressure - 0.6 * side, 0);
+      c.globalAlpha *= pressure * f.desk;
+      c.beginPath();
+      c.moveTo(12.5, 1);
+      c.lineTo(16, 1);
+      c.moveTo(11, 6);
+      c.lineTo(13.5, 8.5);
+      c.stroke();
+      c.restore();
+    };
+    glint(-1, f.mouseLeft);
+    glint(1, f.mouseRight);
+    c.restore();
+  }
+  drawTags(c, f.tags);
 }
 
 export function pick(c: Ctx, f: FlatFrame, x: number, y: number) {

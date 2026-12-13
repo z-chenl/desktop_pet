@@ -256,3 +256,68 @@ test('坐稳时后脚分列在身体两侧，支撑爪落在内侧并留出脚�
     }
   }
 });
+
+test('鼠标左右键分别保持、重叠按下、独立松开，按住时不重复触发高帧率', () => {
+  const d = new Director();
+  const idle = frame(d, 0);
+  d.mouseButtons(1, 10);
+  assert.ok(d.busy(10));
+  const left = frame(d, 60);
+  assert.deepEqual([left.mouseLeft, left.mouseRight], [1, 0]);
+  assert.ok(left.arms[0]!.x < idle.arms[0]!.x && left.arms[0]!.y > idle.arms[0]!.y);
+  assert.ok(atMouse(left));
+  d.mouseButtons(1, 990);
+  assert.equal(frame(d, 1000).mouseLeft, 1);
+  assert.equal(d.busy(1000), false);
+  d.mouseButtons(3, 1010);
+  const both = frame(d, 1070);
+  assert.deepEqual([both.mouseLeft, both.mouseRight, both.click], [1, 1, 1]);
+  d.mouseButtons(2, 1080);
+  const releasing = frame(d, 1120);
+  assert.ok(releasing.mouseLeft > 0 && releasing.mouseLeft < 1);
+  assert.equal(releasing.mouseRight, 1);
+  const right = frame(d, 1180);
+  assert.deepEqual([right.mouseLeft, right.mouseRight], [0, 1]);
+  assert.ok(right.arms[0]!.x > idle.arms[0]!.x && right.arms[0]!.y > idle.arms[0]!.y);
+  assert.ok(atMouse(right));
+  d.mouseButtons(0, 1190);
+  assert.equal(frame(d, 1300).click, 0);
+});
+
+test('帧间短按、同键连点与右键演示都可见，取消和重置清空左右键', () => {
+  const d = new Director();
+  d.mouseButtons(2, 0);
+  d.mouseButtons(0, 1);
+  assert.equal(frame(d, 55).mouseRight, 1);
+  d.mouseButtons(2, 70);
+  d.mouseButtons(0, 75);
+  assert.ok(frame(d, 80).mouseRight < 0.5);
+  assert.equal(frame(d, 125).mouseRight, 1);
+  assert.equal(frame(d, 255).click, 0);
+  d.click(260, 'right');
+  const demo = frame(d, 310);
+  assert.deepEqual([demo.mouseLeft, demo.mouseRight], [0, 1]);
+  d.mouseButtons(3, 320);
+  d.clearMouse();
+  assert.equal(frame(d, 390).click, 0);
+  d.mouseButtons(3, 400);
+  d.reset();
+  assert.equal(frame(d, 450).click, 0);
+});
+
+test('鼠标按压不抢占键盘动作、演示或睡眠', () => {
+  const d = new Director();
+  d.demo(0);
+  for (let t = 0; t <= 3600; t += 10) {
+    d.mouseButtons(Math.floor(t / 160) % 4, t);
+    const f = frame(d, t);
+    if (t === 1430) assert.equal(f.pressures.get('L'), 1);
+  }
+  assert.equal(d.strikes, score.length);
+  d.mouseButtons(1, 3700);
+  frame(d, 3700, { pose: 'sleep', elapsed: 0 });
+  d.mouseButtons(2, 4000);
+  const asleep = frame(d, 4200, { pose: 'sleep', elapsed: 500 });
+  assert.equal(asleep.pose, 'sleep');
+  assert.ok(asleep.asleep > 0);
+});

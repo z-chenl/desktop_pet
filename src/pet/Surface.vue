@@ -38,6 +38,7 @@ const clock = new FrameClock(window, draw);
 let revision = 0;
 let emptyMasks = 0;
 let held: number | undefined;
+let mousePointer: number | undefined;
 let cursor: Point | undefined;
 let hit: boolean | undefined;
 let message = '';
@@ -156,6 +157,10 @@ const dispose = pet.subscribe((event) => {
       message = '';
       brain.dismissPendingOffer();
     }
+    if (reset || s.mouseSyncActive !== state.value?.mouseSyncActive) {
+      mousePointer = undefined;
+      animation.clearMouse();
+    }
     state.value = s;
     if (reset) {
       animation.reset();
@@ -170,6 +175,12 @@ const dispose = pet.subscribe((event) => {
       brain.resetInteraction(now);
       sway.sample(brain.pose, now, 0);
     }
+    draw();
+  } else if (event.type === 'mouseButtons') {
+    if (!state.value?.mouseSyncActive || blocked(state.value) || document.hidden) return;
+    const now = performance.now();
+    if (event.buttons && !brain.lift) brain.activity(now);
+    animation.mouseButtons(event.buttons, now);
     draw();
   } else if (event.type === 'keyDemo') {
     if (blocked(state.value) || brain.lift || brain.pose === 'land') return;
@@ -198,14 +209,32 @@ const dispose = pet.subscribe((event) => {
   }
 });
 function down(event: PointerEvent) {
-  if (event.button !== 0 || held !== undefined || !catHit(event.clientX, event.clientY)) return;
-  if (blocked(state.value)) return;
+  if (
+    blocked(state.value) ||
+    held !== undefined ||
+    mousePointer !== undefined ||
+    (event.button !== 0 && event.button !== 2) ||
+    !catHit(event.clientX, event.clientY)
+  )
+    return;
   const item = cat.value?.pick(event.clientX, event.clientY);
   const time = performance.now();
+  if (item === 'mouse') {
+    // With desktop sync on, the native source already sees this press.
+    // Otherwise capture releases outside the small mouse, including chords.
+    if (!state.value?.mouseSyncActive) {
+      mousePointer = event.pointerId;
+      (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+      brain.activity(time);
+      animation.mouseButtons(event.buttons & 3, time);
+      draw();
+    }
+    return;
+  }
+  if (event.button !== 0) return;
   brain.activity(time);
   if (item && item !== 'head' && item !== 'body') {
-    if (item === 'mouse') animation.click(time);
-    else animation.strike(time, item);
+    animation.strike(time, item);
     draw();
     return;
   }
@@ -215,7 +244,20 @@ function down(event: PointerEvent) {
   pet.intent('down', { x: event.screenX, y: event.screenY });
   draw();
 }
+function chord(event: PointerEvent) {
+  // Pointer Events reports secondary presses and partial releases as moves.
+  if (event.pointerId === mousePointer && event.button !== -1) {
+    animation.mouseButtons(event.buttons & 3, performance.now());
+    draw();
+  }
+}
 function end(event: PointerEvent, cancel = false) {
+  if (event.pointerId === mousePointer) {
+    mousePointer = undefined;
+    animation.mouseButtons(0, performance.now());
+    draw();
+    return;
+  }
   if (held !== event.pointerId) return;
   held = undefined;
   petting(false);
@@ -226,6 +268,8 @@ function mouse(event: MouseEvent) {
   hitTest();
 }
 function menu(event: MouseEvent) {
+  if (mousePointer !== undefined || cat.value?.pick(event.clientX, event.clientY) === 'mouse')
+    return;
   if (interactive(event.clientX, event.clientY)) pet.intent('menu');
 }
 function toss() {
@@ -261,7 +305,10 @@ onUnmounted(() => {
       :data-pose="frame.pose"
       :data-strikes="animation.strikes"
       :data-petting="animation.petting"
+      :data-mouse-left="Math.round(frame.mouseLeft * 100)"
+      :data-mouse-right="Math.round(frame.mouseRight * 100)"
       @pointerdown="down"
+      @pointermove="chord"
       @pointerup="end($event)"
       @lostpointercapture="end($event, true)"
       @pointercancel="end($event, true)"

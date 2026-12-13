@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { drawTags, hitDesk, keys } from '../src/pet/flat/desk.ts';
+import { drawDesk, drawTags, hitDesk, keys } from '../src/pet/flat/desk.ts';
 
 const key = (id: string) => keys.find((k) => k.id === id)!;
 
@@ -65,4 +65,42 @@ test('浮签按键位左右分组，每侧仅保留最新三次触键，忽略�
     tag('M', 520),
   ]);
   assert.deepEqual(labels, ['K', 'S', 'L', 'D', 'J', 'A']);
+});
+
+test('高亮裁在鼠标轮廓中，左右分区独立继承桌面透明度', () => {
+  const highlights: { start: number; end: number; alpha: number }[] = [];
+  let clipped = false;
+  const noop = () => {};
+  const ctx = {
+    globalAlpha: 0.5,
+    save: noop,
+    restore: noop,
+    beginPath: noop,
+    roundRect: noop,
+    moveTo: noop,
+    lineTo: noop,
+    quadraticCurveTo: noop,
+    translate: noop,
+    transform: noop,
+    ellipse: noop,
+    fill: noop,
+    stroke: noop,
+    clip() {
+      clipped = true;
+    },
+    fillRect(x: number, _y: number, width: number) {
+      assert.ok(clipped);
+      highlights.push({ start: x, end: x + width, alpha: this.globalAlpha });
+    },
+  };
+  const c = ctx as unknown as CanvasRenderingContext2D;
+  drawDesk(c, 49, 184, 0, 0, new Map());
+  assert.equal(highlights.length, 0);
+  drawDesk(c, 49, 184, 1, 0.25, new Map());
+  assert.equal(highlights.length, 2);
+  const [left, right] = highlights;
+  assert.ok(left && right);
+  assert.ok(left.start < 0 && left.end === 0 && right.start === 0 && right.end > 0);
+  assert.equal(left.alpha, 0.5);
+  assert.equal(right.alpha, 0.125);
 });

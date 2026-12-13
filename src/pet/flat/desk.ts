@@ -62,7 +62,8 @@ export function drawDesk(
   c: CanvasRenderingContext2D,
   mx: number,
   my: number,
-  click: number,
+  mouseLeft: number,
+  mouseRight: number,
   pressures: ReadonlyMap<string, number>,
 ) {
   c.save();
@@ -104,15 +105,21 @@ export function drawDesk(
   c.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
   c.fillStyle = '#fffaf0';
   c.fill();
-  if (click > 0) {
+  if (mouseLeft || mouseRight) {
+    // Split in the mouse's sheared coordinate system. The paw covers most
+    // of its back, so carry the highlight to the exposed front lip.
     c.save();
-    c.globalAlpha *= click;
-    c.fillStyle = '#ffc03f';
-    c.fill();
+    c.clip();
+    c.fillStyle = '#ffac17';
+    const alpha = c.globalAlpha;
+    c.globalAlpha = alpha * mouseLeft;
+    c.fillRect(-rx, -ry, rx, ry * 2);
+    c.globalAlpha = alpha * mouseRight;
+    c.fillRect(0, -ry, rx, ry * 2);
     c.restore();
   }
   c.stroke();
-  c.lineWidth = 0.85;
+  c.lineWidth = 0.85 + 0.35 * Math.max(mouseLeft, mouseRight);
   c.beginPath();
   c.moveTo(0, 0);
   c.lineTo(0, ry);

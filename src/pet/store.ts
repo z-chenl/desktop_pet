@@ -23,6 +23,7 @@ export function defaults(): SavedState {
     settings: {
       size: 'medium',
       onTop: true,
+      mouseSync: false,
       through: false,
       quiet: false,
       roam: false,
@@ -59,6 +60,7 @@ export function patchSettings(previous: Settings, patch: unknown): Settings {
     } else {
       check(
         key === 'onTop' ||
+          key === 'mouseSync' ||
           key === 'through' ||
           key === 'quiet' ||
           key === 'roam' ||
@@ -78,7 +80,13 @@ function coordinate(n: unknown): n is number {
 function parseState(raw: unknown): SavedState {
   record(raw, ['tasks', 'settings', 'position']);
   const base = defaults().settings;
-  record(raw.settings, Object.keys(base));
+  // r9 and earlier stored all six original keys. Only the new opt-in may be absent.
+  record(raw.settings);
+  const fields = Object.keys(base);
+  record(
+    raw.settings,
+    Object.hasOwn(raw.settings, 'mouseSync') ? fields : fields.filter((k) => k !== 'mouseSync'),
+  );
   const settings = patchSettings(base, raw.settings);
   const tasks = parseTasks(raw.tasks);
   const p = raw.position;
