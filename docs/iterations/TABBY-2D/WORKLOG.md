@@ -392,3 +392,7 @@ cmp /tmp/tabby-r9/icon.png src/pet/icon.png
 | H3 同步回放、实窗与测试证据 | `2899912b5863c0534ecd34433c3e0f931384bcdc` |
 
 保留 r8 供对照与回退。无新增依赖、权限或数据迁移。待用户视觉验收，Work 独立复核证据提交。Windows、macOS、多显示器和长期运行待实机验证。未合并、未发布。
+
+## r10 · 2026-12-13 · Codex 开始 I1–I4
+
+Cloud 路径 /workspace/desktop_pet，分支 feature/tabby-2d。启动时工作区干净，GitHub 分支指针与本地均为 `02a34c09b46d1bf56b62e476614c04c4f30f45e0`。按 [PLAN r10](PLAN.md) 和[用户原话](REVIEW.md)执行。I1 检查 Surface、Director、desk、主进程，确认原有点击只认左键且合用一个闪色值，窗口外原来仅有视线响应。
