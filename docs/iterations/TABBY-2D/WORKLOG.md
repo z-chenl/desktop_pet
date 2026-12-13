@@ -396,3 +396,51 @@ cmp /tmp/tabby-r9/icon.png src/pet/icon.png
 ## r10 · 2026-12-13 · Codex 开始 I1–I4
 
 Cloud 路径 /workspace/desktop_pet，分支 feature/tabby-2d。启动时工作区干净，GitHub 分支指针与本地均为 `02a34c09b46d1bf56b62e476614c04c4f30f45e0`。按 [PLAN r10](PLAN.md) 和[用户原话](REVIEW.md)执行。I1 检查 Surface、Director、desk、主进程，确认原有点击只认左键且合用一个闪色值，窗口外原来仅有视线响应。
+
+### I2 · 本地操作、动画和开关
+
+- `Surface.vue` 区分本地小鼠标与原有菜单。用指针捕获处理移出释放、第二个键和部分松开。启用跨应用来源后只用主进程按钮消息，避免同一次点击被播放两遍。点猫身或托盘仍可开菜单。
+- `flat/motion.ts` 保存两侧独立的按压与回弹，38 毫秒到峰值，快按保留到 88 毫秒后再以 84 毫秒回弹。搭在鼠标上的前爪横向微移、下压，敲键与演示可以继续。`flat/desk.ts` 沿倾斜的小鼠标中线分色。`flat/paint.ts` 和 `Cat.vue` 将短线放在浮签层，避免爪子遮挡方向和装饰误触拖动。
+- `Panel.vue` 新增「同步桌面鼠标左右键」。`store.ts` 接受旧版全部六项设置，缺少的新字段 `mouseSync` 默认为 false。显式选择才持久化启用，清除数据恢复默认。实机升级前建议备份原状态文件。若需回到 r9，在退出应用后使用旧版备份，旧解析器无法直接读取多出的设置键。
+
+### I3 · 本机来源与构建
+
+- 主进程通过 `mouse.ts` 延迟加载 Koffi 2.16.4，使用现有 16 毫秒循环。Windows 只读两个物理鼠标键的状态位及最近按下标志。macOS 查 CoreGraphics 合并会话中的左右键状态与两种按下事件计数。Linux X11 通过 `mouse-x11.ts` 的独立连接订阅 XInput 2.1 按下与释放，仅读取按钮编号并过滤中键、滚轮和其他按钮。
+- 新按钮消息只有 type 和 buttons，0 为松开、1 为左、2 为右、3 为双键。没有采集键盘输入、应用名称、点击位置或内容，没有向外发送或持久化事件。旧版光标方向通道不变。关闭、隐藏、穿透、锁屏、系统休眠和退出停止读取。来源不可用时显示说明，保留本地小鼠标操作。
+- 使用 npm 获取精确版本并锁定完整性。只向桌宠构建复制目标平台的单个 Node-API 二进制和 MIT 许可，打包后校验 ASAR 文件清单和解包后的原生文件。独立临时目录内打包，保留原工作区既有安装包。未增付费服务、个人数据读取、模型或系统提权。
+
+### I4 · Cloud 验证、失败与修正
+
+环境为 Debian 13，Node 24.22.3，Chromium 156，Playwright 1.62.1，Electron 45.4.1，FFmpeg 7.1.5。全部输入为脚本合成，实窗使用独立 Xvfb 显示、临时用户配置和 XTest，未监听共享桌面。
+
+1. r9 预演新检查时缺少左右按键状态，按预期超时。初稿右按键被白爪遮挡较多，调整爪尖偏移并增加同侧短线。临时预览脚本曾因外部 Playwright 的 ESM 解析失败，改用 createRequire。手机放大区曾带入键盘边缘，收紧裁剪后重新导出。[按钮像素数据](r10/buttons.json)在 180、240、300 三档各核对松开、左、右、双键共 12 组，不计提示线，单键未点亮另一侧。
+2. [148 项测试、类型检查、两套构建](r10/check.txt)通过。Surface-CvAo-IFy.js。[原回放及身形检查](r10/render.json)三档各 605 帧连通，[关节](r10/joints.json)3,228 帧无失败。格式和 git diff --check 通过。
+3. X11 来源启停探针首次用 Electron 顶层等待就绪而超时，改回调并在进程稳定后检查。Node 和 Electron 各循环 100 次，文件描述符分别为 30→30 和 55→55。两种环境均能读到轮询间的快按，关闭后无事件。无显示环境时抛出可处理错误。
+4. [三档实窗](r10/x11-mouse.txt)通过，分别检查默认关闭、直接点击、移出松开、应用外左右键、双键 1→3→2→0、短按、连击、中键、穿透、隐藏、关闭和菜单。另核对小号与大号的本地双键、开启同步后的单次反馈。[打包版实窗](r10/x11-packaged.txt)确认默认没有加载原生模块，开启后读取解包文件，左、双、右、松四帧黄色像素分别为 195、371、134、0。
+5. 既有动作、面板和拖动实窗回归通过。[100%](r10/x11-1.txt) 与 [200%](r10/x11-2.txt) 各三档，加 [125% 大档](r10/x11-125.txt) 共七组，6,774 次边缘采样无裁切，最小留边 22 画布像素。125% 仍有原有的 1 DIP 窗口边界取整差。
+6. [Windows x64 ZIP 与 Linux x64 目录构建](r10/packages.txt)通过，Windows 包未签名，ZIP 完整性通过。临时打包目录无 .git，构建器给出仓库元信息提示，未发布。用 Linux 上的合成 C 函数核对 Windows 和 macOS 的[调用签名与两位状态序列](r10/adapter-check.txt)，仍需对应操作系统实测。Windows 的最近按下标志不保证记录每个轮询间的极短点击。Wayland 不启用跨应用同步。
+7. [手机演示](r10/README.md)中的 GIF 与 MP4 共用 210 帧，已完整解码。[规格](r10/media.txt) · [20 个文件校验值](r10/SHA256SUMS)。从证据提交回读三态图、动图、视频、开关截图和三张按键窗口图，七项均 HTTP 200，字节相同。手机优先用 GIF。
+
+复现时按 r2 工具环境配置 Playwright、Chromium 和 FFmpeg，安装当前锁定依赖。打包命令按目标生成对应的原生库，跨平台打包后在当前系统开发前重新构建。
+
+```sh
+npm run check
+node scripts/check-tabby-2d.mjs /tmp/tabby-r10-grid.png
+node scripts/check-tabby-joints.mjs
+node scripts/check-tabby-mouse.mjs /tmp/tabby-r10
+npm run package:pet:win
+npm run package:pet:linux
+(cd docs/iterations/TABBY-2D/r10 && sha256sum -c SHA256SUMS)
+```
+
+### r10 交接
+
+仓库 z-chenl/desktop_pet，路径 /workspace/desktop_pet，分支 feature/tabby-2d。[PLAN r10](PLAN.md) 与[用户原话](REVIEW.md)为本轮依据。以下节点已推送并核实 GitHub 分支指针。
+
+| 节点 | 完整提交 |
+| --- | --- |
+| I1 用户要求与范围 | `2866435bbf862f8e29a40c8d27e542486e697368` |
+| I2–I4 实现、构建和自动检查 | `15b330adbd1a8cb84eaa6e1da1848d709a67e4f8` |
+| I4 手机回放、实窗和打包证据 | `dd2cc68924d60a6c12363aa414ab76f51a0f35c9` |
+
+待用户视觉验收和 Work 独立审核。Windows、macOS 实机需复核快按、长按、触控板副键、锁屏与恢复、多显示器及长期负载。未合并、未发布。

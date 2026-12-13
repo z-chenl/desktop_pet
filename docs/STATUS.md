@@ -1,6 +1,13 @@
 # 当前状态
 
-## TABBY-2D · r9 · 侧倾时的肩胸与腰腹
+## TABBY-2D · r10 · 鼠标左右键
+
+分支 `feature/tabby-2d` 已完成 I1–I4。[手机动图、开关与实窗](iterations/TABBY-2D/r10/README.md) · [计划](iterations/TABBY-2D/PLAN.md) · [自测与交接](iterations/TABBY-2D/WORKLOG.md) · [待审项](iterations/TABBY-2D/REVIEW.md)
+
+- 实现 `15b330adbd1a8cb84eaa6e1da1848d709a67e4f8`，含证据的复核目标 `dd2cc68924d60a6c12363aa414ab76f51a0f35c9`，已核实 GitHub。小鼠标接受左右键、同按、按住和独立回弹。跨应用同步需要在设置主动开启，旧版升级时也默认关闭。
+- 148 项测试、三档按钮实窗、Linux 打包版和七组实窗回归通过。Windows x64 ZIP 构建通过。Windows、macOS 仍待实机验证，Wayland 仅支持本地点击。待用户验收和 Work 独立审核，未合并、未发布。
+
+## TABBY-2D · r9 · 上一版侧倾时的肩胸与腰腹
 
 分支 `feature/tabby-2d` 已完成 H1–H3。[手机对照图与同步回放](iterations/TABBY-2D/r9/README.md) · [计划](iterations/TABBY-2D/PLAN.md) · [自测与交接](iterations/TABBY-2D/WORKLOG.md) · [反馈与复核](iterations/TABBY-2D/REVIEW.md)
 
