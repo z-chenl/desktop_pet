@@ -4,7 +4,7 @@
 
 `feature/tabby-2d` · [计划](iterations/TABBY-2D/PLAN.md) · [分镜和验证](iterations/TABBY-2D/WORKLOG.md) · [用户确认依据](iterations/TABBY-2D/REVIEW.md)
 
-P01 已观察真猫实拍，P02 制作触摸、理毛、趴睡三组交互样片。用户确认样片风格后再推广。独立审核与体验验收待进行。
+P01–P02 已交付[触摸、理毛、趴睡三组样片](iterations/TABBY-2D/r13/README.md)，实现 `e40960537129c644c09cabea8c571930d2fc8d9b`。Windows 隔离验证与完整检查通过，171 项通过、1 项平台跳过。停在 P03 用户体验，确认风格后再推广。长期资源、多屏、macOS 与独立审核待进行。未合并、未发布。
 
 ## TABBY-2D · r12 · 真猫动作参考与现有姿态调整
 
