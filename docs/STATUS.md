@@ -4,7 +4,7 @@
 
 `feature/tabby-2d` · [计划](iterations/TABBY-2D/PLAN.md) · [分镜和验证](iterations/TABBY-2D/WORKLOG.md) · [用户确认依据](iterations/TABBY-2D/REVIEW.md)
 
-P03 第五轮 · [舔爪洗脸动态样片第三版](iterations/TABBY-2D/r13/p03/groom-study/motion/README.md)提交 `5fa5abb1293a1252e700df385af2d066c1d71d24`，已复查肩胸连接、肘下留空、支撑爪和 Windows 独立播放。待用户复看抬腕、舔爪与擦脸时上臂是否自然连到胸侧。[三版同帧对照](iterations/TABBY-2D/r13/p03/groom-study/motion/shoulder.png) · [九格分镜](iterations/TABBY-2D/r13/p03/groom-study/README.md)。尚未接入桌宠。[第一轮交互样片](iterations/TABBY-2D/r13/p03/README.md)实现保留在 `ecd330708514fffefa4a212f985f754f9290d3f9`。P04–P05、独立审核和用户验收待进行。未合并、未发布。
+P03 第六轮 · [舔爪洗脸动态样片第四版](iterations/TABBY-2D/r13/p03/groom-study/motion/README.md)提交 `995729b1733ae05cd9418288cea3bfc03707249d`。已自测头颈连接、两次舔爪时头肩与背部的起落、肘下留空、支撑爪和 Windows 同步对照播放。待用户复看第三、四版从托爪到收爪的连贯性。[前三版同帧对照](iterations/TABBY-2D/r13/p03/groom-study/motion/shoulder.png) · [九格分镜](iterations/TABBY-2D/r13/p03/groom-study/README.md)。尚未接入桌宠。[第一轮交互样片](iterations/TABBY-2D/r13/p03/README.md)实现保留在 `ecd330708514fffefa4a212f985f754f9290d3f9`。P04–P05、独立审核和用户验收待进行。未合并、未发布。
 
 ## TABBY-2D · r12 · 真猫动作参考与现有姿态调整
 
