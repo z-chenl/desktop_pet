@@ -76,7 +76,17 @@ async function main() {
       el.width = 800;
       el.height = 672;
       const c = el.getContext('2d', { willReadFrequently: true });
-      const stats = { minMargin: 800, peakStep: 0, tipContacts: [], wipe: false };
+      const stats = {
+        minMargin: 800,
+        peakStep: 0,
+        tipContacts: [],
+        wipe: false,
+        minOpening: 800,
+        openings: {},
+        checkedOpenings: 0,
+        planted: [],
+        back: [],
+      };
       const offset = ([x, y]) => (Math.round(2 * (x - 76)) + 800 * Math.round(2 * (y + 8))) * 4;
       let first;
       for (let i = 0; i <= Groom.frames; i++) {
@@ -101,6 +111,44 @@ async function main() {
         ]) {
           if (pixels[offset(point) + 3] < 240) throw Error('lost landmark ' + i + ' ' + point);
         }
+        // Measure actual transparency, not the distance between pose controls.
+        // Scan left from inside the rib cage at the height of the elbow.
+        // Require a clear path below it, so a trapped pinhole cannot pass.
+        if (i >= 40 && i <= 250) {
+          const row = Math.round(q[25]);
+          let x = 244;
+          const clear = (x, y) => pixels[offset([x, y]) + 3] === 0;
+          if (clear(x, row)) throw Error('missing chest ' + i);
+          while (x > 175 && !clear(x, row)) x -= 0.5;
+          const right = x;
+          while (x > 175 && clear(x, row)) x -= 0.5;
+          const gap = right - x;
+          let vent = false;
+          for (let col = x + 0.5; col <= right; col += 0.5) {
+            let y = row;
+            while (y < row + 24 && clear(col, y)) y += 0.5;
+            if (y >= row + 24) {
+              vent = true;
+              break;
+            }
+          }
+          if (x <= 175 || gap < 5 || !vent) throw Error('closed arm gap ' + i + ' ' + gap);
+          stats.checkedOpenings++;
+          stats.minOpening = Math.min(stats.minOpening, gap);
+          if ([55, 80, 104, 146, 176, 211, 243].includes(i)) stats.openings[i] = gap;
+        }
+        // Verify that the load-bearing paw stays registered while the back sways.
+        const line = (x, y) => pixels[offset([x, y]) + 3] > 200;
+        let l = 289,
+          r = 289;
+        while (l > 260 && line(l, 296)) l -= 0.5;
+        while (r < 314 && line(r, 296)) r += 0.5;
+        if (!i) stats.planted = [l, r];
+        if (l !== stats.planted[0] || r !== stats.planted[1] || r - l < 20)
+          throw Error('sliding paw ' + i);
+        let back = 375;
+        while (back > 315 && !line(back, 204)) back -= 0.5;
+        if ([0, 55, 104, 211, 274].includes(i)) stats.back.push(back);
         for (let j = 3; j < pixels.length; j += 4)
           if (pixels[j] > 32) {
             const x = (j >> 2) % 800,
@@ -128,6 +176,9 @@ async function main() {
     });
     console.log(audit);
     assert.ok(audit.minMargin >= 12 && audit.wipe);
+    assert.equal(audit.checkedOpenings, 211);
+    const [sit, lift, lick, wipe, settled] = audit.back;
+    assert.ok(lift > sit && lick < lift && wipe > lick && Math.abs(settled - sit) < 2);
     if (process.argv.includes('--check')) return;
     fs.mkdirSync(dist, { recursive: true });
     fs.writeFileSync(

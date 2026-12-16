@@ -151,8 +151,8 @@ const Groom = (() => {
     stroke(c, 'M-6 0 Q-7 -5 -5 -9 M5 0 Q4 -5 6 -8', '#cc8653', 1.65);
     c.restore();
   }
-  // Individual silhouette drawings in screen space. A and B are shared
-  // with the chest. Each row after A gives four underside cubics (to B),
+  // Individual silhouette drawings in screen space. A and B meet the upper arm
+  // at the elbow. Each row after A gives four underside cubics (to B),
   // then four for the folded wrist, knuckles and outer edge (back to A).
   // A separate cuff drawing follows the sock without spinning the limb.
   // prettier-ignore
@@ -186,7 +186,7 @@ const Groom = (() => {
   const loose=[
     146,212,
     144,222,146,231,150,235, 156,241,165,241,172,239,
-    180,237,183,230,183,220, 192,221,199,219,204,214,
+    180,237,183,230,183,220, 191,221,197,217,201,211,
     199,209,194,205,187,200, 185,197,180,193,174,192,
     167,190,161,191,156,195, 151,199,148,205,146,212,
     165,223,-.10,.85
@@ -195,7 +195,7 @@ const Groom = (() => {
   const cupping=[
     150,204,
     149,214,154,221,163,224, 169,226,178,225,184,221,
-    187,219,189,217,191,214, 196,215,202,214,207,210,
+    187,219,190,216,192,213, 196,211,199,208,201,205,
     204,205,202,201,200,197, 195,187,186,183,178,183,
     170,183,163,185,158,189, 153,193,151,198,150,204,
     178,207,-.79,1
@@ -203,54 +203,54 @@ const Groom = (() => {
   // prettier-ignore
   const cradle=[
     158,191,
-    157,201,164,206,174,207, 181,208,187,205,192,203,
-    198,201,202,200,207,200, 211,200,215,201,218,203,
-    217,199,215,196,214,193, 222,194,226,192,226,184,
+    157,201,164,206,174,207, 181,208,186,206,190,204,
+    195,202,197,200,199,197, 201,195,202,193,203,190,
+    206,192,211,193,214,193, 222,194,226,192,226,184,
     226,175,213,166,197,165, 175,163,160,173,158,191,
     205,180,-1.32,1
   ];
   // prettier-ignore
   const meet=[
     149,191,
-    149,202,155,208,167,209, 176,210,184,206,191,205,
-    197,204,201,204,206,205, 211,206,214,207,216,209,
-    214,205,210,201,209,198, 215,197,218,194,218,187,
+    149,202,155,208,167,209, 176,210,182,208,187,205,
+    191,203,193,201,195,199, 196,197,197,195,198,193,
+    201,196,206,198,209,198, 215,197,218,194,218,187,
     218,177,205,169,187,168, 164,166,150,175,149,191,
     197,184,-1.32,1
   ];
   // prettier-ignore
   const pause=[
     153,188,
-    153,198,160,205,172,205, 181,205,186,202,192,200,
-    198,198,202,198,208,199, 212,200,215,202,217,205,
-    216,201,214,196,213,193, 221,195,224,192,224,184,
+    153,198,160,205,172,205, 181,205,186,203,190,201,
+    194,199,196,197,198,194, 199,192,200,191,201,189,
+    205,192,209,193,213,193, 221,195,224,192,224,184,
     224,175,209,165,194,165, 172,164,154,173,153,188,
     203,180,-1.32,1
   ];
   // prettier-ignore
   const drawUp=[
     147,178,
-    145,193,150,202,160,207, 168,211,179,209,188,207,
-    194,205,199,203,205,201, 208,201,211,200,214,202,
-    208,196,201,187,198,182, 209,182,214,175,211,166,
+    145,193,150,202,160,207, 168,211,177,210,183,207,
+    188,205,191,202,193,199, 195,196,196,193,197,190,
+    196,187,197,184,198,182, 209,182,214,175,211,166,
     207,156,193,151,181,152, 159,153,149,162,147,178,
     190,166,-1.55,1
   ];
   // prettier-ignore
   const wipe=[
     139,160,
-    139,172,144,187,154,198, 163,208,171,212,182,211,
-    192,210,198,205,203,203, 206,201,208,200,209,200,
-    201,191,182,170,178,158, 190,156,198,148,192,138,
+    139,172,144,187,154,198, 163,208,171,213,181,211,
+    186,210,190,207,193,203, 196,200,198,197,200,194,
+    188,183,181,170,178,158, 190,156,198,148,192,138,
     185,126,170,123,158,128, 146,133,139,146,139,160,
     172,142,-1.92,1
   ];
   // prettier-ignore
   const brush=[
     135,161,
-    136,176,142,191,151,200, 159,208,168,212,179,212,
-    189,212,197,208,201,205, 204,204,206,203,209,203,
-    198,191,184,176,174,162, 185,158,191,150,187,142,
+    136,176,142,191,151,200, 159,208,168,214,178,212,
+    185,211,189,207,192,203, 195,200,197,197,199,194,
+    186,183,180,175,174,162, 185,158,191,150,187,142,
     181,132,163,130,151,136, 141,141,134,151,135,161,
     166,148,-1.94,1
   ];
@@ -258,8 +258,8 @@ const Groom = (() => {
   const slide=[
     134,178,
     135,191,141,201,152,207, 162,213,171,214,180,213,
-    189,212,195,209,200,207, 203,206,205,205,207,205,
-    196,199,181,192,173,182, 185,178,189,171,185,162,
+    186,212,191,209,194,205, 196,202,197,199,198,196,
+    190,193,181,188,173,182, 185,178,189,171,185,162,
     179,152,163,150,151,155, 141,159,134,167,134,178,
     164,167,-1.54,1
   ];
@@ -267,7 +267,7 @@ const Groom = (() => {
   const unroll=[
     133,195,
     131,207,137,217,148,220, 158,223,165,219,173,213,
-    181,213,189,215,195,214, 199,213,202,211,204,209,
+    181,214,187,213,192,211, 196,209,198,206,200,202,
     194,205,188,201,181,196, 174,186,169,179,157,179,
     146,179,139,183,136,187, 134,190,134,193,133,195,
     153,202,-.68,1
@@ -276,7 +276,7 @@ const Groom = (() => {
   const hang=[
     132,213,
     128,225,132,235,138,239, 144,243,154,242,160,238,
-    167,233,169,224,172,217, 185,220,196,219,202,213,
+    167,233,169,224,172,217, 185,220,196,218,201,210,
     198,209,192,202,185,198, 181,195,174,191,166,191,
     154,190,147,192,141,198, 137,202,134,207,132,213,
     149,224,.22,1
@@ -311,26 +311,38 @@ const Groom = (() => {
     };
   }
 
-  function body(c, q, arm, h, t) {
+  // The paws and hips are fixed on the floor. The rib cage takes weight
+  // before toe-off, follows the mouth in small arcs, then settles after contact.
+  // frame, displacement toward planted foreleg, drop, shoulder lift
+  // prettier-ignore
+  const balance = [
+    [0,0,0,0], [10,0,0,0], [20,5,1,0], [35,12,3,4],
+    [50,15,1,10], [66,12,-2,16], [84,10,-3,20],
+    [108,6,2,21], [127,9,-1,20], [150,5,2,21],
+    [177,11,-3,21], [190,13,-2,22], [211,17,1,26],
+    [222,14,2,24], [236,8,-1,15], [248,6,-2,7],
+    [261,0,1,0], [266,-2,2,0], [279,0,0,0], [288,0,0,0],
+  ];
+  function body(c, h, t, weight) {
     const [x, y] = h,
       lift = h[7];
+    const [rock, drop, raise] = weight;
     const shift = (x - 216) * 0.48,
       back = lift + 1.6 * Math.sin((t * Math.PI) / 72) ** 2;
-    const chestX = 218 + shift * 0.22;
+    const chestX = 204 + rock * 0.48 + raise * 0.75 + 4 * ease(t, 64, 79) * (1 - ease(t, 184, 202));
     const outline = path(`M${x + 5} ${y + 4}
-      C${178 + shift} 118 ${q[0] + mix(11, 4, q[53])} ${q[1] - 36} ${q[0]} ${q[1]} ${arm.lower}
-      C${q[24] + 8} ${q[25] + 12} ${chestX + 2} 255 219 275
+      C${178 + rock + raise * 0.95} 133 ${chestX - 8 + raise * 0.23} ${176 + drop} ${chestX} ${207 + drop}
+      C${chestX + 7 - raise * 0.21} ${233 + drop} ${221 + rock * 0.24} 254 219 275
       C212 285 213 298 231 298 Q247 299 249 288
       Q283 296 319 290 C320 302 349 303 350 290
-      C351 284 349 281 352 274
-      C373 ${210 - back} ${318 + shift * 0.15} ${182 - back * 3} ${x + 35} ${y + 6}Z`);
+      C${373 + rock * 0.45} ${210 - back + drop * 0.5} ${318 + shift * 0.15 + rock * 1.33} ${182 - back * 3 + drop} ${x + 35} ${y + 6}Z`);
     const fur = shade(c, 274, 193, 143);
     fill(c, outline, fur);
     c.save();
     c.clip(outline);
     // Stripes ride the moving back. Hind paws stay registered to the floor.
     c.save();
-    c.translate(shift * 0.26, -back * 1.4);
+    c.translate(shift * 0.26 + rock * 0.65, -back * 1.4 + drop);
     fill(c, 'M330 151 Q319 170 298 182 C289 189 302 194 324 183 L350 171Z', orange);
     fill(c, 'M349 185 Q334 202 316 207 C302 212 312 221 339 212 L370 199Z', orange);
     fill(c, 'M370 221 Q355 232 338 236 C327 240 332 248 352 244 L377 237Z', orange);
@@ -344,23 +356,28 @@ const Groom = (() => {
     toes(c, 232, 298);
     toes(c, 335, 298);
     c.save();
-    c.translate(shift * 1.28, (y - 99) * 0.73);
-    fill(c, 'M186 125 C191 162 209 191 229 192 C250 193 259 158 255 131Z', cream);
-    fill(c, 'M188 133 Q204 184 255 151 L258 132Z', '#ffdbb3');
+    c.translate(shift * 0.52 + rock * 0.55 + raise * 0.28, (y - 99) * 0.44 + drop - raise * 0.21);
+    const bib = fill(
+      c,
+      'M182 119 C193 162 211 190 232 190 C250 190 261 150 249 137 Q215 126 182 119Z',
+      cream,
+    );
+    c.clip(bib);
+    fill(c, 'M181 115 Q204 191 256 151 L260 111Z', '#ffdbb3');
     c.restore();
     c.restore();
     stroke(c, outline);
     // Keep the supporting leg nearly vertical as the chest shifts above it.
-    const planted = path(`M${250 + shift * 0.47} ${202 - lift * 0.6}
-      C${262 + shift * 0.14} ${231 - lift * 0.5} 269 260 272 284
+    const planted = path(`M${250 + shift * 0.47 + rock * 0.84} ${202 - lift * 0.6 + drop}
+      C${262 + shift * 0.14 + rock * 0.6} ${231 - lift * 0.5} 269 260 272 284
       C273 295 275 300 289 300 C307 300 306 291 304 280
-      C300 257 297 219 ${288 + shift * 0.36} ${189 - lift * 0.48}`);
+      C300 257 297 219 ${288 + shift * 0.36 + rock * 0.76} ${189 - lift * 0.48 + drop}`);
     fill(c, planted, fur);
     c.save();
     c.clip(planted);
     fill(c, 'M266 275 C270 264 301 263 310 273 L311 310 H263Z', cream);
     c.save();
-    c.translate(0, -back * 0.35);
+    c.translate(rock * 0.35, -back * 0.35 + drop * 0.45);
     fill(
       c,
       'M303 217 Q293 225 275 226 C266 227 270 234 281 233 Q292 233 304 228Z M304 240 Q294 246 279 246 C272 246 275 253 284 253 Q292 253 304 249Z',
@@ -370,6 +387,27 @@ const Groom = (() => {
     toes(c, 289, 300);
     c.restore();
     stroke(c, planted);
+  }
+  // Independent upper arm. The return edge rises from the elbow to the
+  // shoulder under the jaw. The cuff may overlap it as the paw curls inward.
+  function shoulder(c, q, h, weight, arm) {
+    const [rock, drop, raise] = weight;
+    const ax = q[0],
+      ay = q[1],
+      bx = q[24],
+      by = q[25];
+    const root = 201 + rock * 0.64 + raise * 0.93;
+    const bend = raise / 25;
+    const rear = ` C${bx + 4 + bend * 3} ${by - 10} ${root} ${180 - raise * 0.25 + drop} ${root + 5} ${136 + drop}`;
+    const leading = `M${h[0] + 6} ${h[1]} C${178 + rock * 0.4} 122 ${ax + mix(10, 2, q[53])} ${ay - 36} ${ax} ${ay}`;
+    fill(c, leading + arm.lower + rear + 'Z', coat);
+    stroke(c, leading);
+    // The line at the armpit grows into a silhouette as the arm lifts.
+    const inkStart = 188 - ease(raise, 0, 9) * 42;
+    const seam = c.createLinearGradient(0, inkStart - 10, 0, inkStart + 7);
+    seam.addColorStop(0, '#67301400');
+    seam.addColorStop(1, ink);
+    stroke(c, `M${bx} ${by}` + rear, seam);
   }
   function foreleg(c, q, arm) {
     const [px, py, angle, fold] = q.slice(50);
@@ -393,13 +431,14 @@ const Groom = (() => {
     fill(c, 'M-20 -2 C-21 -20 16 -21 20 -5 Q25 19 5 24 C-16 25 -23 16 -20 -2Z', cream);
     c.restore();
     c.restore();
-    stroke(c, 'M' + q[0] + ' ' + q[1] + arm.lower);
+    const edgeStart = 1 - fold;
+    stroke(c, `M${q[0] + 1.35 * edgeStart} ${q[1] - 5 * edgeStart} L${q[0]} ${q[1]}${arm.lower}`);
     // Stop the toe lines at the silhouette, even while the wrist foreshortens.
     c.save();
     c.clip(arm.outline);
     c.translate(px, py);
     c.rotate(angle);
-    const toeY = 13 + fold * 5;
+    const toeY = 13 + fold * (1 + 3 * tuck);
     toes(c, -0.75, toeY);
     c.restore();
     if (fold > 0) {
@@ -410,9 +449,13 @@ const Groom = (() => {
       // the front contour. Keep the cuff distinct from the white bib.
       c.globalAlpha *= ease(-py, -219, -201);
       const edge = ease(-py, -179, -160);
-      stroke(c, arm.inner, '#9c5226', 1.75);
-      c.globalAlpha *= edge;
-      stroke(c, arm.inner);
+      const crease = c.createLinearGradient(q[30], q[31], q[24], q[25]);
+      // Stop the fold inside the elbow on the upstroke.
+      crease.addColorStop(0, ink);
+      crease.addColorStop(0.48, ink);
+      crease.addColorStop(0.92, 'rgba(103,48,20,' + (1 - ease(-py, -182, -153)) + ')');
+      c.globalAlpha *= 0.64 + 0.36 * edge;
+      stroke(c, arm.inner, crease);
       c.restore();
     }
   }
@@ -542,6 +585,16 @@ const Groom = (() => {
   function pose(t) {
     const h = read(acting, t),
       q = read(limb, t);
+    const weight = read(balance, t);
+    const [rock, drop] = weight;
+    const lean = 10 * ease(t, 56, 79) * (1 - ease(t, 187, 204));
+    h[0] += rock * 0.32 - lean;
+    h[1] += drop * 0.52;
+    const follow = ease(t, 37, 78) * (1 - ease(t, 222, 254));
+    for (let i = 0; i <= 50; i += 2) {
+      q[i] += rock * 0.32 * follow - lean * 1.67;
+      q[i + 1] += drop * 0.52 * follow;
+    }
     const [x, y, theta, pitch] = h;
     const lick = read(
       [
@@ -564,10 +617,10 @@ const Groom = (() => {
     const mouth = 27.2 + pitch * 9;
     const start = [x - Math.sin(a) * mouth, y + Math.cos(a) * mouth];
     const tip = [start[0] + 4 * Math.min(1, lick * 2), start[1] + 16 * lick];
-    return { h, q, lick, start, tip };
+    return { h, q, lick, start, tip, weight };
   }
   function paint(c, t) {
-    const { h, q, lick, start } = pose(t);
+    const { h, q, lick, start, weight } = pose(t);
     const arm = front(q);
     c.save();
     c.lineCap = c.lineJoin = 'round';
@@ -578,7 +631,8 @@ const Groom = (() => {
     oval(c, 155, 302, 28, 3, '#c47930');
     c.restore();
     tail(c, t);
-    body(c, q, arm, h, t);
+    body(c, h, t, weight);
+    shoulder(c, q, h, weight, arm);
     face(c, h, t);
     foreleg(c, q, arm);
     if (lick > 0) {
