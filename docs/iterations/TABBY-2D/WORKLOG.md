@@ -490,3 +490,14 @@ Windows 11 x64、Node 24.22.3、Electron 45.4.1。先验证移除点击路径，
 实现提交 `162540f147ce59b10ebd310af3253883eedec033` 已推送并回读。[对照结果和示例](r11/README.md)来自隔离副本。便签以 Electron 模拟按键实测，鼠标键帽用三种尺寸分别发送 55 组按下及释放，演示通过原菜单回调触发。未采集其他应用按键或测试真实密码。真实键名只覆盖桌宠便签，用户期望的跨应用显示仍未实现。Work 与用户验收待进行。
 
 交接时旧版面板仍开着，未强退或覆盖使用中的构建。已为本机另备 `dist/pet-r11-j4/` 与 `dist/橘猫桌宠-r11-J4.lnk`，逐一核对 14 个文件的 SHA-256 和快捷方式目标、参数及工作目录。使用前保存旧版草稿并从托盘退出。隔离日志和测试脚本在 J3 本机证据目录的 `feedback-keycaps/`，仅提交项目说明和不含用户输入的测试画布。记录提交及远程核实结果见交接卡。
+
+## r12 · K1 · 2026-12-16 · 动作参考
+
+Codex 在 Windows 11 x64 核对根目录、origin 和 `feature/tabby-2d`，本地及远端均为 `ab33f829baba9c387938b3ec5018a6bf293bf3e8`。已跟踪文件干净，根目录五份附件保留。先用本机 Electron 在隔离目录对七段真猫 WebM 各取 12 帧，结合下列观察设计动画。额外的沙发休息片段返回 HTTP 429，未使用。原片与帧表仅留在忽略目录 `test-results/TABBY-2D/r12/motion-ref/`。
+
+- [踩奶慢放](https://commons.wikimedia.org/wiki/File:Cat_kneading_blanket_in_slow_motion.gk.webm) 1.64–6.13 秒与[踩奶全景](https://commons.wikimedia.org/wiki/File:Amelia_-cat_purrs_and_kneads.webm) 2.63–7.65 秒。两爪交错承重，颈部能在前爪动作中保持稳定。敲键借用收腕与压爪，慢放片段不作真实速度依据。
+- [理毛](https://commons.wikimedia.org/wiki/File:Cat_behaviour_-_self-grooming.webm) 13.88、27.09、40.31 秒有舔爪和擦脸的不同高度。[另一只家猫](https://commons.wikimedia.org/wiki/File:Housecat_Grooming_Itself.webm) 6.20–12.20 秒可见低头、侧转。
+- [眨眼和观察](https://commons.wikimedia.org/wiki/File:Catblinking-tokyo-area-2018-4-9.webm) 2.29–6.46 秒眼睑先收窄再张开，16.89 秒后侧望保持。结合[慢眨眼研究](https://www.nature.com/articles/s41598-020-73426-0)和[猫眼头协调研究](https://pubmed.ncbi.nlm.nih.gov/19645927/)区分快眨、慢眯、定视和转头。
+- [追光点](https://commons.wikimedia.org/wiki/File:Cat_playing_with_a_laser_pointer.webm) 4.79–8.29 秒有凝视、移重和重新坐稳。[玩耍与起身](https://commons.wikimedia.org/wiki/File:Cat_Play_03.webm) 2.74–6.74 秒前爪收拢、重新撑起。参考[步态支撑和摆动分期](https://pubmed.ncbi.nlm.nih.gov/22483230/)及[伸展姿势](https://commons.wikimedia.org/wiki/Category:Stretching_cats)。
+
+此处为 Codex 的抽帧观察与动画设计依据。屏幕上的敲键、握鼠标、提起及提醒等拟人动作仍需设计。K1 范围与来源提交原分支，下一步 K2。
