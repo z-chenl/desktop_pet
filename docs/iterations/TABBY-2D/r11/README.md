@@ -8,15 +8,29 @@
 
 [查看设置截图](settings.png) · [反馈与批准](../REVIEW.md) · [实施记录](../WORKLOG.md)
 
-## 范围和隐私
+## J4 · 便签键名
+
+右键猫身 → **猫爪便签** → **显示便签键名**，在便签输入框里试按 A、K。爪子会按对应的键，键帽亮起，键名像「演示双爪敲键」一样短暂浮现。默认为关，离开便签页后自动关闭。失焦或关闭开关会清除便签浮签。开启时旁人也能看到。
+
+![隔离便签测试，A 和 K 浮签](note-keys.png)
+
+画面只表现小键盘已有的 55 个键位。浮签对应物理按键，不显示输入法候选、粘贴文本或组合后的文字。未画出的键继续使用匿名动作。同爪快速改向时，尚未落下的旧键可能不会显示。鼠标点击画面键帽不再触发敲击、拖动或键名。小鼠标和菜单演示保留。
+
+[本次实现](https://github.com/z-chenl/desktop_pet/commit/162540f147ce59b10ebd310af3253883eedec033)仅支持自有便签输入区的真实键名。其他应用仍只有节奏。此开关不改变操作系统输入源或存储配置。
+
+## 桌面节奏范围和隐私
 
 - 只跟节奏。动画键位按预设交替，不反映真实键位，不显示输入字母。程序不解析其他应用的键名、文字或组合键，不记录或上传输入历史。设置文件只增加 `typingSync` 布尔值。
-- 其他应用的密码框和快捷键也可能触发动作。需要暂停时关闭开关。隐藏橘猫、鼠标穿透、锁屏、休眠和退出也会停止桌面同步。关闭后仍可在猫爪便签打字、点击画面里的键或从菜单演示。
+- 其他应用的密码框和快捷键也可能触发动作。需要暂停时关闭开关。隐藏橘猫、鼠标穿透、锁屏、休眠和退出也会停止桌面同步。关闭后仍可在猫爪便签打字或从菜单演示。
 - Windows 在用户开启后[注册键盘活动通知](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-registerrawinputdevices)，由桌宠窗口接收 [WM_INPUT](https://learn.microsoft.com/en-us/windows/win32/inputdev/wm-input)。回调不读取消息载荷。350 ms 内的相邻通知按对合并，避免普通按下、松开敲两次。长按、重叠和连发可能合并或产生额外节拍。
-- macOS 适配使用[系统事件计数](https://developer.apple.com/documentation/coregraphics/cgeventsource/counterforeventtype(_:eventtype:))变化，尚未在 Mac 上验证。其他平台保留面板和虚拟键。系统源初始化失败时，设置页提示不可用。不会退回读取字符或申请额外权限。
+- macOS 适配使用[系统事件计数](https://developer.apple.com/documentation/coregraphics/cgeventsource/counterforeventtype(_:eventtype:))变化，尚未在 Mac 上验证。其他平台保留便签输入与菜单演示。系统源初始化失败时，设置页提示不可用。不会退回读取字符或申请额外权限。
 - 主进程沿用 `{ type: 'tap' }`，相邻节拍至少间隔 100 ms。面板聚焦时只走面板自身路径。动画中距离上一匿名节拍小于 300 ms 时交替用爪。节拍近似，无法据敲击次数还原输入。
 
-## Windows 验证记录
+## Windows · J4 复测
+
+Codex 在隔离的 Windows Electron 窗口模拟输入，空白便签未写入真实资料。每档大小点击 55 个键心，165 次均收到指针事件，敲击计数、浮签和拖动起始次数均为 0。菜单演示产生 20 次敲击。开关关闭时不显示键名，开启时读到 A、K、1 和回车浮签，焦点离开或关闭后浮签清除，换页再返回默认关闭。全量检查 157 通过、0 失败、1 项 Windows 条件跳过。用户实测与 Work 复核待进行。
+
+## Windows · J3 原始验证记录
 
 Codex 自测，Windows 11 x64，单屏 150%，Node 24.22.3、Electron 45.4.1、Koffi 2.16.4。对应 [J2 实现](https://github.com/z-chenl/desktop_pet/commit/dfc5974cd0403499a21a0da8f08f4fcf535cebdb)。窗口使用新的隔离数据目录，设置通过测试面板切换。空白 WinForms 进程与面板轮流作为前台输入目标，每次模拟输入前核对前台句柄，使用无文本的 F24 测试信号。只比对本次受控输入数量、匿名 tap 及画布动作计数增量。截图来自隔离实例。
 

@@ -1,6 +1,13 @@
 # 当前状态
 
-## TABBY-2D · r11 · 跨应用打字节奏
+## TABBY-2D · r11 · J4 键盘反馈
+
+`feature/tabby-2d` · [使用与验证](iterations/TABBY-2D/r11/README.md) · [用户反馈及未完成范围](iterations/TABBY-2D/REVIEW.md)
+
+- J4 实现 `162540f147ce59b10ebd310af3253883eedec033`。点击画面键帽不再敲击。显示真实键名的开关仅在自有便签输入框生效，其他应用仍只跟节奏。用户提出的跨所有软件键名显示未实现。
+- Windows 隔离验证 165 次点击无误触，演示、便签浮签及清除通过。自动测试 157 通过、0 失败、1 跳过。原 J3 漏响应与 r10 内存问题仍保留。待 Work 审核及用户验收。未合并、未发布。
+
+## TABBY-2D · r11 · J1–J3 跨应用打字节奏
 
 `feature/tabby-2d` 已完成 J1–J3。用户已[批准开发](iterations/TABBY-2D/REVIEW.md)，[计划](iterations/TABBY-2D/PLAN.md) · [工作记录](iterations/TABBY-2D/WORKLOG.md) · [设置和验证结果](iterations/TABBY-2D/r11/README.md)。
 
