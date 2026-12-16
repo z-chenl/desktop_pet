@@ -4,7 +4,7 @@
 
 `feature/tabby-2d` · [计划](iterations/TABBY-2D/PLAN.md) · [分镜和验证](iterations/TABBY-2D/WORKLOG.md) · [用户确认依据](iterations/TABBY-2D/REVIEW.md)
 
-P03 第八轮 · [舔爪洗脸动态样片第六版](iterations/TABBY-2D/r13/p03/groom-study/motion/README.md)提交 `3c50cdaeec330ce8c213a771146581b17aadc07f`。已自测腕肘与上臂的轮廓衔接、抬落时的位移、白爪与擦脸轨迹及 Windows 同步播放。用户复看后指出从嘴边举爪至眼侧仍显变形。第六版保留，待复看[工作记录](iterations/TABBY-2D/WORKLOG.md)所列本机局部结构试稿，再决定是否重做这段。[前三版同帧对照](iterations/TABBY-2D/r13/p03/groom-study/motion/shoulder.png) · [九格分镜](iterations/TABBY-2D/r13/p03/groom-study/README.md)。尚未接入桌宠。[第一轮交互样片](iterations/TABBY-2D/r13/p03/README.md)实现保留在 `ecd330708514fffefa4a212f985f754f9290d3f9`。P04–P05、独立审核和用户验收待进行。未合并、未发布。
+P03 第八轮 · [舔爪洗脸动态样片第六版](iterations/TABBY-2D/r13/p03/groom-study/motion/README.md)提交 `3c50cdaeec330ce8c213a771146581b17aadc07f`。已自测腕肘与上臂的轮廓衔接、抬落时的位移、白爪与擦脸轨迹及 Windows 同步播放。用户复看局部结构试稿后认可前肢线条，指出抬起时仍有外扩感。已保留线条并缩小横移，待复看[工作记录](iterations/TABBY-2D/WORKLOG.md)所列本机直抬对照。第六版完整样片保留。[前三版同帧对照](iterations/TABBY-2D/r13/p03/groom-study/motion/shoulder.png) · [九格分镜](iterations/TABBY-2D/r13/p03/groom-study/README.md)。尚未接入桌宠。[第一轮交互样片](iterations/TABBY-2D/r13/p03/README.md)实现保留在 `ecd330708514fffefa4a212f985f754f9290d3f9`。P04–P05、独立审核和用户验收待进行。未合并、未发布。
 
 ## TABBY-2D · r12 · 真猫动作参考与现有姿态调整
 
