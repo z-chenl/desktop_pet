@@ -88,6 +88,7 @@ async function main() {
         checkedOpenings: 0,
         planted: [],
         back: [],
+        dips: [],
       };
       const offset = ([x, y]) => (Math.round(2 * (x - 76)) + 800 * Math.round(2 * (y + 8))) * 4;
       let first;
@@ -99,7 +100,7 @@ async function main() {
           if (first.some((v, j) => pixels[j] !== v)) throw Error('loop seam');
           break;
         }
-        const { q, h, tip } = Groom.pose(i),
+        const { q, h, tip, trunk } = Groom.pose(i),
           next = Groom.pose(i + 1).q;
         const step = Math.hypot(q[50] - next[50], q[51] - next[51]);
         stats.peakStep = Math.max(stats.peakStep, step);
@@ -112,6 +113,14 @@ async function main() {
           [h[0], h[1]],
         ]) {
           if (pixels[offset(point) + 3] < 240) throw Error('lost landmark ' + i + ' ' + point);
+        }
+        // Sample the nape across the join from cheek to withers, throughout
+        // the loop. Check the motion of the same landmarks used for drawing.
+        for (let x = h[0] + 34; x <= trunk.sx + 20; x += 0.5) {
+          if (pixels[offset([x, h[1] + 17]) + 3] < 240) throw Error('nape gap ' + i);
+        }
+        if ([80, 104, 125, 146, 176].includes(i)) {
+          stats.dips.push([h[1], trunk.sy, trunk.stripeY].map((v) => Math.round(v * 100) / 100));
         }
         // Measure actual transparency, not the distance between pose controls.
         // Scan left from inside the rib cage at the height of the elbow.
@@ -199,6 +208,18 @@ async function main() {
     console.log(audit);
     assert.ok(audit.minMargin >= 12 && audit.wipe);
     assert.equal(audit.checkedOpenings, 211);
+    // Both dips and both rebounds should travel through the spine, with
+    // progressively smaller shifts at the head, shoulder and back stripe.
+    assert.equal(audit.dips.length, 5);
+    for (let j = 1; j < audit.dips.length; j++) {
+      const [head, shoulder, stripe] = audit.dips[j].map(
+        (y, k) => (y - audit.dips[j - 1][k]) * (j % 2 ? 1 : -1),
+      );
+      assert.ok(
+        head > shoulder && shoulder >= head * 0.4 && shoulder > stripe && stripe > 0,
+        'nod ' + j,
+      );
+    }
     const [sit, lift, lick, wipe, settled] = audit.back;
     assert.ok(lift > sit && lick < lift && wipe > lick && Math.abs(settled - sit) < 2);
     if (process.argv.includes('--check')) return;
