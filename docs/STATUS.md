@@ -5,7 +5,9 @@
 分支 `feature/tabby-2d` 已完成 I1–I4。[手机动图、开关与实窗](iterations/TABBY-2D/r10/README.md) · [计划](iterations/TABBY-2D/PLAN.md) · [自测与交接](iterations/TABBY-2D/WORKLOG.md) · [待审项](iterations/TABBY-2D/REVIEW.md)
 
 - 实现 `15b330adbd1a8cb84eaa6e1da1848d709a67e4f8`，含证据的复核目标 `dd2cc68924d60a6c12363aa414ab76f51a0f35c9`，已核实 GitHub。小鼠标接受左右键、同按、按住和独立回弹。跨应用同步需要在设置主动开启，旧版升级时也默认关闭。
-- 148 项测试、三档按钮实窗、Linux 打包版和七组实窗回归通过。Windows x64 ZIP 构建通过。Windows、macOS 仍待实机验证，Wayland 仅支持本地点击。待用户验收和 Work 独立审核，未合并、未发布。
+- Cloud 148 项测试、三档按钮实窗、Linux 打包版和七组实窗回归通过，Windows x64 ZIP 构建通过。Wayland 仅支持本地点击。
+- [Windows 11 实机交接](iterations/TABBY-2D/r10/WINDOWS.md) 从 `4c9eb268542c272e40c75d5eeaee9cc1bf26c187` 同步。换行修复 `5fe0cd36498f6300f6134a784e96d8e5654bfd6c`。147 项通过、0 失败、1 平台跳过。单屏 150% 下三档按键、透明命中和连续拖放已验证。约 10 分钟进程树平均 CPU 1.45%，工作集均值 405.8 MB、峰值 524.4 MB，超出 300 MB 目标。
+- 待用户桌面体验和 Work 独立审核。还需实测多屏、100% 缩放、触控板、锁屏与休眠恢复、长期负载及 macOS。未合并、未发布。
 
 ## TABBY-2D · r9 · 上一版侧倾时的肩胸与腰腹
 
