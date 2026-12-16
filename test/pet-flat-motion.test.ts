@@ -100,6 +100,30 @@ test('同爪快速改向从原位置接续，未触及的旧键没有浮签或�
   }
 });
 
+test('匿名慢打单爪，快速连打双爪交替，停手回握，下一段从单爪开始', () => {
+  const d = new Director();
+  const beats = [0, 500, 1000, 1150, 1300, 1450, 1600, 1750, 1900, 2050, 2200, 2350, 4000];
+  const paws: number[] = [];
+  for (let t = 0; t <= 4250; t += 10) {
+    if (beats.includes(t)) d.strike(t);
+    const f = frame(d, t);
+    assert.equal(f.tags.length, 0);
+    if (t < 1100 || t > 3650) assert.ok(atMouse(f), String(t));
+    if (beats.includes(t - 100)) {
+      const cap = keys.find((k) => f.pressures.get(k.id) === 1);
+      assert.ok(cap);
+      const paw = cap.x < 148 ? 0 : 1;
+      assert.ok(distance(f.arms[paw]!, cap) < 2);
+      paws.push(paw);
+    }
+    if (t === 3900) {
+      assert.equal(f.pressures.size, 0);
+      assert.equal(d.busy(t), false);
+    }
+  }
+  assert.deepEqual(paws, [1, 1, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1]);
+});
+
 test('匿名节奏使爪子敲击且全程无字母，重置清空触摸和演示', () => {
   const d = new Director();
   frame(d, 0);

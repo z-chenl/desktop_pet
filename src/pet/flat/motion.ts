@@ -165,6 +165,7 @@ export class Director {
   private mx = new Follow(49);
   private my = new Follow(184);
   private rhythm = 0;
+  private lastAnonymous = -Infinity;
   petting = false;
   strikes = 0;
   reset() {
@@ -175,6 +176,7 @@ export class Director {
     this.right.cancel(time);
     this.demoStart = -Infinity;
     this.previousTap = this.bothUntil = -Infinity;
+    this.lastAnonymous = -Infinity;
     this.tags = [];
     this.awake = time + duration;
   }
@@ -215,8 +217,14 @@ export class Director {
   private hit(time: number, id?: string) {
     const key = keys.find((k) => k.id === (id ?? ''));
     if (id !== undefined && !key) return;
-    const chosen = key ?? keys.find((k) => k.id === 'KDSJALFK'[this.rhythm % 8])!;
-    if (!key) this.rhythm++;
+    // These are synthetic animation destinations. Start each phrase with the
+    // free paw, then alternate only while the typing rhythm is sustained.
+    if (!key && time - this.lastAnonymous >= 300 && this.rhythm % 2) this.rhythm++;
+    const chosen = key ?? keys.find((k) => k.id === 'DKSJALFK'[this.rhythm % 8])!;
+    if (!key) {
+      this.lastAnonymous = time;
+      this.rhythm++;
+    }
     const pair = time < this.bothUntil;
     const left = chosen.id === 'Space' ? pair && this.strikes % 2 === 0 : chosen.x < 148;
     if (left || pair) this.bothUntil = time + 385;

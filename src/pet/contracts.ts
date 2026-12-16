@@ -21,6 +21,7 @@ export type Settings = {
   size: 'small' | 'medium' | 'large';
   onTop: boolean;
   mouseSync: boolean;
+  typingSync: boolean;
   through: boolean;
   quiet: boolean;
   roam: boolean;
@@ -33,6 +34,7 @@ export type PetState = {
   revision: number;
   storageWarning: string;
   mouseSyncFailed: boolean;
+  typingSyncFailed: boolean;
 };
 export type Page = 'note' | 'timer' | 'settings';
 export type Command =

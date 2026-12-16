@@ -20,6 +20,7 @@ import { step, tick } from './tasks.ts';
 import { anchor, dragged, isDrag, petBounds } from './geometry.ts';
 import { Attention } from './studio/attention.ts';
 import { MouseSync } from './mouse.ts';
+import { openTyping, TypingSync } from './typing.ts';
 import type {
   Command,
   Cue,
@@ -129,8 +130,11 @@ function start() {
       win.webContents.send('pet:event', event);
   }
   const mouse = new MouseSync((buttons) => send(surface, { type: 'mouseButtons', buttons }));
-  function syncMouse() {
-    mouse.configure(data.settings, surfaceReady && !quitting && !locked && !suspended);
+  const typing = new TypingSync(() => openTyping(surface));
+  function syncInputs() {
+    const ready = surfaceReady && !quitting && !locked && !suspended;
+    mouse.configure(data.settings, ready);
+    typing.configure(data.settings, ready);
   }
   function cue(c: Cue) {
     if (surfaceReady) send(surface, { type: 'cue', cue: c });
@@ -159,6 +163,7 @@ function start() {
           revision,
           storageWarning: storageWarning(),
           mouseSyncFailed: mouse.failed,
+          typingSyncFailed: typing.failed,
         },
         page: requested,
       });
@@ -193,7 +198,7 @@ function start() {
       panel = undefined;
     });
     panel.webContents.on('before-input-event', (_event, { type }) => {
-      if (quitting || !panelReady || !surfaceReady || blocked() || gesture) return;
+      if (quitting || !panelReady || !surfaceReady || blocked() || suspended || gesture) return;
       const tap = attention.panelInput(performance.now(), type);
       if (tap) send(surface, tap);
     });
@@ -224,7 +229,7 @@ function start() {
     lastPoint = undefined;
   }
   function applySettings() {
-    syncMouse();
+    syncInputs();
     if (gesture) endDrag(true);
     ignore(!nativeShape || !shaped || blocked());
     reposition();
@@ -432,7 +437,7 @@ function start() {
     pendingAlarm = undefined;
   }
   function pointLoop() {
-    if (quitting || !surfaceReady || surface.isDestroyed() || blocked()) return;
+    if (quitting || !surfaceReady || surface.isDestroyed() || blocked() || suspended) return;
     // Drain both button edges even when the cursor is stationary.
     if (mouse.active) {
       mouse.poll();
@@ -442,6 +447,13 @@ function start() {
       }
     }
     const now = performance.now();
+    // Always drain pending activity. The panel has its own local tap path.
+    const failed = typing.failed;
+    if (typing.poll() && !gesture && !panel?.isFocused()) {
+      const tap = attention.tap(now);
+      if (tap) send(surface, tap);
+    }
+    if (typing.failed !== failed) updatePanel();
     if (nativeShape && !gesture && !attention.due(now)) return;
     const pointer = screen.getCursorScreenPoint();
     if (gesture) {
@@ -563,7 +575,7 @@ function start() {
   screen.on('display-metrics-changed', refreshDisplays);
   powerMonitor.on('lock-screen', () => {
     locked = true;
-    syncMouse();
+    syncInputs();
     endDrag(true);
     attention.reset();
     ignore(true);
@@ -572,19 +584,19 @@ function start() {
   powerMonitor.on('unlock-screen', () => {
     tickClock();
     locked = false;
-    syncMouse();
+    syncInputs();
     updateSurface();
     updatePanel();
     lastPoint = undefined;
   });
   powerMonitor.on('suspend', () => {
     suspended = true;
-    syncMouse();
+    syncInputs();
     updateSurface();
   });
   powerMonitor.on('resume', () => {
     suspended = false;
-    syncMouse();
+    syncInputs();
     updateSurface();
     updatePanel();
     tickClock();
@@ -601,6 +613,7 @@ function start() {
   app.on('before-quit', () => {
     quitting = true;
     mouse.stop();
+    typing.stop();
     gesture = undefined;
     clearInterval(timer);
     clearInterval(pointer);
@@ -614,6 +627,7 @@ function start() {
   surface.on('blur', () => endDrag(true));
   surface.on('closed', () => {
     surfaceReady = false;
+    typing.stop();
   });
   surface.webContents.on('render-process-gone', () => {
     app.exit(1);

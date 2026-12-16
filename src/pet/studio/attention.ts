@@ -41,7 +41,11 @@ export class Attention {
 
   // Accept only the kind of panel event. No key, text or modifier information.
   panelInput(now: number, kind: string): Extract<PetEvent, { type: 'tap' }> | undefined {
-    if (kind !== 'keyDown' || now < this.nextTap) return;
+    if (kind === 'keyDown') return this.tap(now);
+  }
+
+  tap(now: number): Extract<PetEvent, { type: 'tap' }> | undefined {
+    if (now < this.nextTap) return;
     this.nextTap = now + 100;
     return { type: 'tap' };
   }

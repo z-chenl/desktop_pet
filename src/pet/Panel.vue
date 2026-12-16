@@ -11,6 +11,7 @@ const switches = {
   roam: '在窝边散步',
   quiet: '勿扰模式',
   mouseSync: '同步桌面鼠标左右键',
+  typingSync: '同步桌面打字节奏',
   through: '鼠标穿透',
   hidden: '隐藏橘猫',
 };
@@ -405,22 +406,31 @@ function patch(changes: Partial<PetState['settings']>) {
             </button>
           </div>
         </div>
-        <button
-          v-for="(name, key) in switches"
-          :key="key"
-          class="switch"
-          role="switch"
-          :aria-checked="state.settings[key]"
-          @click="patch({ [key]: !state.settings[key] })"
-        >
-          {{ name }}<span />
-        </button>
-        <p v-if="state.mouseSyncFailed" class="caption" role="status">
-          当前系统无法同步桌面鼠标。仍可直接左击或右击猫爪下的小鼠标。
-        </p>
-        <p v-else class="caption">
-          开启同步后，在其他应用按左右键，小鼠标也会亮起。仅在本机处理，不保存点击记录。
-        </p>
+        <template v-for="(name, key) in switches" :key="key">
+          <button
+            class="switch"
+            role="switch"
+            :aria-checked="state.settings[key]"
+            :aria-describedby="key === 'typingSync' ? 'typing-info' : undefined"
+            @click="patch({ [key]: !state.settings[key] })"
+          >
+            {{ name }}<span />
+          </button>
+          <template v-if="key === 'mouseSync'">
+            <p v-if="state.mouseSyncFailed" class="caption" role="status">
+              当前系统无法同步桌面鼠标。仍可直接左击或右击猫爪下的小鼠标。
+            </p>
+            <p v-else class="caption">在其他应用按左右键，小鼠标也会亮起。不保存点击记录。</p>
+          </template>
+          <template v-if="key === 'typingSync'">
+            <p id="typing-info" class="caption">
+              橘猫会跟着打字，密码框中的敲击也可能触发。只在本机感知节奏，不识别键名，不保存或上传输入。
+            </p>
+            <p v-if="state.typingSyncFailed" class="caption" role="status">
+              桌面打字同步不可用。仍可在猫爪便签里打字或点击小键盘。
+            </p>
+          </template>
+        </template>
         <p class="caption">穿透或隐藏后，可从托盘恢复互动。勿扰时仅记录到期事项。</p>
         <div class="actions">
           <button @click="issue({ type: 'home' })">回主屏并恢复互动</button>

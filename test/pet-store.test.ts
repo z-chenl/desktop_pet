@@ -46,6 +46,7 @@ test('patch only known settings without changing the input or invoking accessors
     hidden: true,
     onTop: false,
     mouseSync: true,
+    typingSync: true,
   };
   assert.deepEqual(patchSettings(settings, changes), changes);
   assert.deepEqual(settings, defaults().settings);
@@ -59,6 +60,7 @@ test('patch only known settings without changing the input or invoking accessors
     { through: 'true' },
     { onTop: null },
     { mouseSync: 'true' },
+    { typingSync: 1 },
     { hidden: true, file: 'unknown' },
     JSON.parse('{"__proto__":{}}'),
     Object.create({ hidden: true }),
@@ -237,4 +239,26 @@ test('旧版偏好原样载入，不默默开启跨应用按钮同步，重启�
   old.settings.mouseSync = true;
   saveState(dir, old);
   assert.deepEqual(readState(dir), { data: old, warning: '' });
+});
+
+test('r9 和 r10 设置升级时打字同步默认关闭，不影响鼠标、便签或落点', (t) => {
+  const dir = fixture(t);
+  const data = defaults();
+  data.tasks.note = '旧版测试';
+  data.position = { x: -200, y: 360 };
+  const { mouseSync, typingSync, ...legacy } = data.settings;
+  assert.equal(typingSync, false);
+  const saveOld = (settings: object) =>
+    writeFileSync(join(dir, 'state.json'), JSON.stringify({ ...data, settings }));
+  saveOld(legacy);
+  assert.deepEqual(readState(dir), { data, warning: '' });
+  data.settings.mouseSync = !mouseSync;
+  saveOld({ ...legacy, mouseSync: true });
+  assert.deepEqual(readState(dir), { data, warning: '' });
+  data.settings = patchSettings(data.settings, { typingSync: true, mouseSync: false });
+  saveState(dir, data);
+  assert.deepEqual(readState(dir), { data, warning: '' });
+  const { quiet, ...invalid } = data.settings;
+  saveOld(invalid);
+  assert.ok(readState(dir).warning);
 });
