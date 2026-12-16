@@ -76,7 +76,14 @@ async function main() {
       el.width = 800;
       el.height = 672;
       const c = el.getContext('2d', { willReadFrequently: true });
+      // Count only the sock, without the cream muzzle, bib or tongue.
+      const layer = document.createElement('canvas');
+      layer.width = layer.height = 200;
+      const paw = layer.getContext('2d', { willReadFrequently: true });
       const stats = {
+        sockMin: Infinity,
+        sockMax: 0,
+        sweep: {},
         minMargin: 800,
         peakStep: 0,
         tipContacts: [],
@@ -91,7 +98,7 @@ async function main() {
         dips: [],
       };
       const offset = ([x, y]) => (Math.round(2 * (x - 76)) + 800 * Math.round(2 * (y + 8))) * 4;
-      let first;
+      let first, lastY;
       for (let i = 0; i <= Groom.frames; i++) {
         Groom.draw(c, i);
         const pixels = c.getImageData(0, 0, 800, 672).data;
@@ -102,6 +109,31 @@ async function main() {
         }
         const { q, h, tip, trunk } = Groom.pose(i),
           next = Groom.pose(i + 1).q;
+        paw.reset();
+        paw.setTransform(3, 0, 0, 3, 100 - 3 * q[50], 100 - 3 * q[51]);
+        paw.lineCap = paw.lineJoin = 'round';
+        Groom.foreleg(paw, q);
+        const colors = paw.getImageData(0, 0, 200, 200).data;
+        let white = 0;
+        for (let j = 2; j < colors.length; j += 4) {
+          if (colors[j] > 196 && colors[j + 1] > 230) white++;
+        }
+        const area = Math.round((white / 9) * 10) / 10;
+        stats.sockMin = Math.min(stats.sockMin, area);
+        stats.sockMax = Math.max(stats.sockMax, area);
+
+        // Undo head roll and translation to measure the wrist relative
+        // to the same left-eye landmark as the occlusion test below.
+        if (i >= 203 && i <= 220) {
+          const angle = (h[2] * Math.PI) / 180;
+          const dx = q[50] - h[0],
+            dy = q[51] - h[1];
+          const x = dx * Math.cos(angle) + dy * Math.sin(angle) + 27;
+          const y = dy * Math.cos(angle) - dx * Math.sin(angle) - 4 - h[3] * 11;
+          if (Math.abs(x) > 9 || (i > 203 && y <= lastY)) throw Error('lost cheek sweep ' + i);
+          lastY = y;
+          if ([203, 211, 220].includes(i)) stats.sweep[i] = Math.round(y * 10) / 10;
+        }
         const step = Math.hypot(q[50] - next[50], q[51] - next[51]);
         stats.peakStep = Math.max(stats.peakStep, step);
         if (!q.concat(h).every(Number.isFinite) || step > 6) throw Error('trajectory ' + i);
@@ -208,6 +240,8 @@ async function main() {
     console.log(audit);
     assert.ok(audit.minMargin >= 12 && audit.wipe);
     assert.equal(audit.checkedOpenings, 211);
+    assert.ok(audit.sockMin > 500 && audit.sockMax < 650 && audit.sockMax < audit.sockMin * 1.05);
+    assert.ok(audit.sweep[203] < -20 && audit.sweep[220] > 18 && Math.abs(audit.sweep[211]) < 8);
     // Both dips and both rebounds should travel through the spine, with
     // progressively smaller shifts at the head, shoulder and back stripe.
     assert.equal(audit.dips.length, 5);
