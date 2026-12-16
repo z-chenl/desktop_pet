@@ -517,7 +517,7 @@ export class Director {
         15 * lift +
         squash * 12 +
         stretch * 24 +
-        grooming * (15 + 4.4 * washPaw.lick - 5.8 * washPaw.high) +
+        grooming * (16 + 6.5 * washPaw.lick - 4.2 * washPaw.high) +
         reach * 12 +
         load * 9 +
         settle * 4 +
@@ -604,10 +604,14 @@ export class Director {
         place({ ...hand(mx + 1 + shift, my - 6 + click * 1.3), squish: click * 0.81 }, grip);
       }
       // Keep one paw planted when leaning into a stroke.
-      if (i === 0) place(hand(83 + 4 * rubSide, 141 + breath * 1.6 - 3 * rubSide, 1), pet);
+      if (i === 0) place(hand(63 + 5 * rubSide, 142 + breath * 1.2 - 2 * rubSide, 0.63), pet);
       else place(seated, pet);
       if (touchSide === side) place(hand(i ? 144 : 74, 145, 0.8), pawTouch);
-      place(hand(i ? 123 : 90, i ? 165 : 164, 0.12), asleep);
+      // Set the paws down one after the other, before resting the chin.
+      // On waking, keep both planted until the face has cleared them.
+      const tuck = i ? ramp(asleep, 0.19, 0.55) : ramp(asleep, 0.03, 0.43);
+      place(hand(i ? 117 : 95, i ? 165 : 164, 0.08), tuck);
+      dest.y -= (i ? 15 : 31) * tuck * (1 - tuck);
       const extension = extend * ramp(local('stretch'), i * 85, 235 + i * 85);
       place({ ...hand(131 + side * 23, 177 + side * 3), squish: stretch * 0.88 }, extension);
       if (i === 0) {
@@ -617,7 +621,7 @@ export class Director {
         dest.y -= 31 * fold;
         dest.curl += fold * 0.62;
         place(hand(head.x + washPaw.x, head.y + washPaw.y, 0.54 + 0.4 * washPaw.high), grooming);
-        dest.x -= 10 * Math.sin(Math.PI * grooming);
+        dest.x -= 3 * Math.sin(Math.PI * grooming);
       } else {
         place(hand(178 + 16 * beckon, 118 - 19 * beckon, 0.9 - 0.62 * beckon), wave);
         place(seated, toy);

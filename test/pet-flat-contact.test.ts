@@ -83,7 +83,7 @@ test('整段理毛中肘关节不翻折、另一爪着地，舌头只在靠近�
     const ms = (i * 1000) / 60,
       f = at(ms, 'groom'),
       s = shoulder(f, 0);
-    const dx = f.elbow.x - s.x + 3 * f.grooming,
+    const dx = f.elbow.x - s.x,
       dy = f.elbow.y - s.y;
     const angle = Math.atan2(-dx, dy);
     assert.ok(Math.hypot(dx, dy) > 10);
@@ -131,7 +131,7 @@ test('擦脸途中收到敲击时肘部保持支撑，另一爪敲键不提前�
         if (!j) d.strike(500 + start, key);
         const f = at(start + ms, j < 0 ? 'groom' : 'idle', j < 0 ? start + ms : ms);
         const s = shoulder(f, 0),
-          dx = f.elbow.x - s.x + 3 * f.grooming,
+          dx = f.elbow.x - s.x,
           dy = f.elbow.y - s.y;
         const angle = Math.atan2(-dx, dy);
         if (j >= 0) {
@@ -143,4 +143,41 @@ test('擦脸途中收到敲击时肘部保持支撑，另一爪敲键不提前�
       }
     }
   }
+});
+
+test('理毛全程前臂的方向范围有界，肘在腕和肩的下方', () => {
+  // Smooth consecutive frames alone still permit a slow full revolution.
+  for (const hz of [24, 60, 120]) {
+    const { at } = rig();
+    const angles: number[] = [];
+    for (let i = 0; i < (durations.groom * hz) / 1000; i++) {
+      const f = at((i * 1000) / hz, 'groom');
+      if (!f.fold) continue;
+      const paw = f.arms[0]!;
+      assert.ok(f.elbow.y >= paw.y);
+      assert.ok(f.elbow.y > shoulder(f, 0).y + 10);
+      const angle = Math.atan2(paw.x - f.elbow.x, f.elbow.y - paw.y);
+      assert.ok(Math.abs(f.wristAngle - angle) < 1e-6);
+      angles.push(angle);
+    }
+    assert.ok(angles.length > 3 * hz);
+    assert.ok(Math.max(...angles) - Math.min(...angles) < (70 * Math.PI) / 180);
+  }
+});
+
+test('趴睡先落爪再低头，起身抬头前保持两个独立支点', () => {
+  const { at } = rig();
+  const settled = new Set<string>();
+  for (let ms = 0; ms < 3600; ms += 10) {
+    const f = ms < 2300 ? at(ms, 'sleep') : at(ms, 'wake', ms - 2300);
+    const left = f.arms[0]!,
+      right = f.arms[1]!;
+    assert.ok(right.x - left.x >= 16);
+    if (f.asleep >= 0.55) {
+      assert.ok(right.x - left.x >= 21);
+      assert.ok(left.y >= 163 && right.y >= 163);
+      settled.add([left.x, left.y, right.x, right.y].join(','));
+    }
+  }
+  assert.equal(settled.size, 1);
 });

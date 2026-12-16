@@ -1,8 +1,8 @@
-// Offline P02 viewer. No desktop hooks, network or stored settings.
+// Offline P03 viewer. No desktop hooks, network or stored settings.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { painter } from './tabby-painter.mjs';
-const baseline = 'fb67bb637bd4cbcd093680f76d5273557e656a37';
+const baseline = '23a57f946979b16cf86e0f1bafa7755e64d3c1d9';
 const extra = `
  export {locate,rubs} from './src/pet/flat/gestures.ts';
  export {pick} from './src/pet/flat/paint.ts';
@@ -11,7 +11,7 @@ function mount() {
   const $ = (id) => document.getElementById(id);
   const tabs = [...document.querySelectorAll('nav button')];
   const [oldCat, cat] = document.querySelectorAll('canvas');
-  const artists = [R12, R13],
+  const artists = [P02, P03],
     contexts = [oldCat, cat].map((c) => c.getContext('2d', { willReadFrequently: true }));
   const names = {
     crown: '头顶',
@@ -40,16 +40,14 @@ function mount() {
     held = spot;
     for (const i of [0, 1]) {
       pose(i, 'idle');
-      if (i === 1 || ['ear', 'crown', 'cheek'].includes(spot.zone))
-        players[i].d.touch(true, time, spot);
+      players[i].d.touch(true, time, spot);
     }
     $('state').textContent = '正在触摸 · ' + names[spot.zone];
   }
   function release() {
     if (!held) return;
     players.forEach((p) => p.d.touch(false, time));
-    pose(0, 'rub');
-    if (R13.rubs(held)) pose(1, 'rub');
+    if (P03.rubs(held)) players.forEach((_, i) => pose(i, 'rub'));
     $('state').textContent = names[held.zone] + ' · 已松开';
     held = undefined;
   }
@@ -66,9 +64,9 @@ function mount() {
     tabs.forEach((el, i) => el.setAttribute('aria-pressed', String(index === i)));
     $('state').textContent = ['轻点或按住猫咪', '前爪抬起 · 留意肘部', '入睡 · 留意胸背'][scene];
     $('tip').textContent = [
-      '按住右边的脸颊，再试试背部和前爪。两边会同时回应。',
-      '观察舔爪、擦脸和落爪。可以在擦脸时直接点猫，试试动作衔接。',
-      '下巴落在爪上后，等她醒来或轻点猫咪。',
+      '按住橘猫的左脸或右脸，观察抬起的前爪和胸口之间的空隙。',
+      '试试半速，观察抬爪、舌头碰到爪尖和擦脸后放下的过程。',
+      '看两只前爪先后落稳，再轻点猫咪，观察抬头和收爪的顺序。',
     ][scene];
     players.forEach((p, i) => pose(i, ['idle', 'groom', 'sleep'][scene]));
   }
@@ -89,8 +87,7 @@ function mount() {
       if (t > 800)
         $('state').textContent =
           t > 4900 ? '理毛结束' : t > 4250 ? '放下前爪' : t > 2270 ? '擦洗脸颊' : '低头舔爪';
-      if (t >= 2800 && players[0].pose === 'groom') pose(0, 'idle');
-      if (t >= 4900 && players[1].pose === 'groom') pose(1, 'idle');
+      if (t >= 4900 && players[1].pose === 'groom') players.forEach((_, i) => pose(i, 'idle'));
     }
     if (scene === 2) {
       if (t > 1780 && players[1].pose === 'sleep') $('state').textContent = '枕爪休息';
@@ -132,14 +129,14 @@ function mount() {
       const g = contexts[i],
         f = players[i].frame;
       if (!g.getImageData(Math.floor(x * 3), Math.floor(y * 3), 1, 1).data[3]) return;
-      const hit = R13.pick(g, f, x, y);
+      const hit = P03.pick(g, f, x, y);
       if (hit === 'keyboard' || hit === 'mouse') return;
       if (players[1].pose === 'sleep') {
         pause(false);
         wake();
         return;
       }
-      const spot = R13.locate(f, x, y, hit === 'head');
+      const spot = P03.locate(f, x, y, hit === 'head');
       select(0, true);
       pointer = e.pointerId;
       el.setPointerCapture(pointer);
@@ -181,7 +178,7 @@ const html = `<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline'">
-<title>橘猫动作室 · r13 交互样片</title>
+<title>橘猫动作室 · r13 P03 调整对照</title>
 <style>
 *{box-sizing:border-box} :root{--size:300px;--pine:#234e46;--orange:#be551f}
 body{margin:0;background:#f6f4ed;color:#293e36;font:14px/1.55 "Microsoft YaHei UI",sans-serif}
@@ -206,11 +203,11 @@ footer{padding-top:15px;border-top:1px solid #deded3}footer,.controls{flex-wrap:
 <main><header><div><small>TABBY &nbsp; / &nbsp; MOTION STUDY &nbsp; 13</small><h1>橘猫动作室</h1></div>
 <select id="size" aria-label="画布尺寸"><option value="300">大号 · 300</option><option value="240">标准 · 240</option><option value="180">小号 · 180</option></select></header>
 <nav><button>摸摸橘猫</button><button>舔爪洗脸</button><button>枕爪小睡</button><output id="state"></output></nav>
-<section class="pair"><article><div class="label"><strong>原版</strong><span>r12</span></div><canvas width="720" height="720" aria-label="原版橘猫"></canvas></article>
-<article><div class="label"><strong>交互样片</strong><span>r13</span></div><canvas width="720" height="720" aria-label="新版橘猫"></canvas></article></section>
+<section class="pair"><article><div class="label"><strong>上一版</strong><span>P02</span></div><canvas width="720" height="720" aria-label="原版橘猫"></canvas></article>
+<article><div class="label"><strong>修订版</strong><span>P03</span></div><canvas width="720" height="720" aria-label="新版橘猫"></canvas></article></section>
 <p id="tip"></p><footer><div class="controls"><button id="replay">重新播放</button><button id="pause">暂停</button>
 <select id="speed" aria-label="播放速度"><option value="1">原速</option><option value=".5">半速</option><option value=".25">四分之一速</option></select></div><label><input id="loop" type="checkbox" checked>循环播放</label></footer>
-</main><script>${await painter('R12', baseline)}\n${await painter('R13', undefined, extra)}\n(${mount.toString()})();</script></body></html>`;
-const output = process.argv[2] ?? 'dist/tabby-r13.html';
+</main><script>${await painter('P02', baseline)}\n${await painter('P03', undefined, extra)}\n(${mount.toString()})();</script></body></html>`;
+const output = process.argv[2] ?? 'dist/tabby-r13-p03.html';
 mkdirSync(dirname(output), { recursive: true });
 writeFileSync(output, html);

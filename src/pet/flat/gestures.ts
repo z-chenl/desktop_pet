@@ -43,27 +43,27 @@ export function stroke(ms: number, released: number, side: number, cheek: boolea
 // interpolation with slope limiting holds the extremes of each wipe.
 const wrist = [
   // time, x, y
-  [0, -34, 64],
-  [500, -32, 59],
-  [700, -39, 38],
-  [820, -30, 26],
+  [0, -32, 60],
+  [500, -32, 56],
+  [700, -28, 43],
+  [850, -18, 32],
   [1090, -6, 25],
-  [1370, -8, 30],
+  [1370, -10, 32],
   [1610, -6, 25],
-  [1900, -9, 30],
+  [1900, -10, 32],
   [2100, -6, 25],
-  [2300, -13, 23],
-  [2630, -26, -10],
-  [2720, -27, -11],
-  [2970, -35, 7],
-  [3230, -22, 26],
-  [3460, -8, 25],
+  [2300, -11, 23],
+  [2630, -22, -3],
+  [2720, -23, -4],
+  [2970, -30, 9],
+  [3230, -20, 25],
+  [3460, -7, 25],
   [3600, -9, 26],
-  [3920, -23, -6],
-  [4000, -25, -7],
-  [4260, -35, 17],
-  [4410, -39, 36],
-  [4580, -32, 57],
+  [3920, -21, -2],
+  [4000, -23, -3],
+  [4260, -30, 15],
+  [4410, -28, 36],
+  [4580, -31, 54],
   [4900, -31, 60],
 ] as const;
 
@@ -96,23 +96,21 @@ export function wash(ms: number) {
     0,
   );
   const high = pulse(ms, 2250, 2640, 2720, 3250) + pulse(ms, 3600, 3910, 4010, 4480);
-  // Author the wrist rotation as a separate track: never infer its
-  // angle from nearly coincident points on a foreshortened limb.
-  const raised = pulse(ms, 380, 1050, 4130, 4650);
-  const turn =
-    -2.86 +
-    3.5 * raised -
-    0.49 * high -
-    0.88 * pulse(ms, 2670, 2980, 3010, 3430) -
-    0.42 * pulse(ms, 4010, 4250, 4280, 4530);
-  const reach = 16 + 18 * raised + 11 * high;
+  // The elbow hangs beside the rib cage. The head dips to the paw,
+  // then the elbow rises only a little as the paw wipes the cheek.
+  // Project the bent limb toward the viewer on takeoff and landing.
+  const x = coord(1),
+    y = coord(2);
+  // Counter the head's dip to keep the elbow still through each lick.
+  const across = x + 26 + 2 * high - 4 * lick;
+  const below = Math.max(15, 51 - 9 * high - 6.5 * lick - y);
   return {
-    x: coord(1),
-    y: coord(2),
+    x,
+    y,
     lick,
     high,
-    turn,
-    reach,
-    fold: pulse(ms, 280, 490, 4510, 4740),
+    turn: Math.atan2(across, below),
+    reach: Math.hypot(across, below),
+    fold: pulse(ms, 535, 805, 4350, 4570),
   };
 }

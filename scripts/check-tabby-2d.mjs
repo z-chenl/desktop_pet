@@ -340,6 +340,75 @@ function audit() {
     }
   }
   check(contacts === score.length, 'count ' + contacts);
+  // A joined silhouette can hide both a glued foreleg and a single
+  // white blob under the chin. Probe the painted gaps during motion.
+  function pawGaps(g, sc) {
+    let touches = 0,
+      naps = 0,
+      minGap = Infinity,
+      minSeparation = Infinity;
+    for (const target of ['left', 'crown', 'right', 'nap']) {
+      const director = new Director();
+      const nap = target === 'nap';
+      for (let ms = -600; ms < (nap ? 3300 : 1900); ms += 20) {
+        const time = 1000 + ms;
+        if (!nap && ms === 0)
+          director.touch(true, time, {
+            zone: target === 'crown' ? 'crown' : 'cheek',
+            side: target === 'left' ? -1 : target === 'right' ? 1 : 0,
+          });
+        if (!nap && ms === 1200) director.touch(false, time);
+        const pose =
+          ms < 0 ? 'idle' : nap ? (ms < 2300 ? 'sleep' : 'wake') : ms < 1200 ? 'idle' : 'rub';
+        const f = director.sample({
+          time,
+          pose,
+          elapsed: pose === 'wake' ? ms - 2300 : pose === 'rub' ? ms - 1200 : Math.max(0, ms),
+          liftDuration: 0,
+          playing: false,
+        });
+        if (nap ? f.asleep < 0.55 : f.pet < 0.65) continue;
+        g.clearRect(0, 0, 240, 240);
+        paint(g, { ...f, desk: 0 }, false);
+        const [left, right] = f.arms;
+        const row = g.getImageData(
+          0,
+          Math.floor((nap ? 165 : left.y - 5) * sc),
+          g.canvas.width,
+          1,
+        ).data;
+        const start = Math.floor(left.x * sc),
+          end = Math.floor((nap ? right.x : f.base.x) * sc);
+        const label = g.canvas.width + ' ' + target + ' ' + ms;
+        let run = 0,
+          gap = 0;
+        for (let x = start + 1; x < end; x++) {
+          // Ignore the pale shadow on white toes. Require uninterrupted
+          // coat/ink between the socks or transparency beside a raised arm.
+          const clear = nap ? row[4 * x + 2] < 145 : row[4 * x + 3] < 32;
+          run = clear ? run + 1 : 0;
+          gap = Math.max(gap, run);
+        }
+        if (nap) {
+          const white = (x) => row[4 * x + 2] > 180 && row[4 * x + 3] > 210;
+          check(white(start) && white(end), 'missing sock ' + label);
+          minSeparation = Math.min(minSeparation, gap);
+          check(gap >= 2, 'merged socks ' + label);
+          naps++;
+        } else {
+          check(
+            row[4 * start + 3] > 200 && row[4 * end + 3] > 200,
+            'missing arm or torso ' + label,
+          );
+          minGap = Math.min(minGap, gap);
+          check(gap >= 3, 'joined arm ' + label);
+          touches++;
+        }
+      }
+    }
+    check(touches > 120 && naps > 50, 'insufficient contact samples');
+    return { touches, minGap, naps, minSeparation };
+  }
   const reports = [];
   for (const size of [180, 240, 300]) {
     // Render the cat alone: desk and labels cannot conceal a disconnected paw.
@@ -392,7 +461,14 @@ function audit() {
     check(pick(g, origin, 126, 136) === 'body', 'body pick');
     check(pick(g, origin, origin.mx, origin.my) === 'mouse', 'mouse pick');
     for (const k of keys) check(pick(g, origin, k.x, k.y) === 'keyboard', k.id + ' passive key');
-    reports.push({ size, connected: joined, minMargin: margin, maxRects, keys: keys.length });
+    reports.push({
+      size,
+      connected: joined,
+      minMargin: margin,
+      maxRects,
+      keys: keys.length,
+      paws: pawGaps(g, sc),
+    });
   }
   return {
     png: grid.canvas.toDataURL().split(',')[1],
