@@ -210,3 +210,11 @@ Codex 处置：移除画面键盘点击触发。真实键名仅在用户主动�
 > 好的，按照你的思路先开始下一步吧
 
 Codex 已提交[九格姿势复看稿](r13/p03/groom-study/README.md)供选择。用户尚未确认新姿势，未评价连续播放效果。Work 待审核。
+
+#### 第二稿复看反馈 · 2026-12-16 本机会话记录
+
+用户看过 [8b3f4144e9a37af77e6b35e08545ccd78f4b06e0 中的九格分镜](https://github.com/z-chenl/desktop_pet/blob/8b3f4144e9a37af77e6b35e08545ccd78f4b06e0/docs/iterations/TABBY-2D/r13/p03/groom-study/poses.png)后回复原话如下。
+
+> 这一版本好了很多，很接近了
+
+Codex 将第二稿保留为后续对照。反馈针对静态分镜整体，用户未单独指定哪一格需要改动。连续动画效果尚待验证。
