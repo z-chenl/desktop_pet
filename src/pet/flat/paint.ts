@@ -23,21 +23,27 @@ export function shoulder(f: FlatFrame, i: number) {
   // Drop the mouse shoulder slightly while the far shoulder follows the back.
   const p = spine(f, shoulderLevel);
   const side = i ? 1 : -1;
+  const extension = i ? ramp(f.arms[i]!.x - p.x, 42, 86) * f.typing : f.reach;
   return pt(
-    p.x + side * (13 + f.asleep * 3 + f.loose) - (i ? 6 : 10) * f.lean,
-    p.y + (i ? 0 : 6 * f.lean) - 5 * f.asleep,
+    p.x + side * (13 + f.asleep * 3 + f.loose + 7 * extension) - (i ? 6 : 10) * f.lean,
+    p.y +
+      (i ? 0 : 6 * f.lean) -
+      5 * f.asleep +
+      side * f.transfer * 3.2 +
+      f.breath * 0.68 +
+      6 * extension,
   );
 }
 
 function tail(c: Ctx, f: FlatFrame) {
-  const phase = f.time * 0.0034;
+  const { root, tip: curl } = f.tail;
   const p = spine(f, 0.71);
   c.save();
   c.translate(p.x + 24, p.y);
-  c.rotate(f.loose * 1.18 - f.swing * 0.23 + f.asleep * 0.41);
-  const tip = pt(59 + 3 * Math.sin(phase), -21 + 4 * Math.sin(phase + 0.6) + f.squash * 8);
-  const a = pt(47, -21 + 3 * Math.sin(phase));
-  const b = pt(38, 2 + 3 * Math.cos(phase));
+  c.rotate(f.loose * 1.18 - f.swing * 0.23 + f.asleep * 0.41 - root * 0.135);
+  const tip = pt(59 - 4 * curl * curl - 2 * curl, -21 - 12.5 * curl + f.squash * 8);
+  const a = pt(47 - curl * 2, -21 - 4 * curl);
+  const b = pt(38, 2 - 3 * root);
   const d = `M0 0 C20 6 28 9 ${pair(b)} S${pair(a)} ${pair(tip)}`;
   line(c, d, seam, 15.5);
   line(c, d, coat, 12.6);
@@ -56,7 +62,7 @@ function tail(c: Ctx, f: FlatFrame) {
     patch(c, 'M-3.6 -6.2 Q-1 0 -4 6.2 L2.7 6.2 Q6 0 3.6 -6.2Z', band);
     c.restore();
   };
-  ring(pt(23, 4.85 + Math.cos(phase) * 0.65), -0.01);
+  ring(pt(23, 5.27 - root * 0.56), 0.045 - root * 0.08);
   for (const u of [0.08, 0.71]) {
     const q = sample(u),
       r = sample(u + 0.015);
@@ -84,9 +90,12 @@ function haunch(f: FlatFrame, i: number) {
   const toe = (x: number, y: number) => pt(foot.x + s * x, foot.y + y);
   // Let the outer shoulder slope from cheek to hip. Only a tucked
   // sleeping pose needs to round the back behind the head.
+  const sideLoad = s * f.transfer * 2.9;
   const upper = pt(
-    chest.x + s * (24 + 5 * hang + 11 * f.asleep) - (i ? 4 : 16) * f.lean,
-    chest.y + 2 * f.lean - 29 * f.asleep + (i ? -4 : 5) * lean,
+    chest.x +
+      s * (24 + 5 * hang + 11 * f.asleep + 1.4 * f.breath * (1 - 0.85 * lean)) -
+      (i ? 4 : 16) * f.lean,
+    chest.y + sideLoad + 2 * f.lean - 29 * f.asleep + (i ? -4 : 5) * lean,
   );
   const edge = toe(7.5 + 0.5 * hang, -4 + 2 * hang);
   const outer = toe(9, 6 + hang * 3);
@@ -103,7 +112,7 @@ function haunch(f: FlatFrame, i: number) {
       f.head.x + s * 24 + (i ? 4 : 1) * lean,
       f.head.y + 6 - 26 * f.asleep - (i ? 3 : 0) * lean,
     ),
-    flank: pt(thigh.x - roll - 6 * near, thigh.y - 21 + 9 * f.asleep),
+    flank: pt(thigh.x - roll - 6 * near, thigh.y - 21 + 9 * f.asleep - f.breath * 1.9),
     round: pt(thigh.x + roll * 0.5 + 3 * near, thigh.y + 11),
     calf: pt(edge.x + s * (0.25 + hang), edge.y - 3 - 15 * hang),
     heel: toe(-8, -2),
@@ -228,7 +237,7 @@ function arm(c: Ctx, f: FlatFrame, i: number, torso: ReturnType<typeof body>) {
   const support = i ? 0 : shoulderLoad(f) * (1 - ramp(groom, 0.08, 0.48));
   const wide = 10 + 8 * support,
     elbow = 6.8 + 2 * support;
-  const bend = side * Math.min(4 + 4 * paw.curl, len * 0.36);
+  const bend = side * Math.min(4 + 8 * paw.curl + 2.1 * paw.squish, len * 0.36);
   const angle = Math.atan2(-dx, dy);
   // The wrist normal follows the final tangent, including when both paws
   // fold in. A rigid end cap here makes a sharp corner at the sock.

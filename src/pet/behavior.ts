@@ -124,8 +124,17 @@ export class CatBehavior {
       }
     }
   }
-  activity(now: number) {
-    if (this.pose === 'sleep' || this.pose === 'walk' || this.pose === 'groom') this.rest(now);
+  activity(now: number, source: 'look' | 'input' = 'input') {
+    // A moving pointer can wake the cat gently. An actual click or keystroke
+    // needs both paws available immediately, even halfway through a stretch.
+    if (this.pose === 'sleep' && source === 'look') return this.enter('wake', now);
+    if (
+      this.pose === 'sleep' ||
+      this.pose === 'walk' ||
+      this.pose === 'groom' ||
+      (source === 'input' && (this.pose === 'wake' || this.pose === 'stretch'))
+    )
+      this.rest(now);
     if (this.pose === 'idle') this.until = Math.max(this.until, now + 12500);
   }
   advance(now: number) {

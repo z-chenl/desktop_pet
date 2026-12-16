@@ -6,17 +6,25 @@ export const coat = '#ffb457',
   ink = '#48291f',
   seam = '#723d26',
   weight = 1.45;
-const outline = `M-31 -12
-  C-32 -22 -31 -38 -27 -39
-  Q-23 -41 -12 -28
-  Q0 -31 12 -28
-  Q23 -41 27 -39
-  C31 -38 32 -22 31 -12
-  C35 -5 37 6 32 13
-  C28 19 14 27 5 27
-  L-5 27
-  C-14 27 -28 19 -32 13
-  C-37 6 -35 -5 -31 -12 Z`;
+// The ear tips pivot out and down around a fixed root. The pink interior
+// and the hit contour use the same pose. The cheek and brow stay anchored.
+function outline(ears: readonly number[] = []) {
+  const left = ears[0] ?? 0,
+    right = ears[1] ?? 0;
+  const tip = (v: number, side: number, x: number, y: number) =>
+    `${side * (x + v * 6.4)} ${y + v * 9}`;
+  return `M-31 -12
+    C-32 -22 ${tip(left, -1, 31, -38)} ${tip(left, -1, 27, -39)}
+    Q${tip(left, -1, 23, -41)} -12 -28
+    Q0 -31 12 -28
+    Q${tip(right, 1, 23, -41)} ${tip(right, 1, 27, -39)}
+    C${tip(right, 1, 31, -38)} 32 -22 31 -12
+    C35 -5 37 6 32 13
+    C28 19 14 27 5 27
+    L-5 27
+    C-14 27 -28 19 -32 13
+    C-37 6 -35 -5 -31 -12 Z`;
+}
 export function patch(
   c: CanvasRenderingContext2D,
   d: string,
@@ -54,7 +62,9 @@ export function line(c: CanvasRenderingContext2D, d: string, color: string, widt
   c.stroke(new Path2D(d));
 }
 
-type Expression = Pick<FlatFrame, 'ex' | 'ey' | 'look' | 'nod' | 'shut' | 'pet' | 'startled'>;
+type Expression = Pick<FlatFrame, 'ex' | 'ey' | 'look' | 'nod' | 'shut' | 'pet' | 'startled'> & {
+  ears?: readonly number[];
+};
 // One local eye, reflected at the bridge. The gaze leads the head, while
 // the lids follow the slower turn so the near eye can stay a little wider.
 function eye(c: CanvasRenderingContext2D, side: number, f: Expression) {
@@ -90,13 +100,16 @@ function eye(c: CanvasRenderingContext2D, side: number, f: Expression) {
 export function head(c: CanvasRenderingContext2D, f: Expression) {
   c.save();
   c.lineCap = c.lineJoin = 'round';
-  const shape = patch(c, outline, coat);
+  const shape = patch(c, outline(f.ears), coat);
   c.save();
   c.clip(shape);
   for (const side of [-1, 1]) {
     c.save();
     c.scale(side, 1);
-    patch(c, 'M17 -26 Q23 -34 26 -34 Q28 -34 28 -17 Q23 -24 17 -26', '#ff9781');
+    const tip = f.ears?.[side < 0 ? 0 : 1] ?? 0;
+    const h = -34 + 8 * tip;
+    const x = 26 + 5.5 * tip;
+    patch(c, `M17 -26 Q${x - 3} ${h} ${x} ${h} Q${x + 2} ${h} 28 -17 Q23 -24 17 -26`, '#ff9781');
     patch(c, 'M36 -8 Q26 -5 26 -2 Q26 0 36 -1Z M36 3 Q27 4 27 6 Q27 8 35 10Z', band);
     c.restore();
   }
@@ -130,6 +143,9 @@ export function head(c: CanvasRenderingContext2D, f: Expression) {
     c.save();
     c.scale(side, 1);
     c.translate(side * 2.2 * f.look, f.nod * 1.35);
+    c.translate(24, 13);
+    c.rotate(f.pet * 0.1 - f.startled * 0.15 - side * f.look * 0.065);
+    c.translate(-24, -13);
     line(c, 'M24 10 Q30 9 40 9 M24 13 Q31 13 39 16 M23 16 Q30 17 36 22', seam, 1.05);
     c.restore();
   }
@@ -142,7 +158,7 @@ export function headHit(f: FlatFrame, x: number, y: number, c: CanvasRenderingCo
     v = Math.sin(f.tilt);
   c.save();
   c.resetTransform();
-  const hit = c.isPointInPath(new Path2D(outline), dx * u + dy * v, dy * u - dx * v);
+  const hit = c.isPointInPath(new Path2D(outline(f.ears)), dx * u + dy * v, dy * u - dx * v);
   c.restore();
   return hit;
 }

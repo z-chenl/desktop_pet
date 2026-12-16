@@ -2,6 +2,7 @@
 import { computed, ref, shallowRef, onUnmounted, nextTick } from 'vue';
 import Cat from './Cat.vue';
 import { Purr } from './studio/purr.ts';
+import { lids, listen } from './flat/cadence.ts';
 import { Director } from './flat/motion.ts';
 import { CatBehavior, frameRate } from './behavior.ts';
 import { FrameClock } from './frame-clock.ts';
@@ -102,8 +103,8 @@ function draw() {
   });
   const pace = frameRate(brain.pose, brain.playing);
   const moving = animation.busy(now) || (brain.pose === 'sleep' && frame.value.elapsed < 1100);
-  const blinking = now % 3960 > 2440 && now % 3960 < 2750;
-  const active = moving || (blinking && brain.pose !== 'sleep');
+  const detail = lids(now) || listen(now, -1) || listen(now, 1);
+  const active = moving || (detail && brain.pose !== 'sleep') || brain.pose === 'groom';
   clock.schedule(active ? 60 : pace === 10 ? 16 : pace, now);
 }
 function react(cue: Cue) {
@@ -200,7 +201,7 @@ const dispose = pet.subscribe((event) => {
     const now = performance.now();
     const sleeping = brain.pose === 'sleep';
     const wake = !animation.busy(now) || sleeping;
-    brain.activity(now);
+    brain.activity(now, event.type === 'gaze' ? 'look' : 'input');
     if (event.type === 'gaze') animation.gaze(event.x, event.y, now);
     else if (!brain.playing)
       animation.strike(now, event.type === 'noteStrike' ? event.id : undefined);

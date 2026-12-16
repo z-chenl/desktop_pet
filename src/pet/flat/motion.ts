@@ -1,6 +1,7 @@
 import type { Point, Pose } from '../contracts.ts';
 import type { Frame } from '../motion.ts';
-import { pulse, ramp, lickAt, toyAt } from '../animation/curves.ts';
+import { pulse, ramp, toyAt } from '../animation/curves.ts';
+import { breathing, flick, footfall, hunt, lids, listen, nuzzle, wash } from './cadence.ts';
 import { keys, type Key } from './desk.ts';
 
 const mix = (a: number, b: number, u: number) => a + (b - a) * u;
@@ -78,11 +79,12 @@ class Paw {
       b = dropping ? contact : returning;
     const p = between(a, b, u);
     const across = ramp(Math.abs(hit.from.x - contact.x), 30, 66);
-    const clearance = 4 * u * (1 - u) * (dropping ? 8 + 15 * across : 5);
+    const arc = 4 * u * (1 - u);
+    const clearance = arc * (dropping ? (0.68 + 0.64 * (1 - u)) * (9 + 15 * across) : 9);
     return (this.now = {
       x: p.x,
       y: p.y - clearance,
-      curl: mix(a.curl, b.curl, u),
+      curl: Math.min(1, mix(a.curl, b.curl, u) + arc * (dropping ? 0.38 : 0.65)),
       squish: depth + (dropping ? a.squish : 0) * (1 - u),
     });
   }
@@ -147,7 +149,16 @@ export class Director {
   private lastPose: Pose = 'idle';
   private lastPlaying = false;
   private lastElapsed = 0;
-  private interrupted?: { pose: Pose; elapsed: number; at: number };
+  private interrupted = new Map<Pose, { elapsed: number; at: number }>();
+  private touchAt = 0;
+  private lastLook = -Infinity;
+  private cheek = new Follow(0);
+  private pendulum = new Follow(0);
+  private attend = new Follow(0);
+  private shoulderRoll = new Follow(0);
+  private compression = new Follow(0);
+  private tailBase = new Follow(0);
+  private tailTip = new Follow(0);
   private gazeTarget = { x: 0, y: 0 };
   private eyeX = new Follow(0);
   private eyeY = new Follow(0);
@@ -181,6 +192,7 @@ export class Director {
     this.awake = time + duration;
   }
   gaze(x: number, y: number, time: number) {
+    this.lastLook = time;
     this.gazeTarget = { x: bound(x), y: bound(y) };
     this.awake = Math.max(this.awake, time + 525);
   }
@@ -190,6 +202,7 @@ export class Director {
     this.next = 0;
   }
   touch(active: boolean, time: number) {
+    if (active && !this.petting) this.touchAt = time;
     this.petting = active;
     if (active) this.rest(time, 600);
     else this.awake = Math.max(this.awake, time + 680);
@@ -261,7 +274,8 @@ export class Director {
     this.last = t;
     const switched = pose !== this.lastPose || playing !== this.lastPlaying;
     if (pose !== this.lastPose) {
-      this.interrupted = { pose: this.lastPose, elapsed: this.lastElapsed, at: t };
+      this.interrupted.set(this.lastPose, { elapsed: this.lastElapsed, at: t });
+      this.interrupted.delete(pose);
     }
     this.lastElapsed = e;
     if (switched) {
@@ -281,130 +295,239 @@ export class Director {
     const age = t - this.previousTap;
     const two = t < this.bothUntil;
     const punching = age < 278;
-    const gaze = this.gazeTarget;
     const clock = t / 1000;
-    // Keep the last evaluated gesture while it fades out on interruption.
-    const past = this.interrupted;
-    const local = (p: Pose) => (pose === p ? e : past?.pose === p ? past.elapsed : 0);
+    // Freeze an interrupted gesture at its last sampled phase. Let its
+    // contribution fade even if a second cue interrupts the first transition.
+    for (const [name, past] of this.interrupted) {
+      if (t - past.at >= 220) this.interrupted.delete(name);
+    }
+    const local = (p: Pose) => (pose === p ? e : (this.interrupted.get(p)?.elapsed ?? 0));
+    const weight = (p: Pose) => {
+      const past = this.interrupted.get(p);
+      return pose === p ? 1 : past ? 1 - ramp(t - past.at, 0, 220) : 0;
+    };
     const beat = (p: Pose, a: number, b: number, c: number, d: number) =>
-      pulse(local(p), a, b, c, d) *
-      (pose === p ? 1 : past?.pose === p ? 1 - ramp(t - past.at, 0, 186) : 0);
-    const grooming = beat('groom', 0, 460, 2180, 2770);
-    const wave = beat('offer', 0, 410, 1030, 1570);
-    const stretch = beat('stretch', 0, 380, 810, 1330);
-    const step = beat('walk', 0, 380, 3420, 3860);
-    const peek = beat('peek', 0, 210, 950, 1310);
-    const startled = beat('sulk', 0, 156, 681, 1080);
+      pulse(local(p), a, b, c, d) * weight(p);
+    const grooming = beat('groom', 0, 490, 2310, 2790);
+    const washPaw = wash(local('groom'));
+    const wave = beat('offer', 70, 490, 1060, 1580);
+    const beckon = beat('offer', 490, 680, 730, 915) + 0.6 * beat('offer', 890, 1030, 1060, 1260);
+    const stretch = beat('stretch', 110, 590, 830, 1320);
+    const extend = beat('stretch', 0, 395, 880, 1330);
+    const step = beat('walk', 0, 390, 3440, 3880);
+    const peek = beat('peek', 0, 270, 815, 1340);
+    const startled = beat('sulk', 0, 136, 320, 1080);
+    const waking = beat('wake', 0, 355, 790, 1180);
+    const rising = Math.max(
+      beat('wake', 0, 310, 1200, 1420),
+      (1 - ramp(local('stretch'), 395, 560)) * weight('stretch'),
+    );
     const grab = pose === 'lift' ? e : pose === 'land' ? m.liftDuration : 0;
     const drop = pose === 'land' ? e : 0;
     const lift = ramp(grab, 0, 264) * (1 - ramp(drop, 0, 200));
     const loose = ramp(grab, 62, 400) * (1 - ramp(drop, 32, 275));
     const squash = ramp(grab, 0, 212) * pulse(drop, 132, 220, 245, 508);
-    const swing = loose * bound((m.sway ?? 0) * 0.2 + 0.23 * Math.sin(clock * 4));
-    const asleep = this.sleep.step(+(pose === 'sleep'), dt, pose === 'sleep' ? 155 : 78);
-    const rub = beat('rub', 0, 255, 765, 1220);
+    const sway = this.pendulum.step(bound((m.sway ?? 0) * 0.25), dt, 44);
+    const swing = loose * (sway + 0.12 * Math.sin(grab * 0.009) * Math.exp(-grab / 600));
+    const asleep = this.sleep.step(
+      +(pose === 'sleep'),
+      dt,
+      pose === 'sleep' ? 205 : pose === 'wake' ? 152 : 83,
+    );
+    const rub = beat('rub', 0, 285, 735, 1220);
     const pet = this.nuzzle.step(this.petting ? 1 : rub, dt, 52);
+    const rubSide = this.cheek.step(
+      this.petting ? Math.sin((t - this.touchAt) * 0.004) : nuzzle(local('rub')) * weight('rub'),
+      dt,
+      55,
+    );
     const toy = this.toys.step(+playing, dt, 52);
-    const reach = beat('pounce', 38, 334, 380, 736);
-    const focus = pose === 'focus' && !punching ? 1 : 0;
+    const chase = hunt(local('pounce'));
+    const reach = chase.strike * weight('pounce');
+    const load = chase.load * weight('pounce');
+    const fold = chase.fold * weight('pounce');
+    const settle = chase.settle * weight('pounce');
+    const focus = this.attend.step(+(pose === 'focus' && !punching), dt, 110);
     const hide = Math.max(lift, toy, step);
-    const free =
-      (1 - hide) *
-      (1 - asleep) *
-      (1 - pet) *
-      (1 - grooming) *
-      (1 - stretch) *
-      (1 - wave) *
-      (1 - peek);
-    const want = two ? 0 : free;
-    const grip = this.grip.step(want, dt, want < 0.5 ? 31 : 44);
-    const lean = this.lean.step(want * (punching ? 0.72 : 1), dt, 77);
+    const seatedWeight = two
+      ? 0
+      : (1 - hide) * (1 - asleep) * (1 - extend) * (1 - wave) * (1 - rising);
+    // Let the shoulder follow a fast wrist. A supported nuzzle and a
+    // quick glance don't need the whole 62-unit cross-desk transfer.
+    const want = seatedWeight * (1 - pet) * (1 - grooming) * (1 - 0.075 * peek);
+    const settling = this.grip.step(want, dt, want < 0.5 ? 37 : 44);
+    // Pin a supporting paw instead of letting a subpixel spring slide forever.
+    const grip = want === 0 && settling < 0.0001 ? 0 : settling;
+    const support = seatedWeight * (1 - 0.32 * pet) * (1 - 0.22 * peek) * (1 - 0.56 * grooming);
+    // The further the free paw travels, the more of the reach comes from
+    // the torso. Keep the other wrist on the mouse until it has its own beat.
+    const lastKey = this.tags.at(-1);
+    const bias = lastKey ? bound((lastKey.key.x - 148) / 60) : 0;
+    const acrossDesk = punching && !two ? ramp(bias, 0, 1) : 0;
+    const lean = this.lean.step(
+      support * (punching ? 0.8 - 0.24 * acrossDesk : 1),
+      dt,
+      two ? 77 : punching ? 58 : 98,
+    );
     // A frame can straddle the release instant, especially at low frame rates.
     const lowering = Math.min(dt, Math.max(0, age - 896));
     if (lowering < dt) this.curl.step(1, dt - lowering, 50);
     const curl = lowering ? this.curl.step(0, lowering, 35) : this.curl.x;
     const typing = this.roll.step(+(two || punching), dt, 64);
-    const lastKey = this.tags.at(-1);
-    const bias = lastKey ? bound((lastKey.key.x - 148) / 60) : 0;
     const rock = this.momentum.step(bias * typing, dt, 78);
     const mouseLeft = this.mouseLeft.pressure(t);
     const mouseRight = this.mouseRight.pressure(t);
     const click = Math.max(mouseLeft, mouseRight);
+    // Quiet eyes briefly leave a stationary pointer. A new target always
+    // takes priority. No idle sweeping while the cat is on watch.
+    const quiet = ramp(t - this.lastLook, 2350, 3950) * (1 - focus);
+    const glance =
+      quiet *
+      (pulse(t % 17300, 3070, 3290, 4310, 4860) -
+        0.78 * pulse(t % 17300, 10140, 10320, 11020, 11470));
+    const gaze = this.gazeTarget;
     const mx = this.mx.step(49 + gaze.x * 7 * grip, dt, 38);
     const my = this.my.step(184 + gaze.y * 5 * grip, dt, 40);
-
-    const tx = mix(gaze.x, bias * 0.6, typing * 0.75) - reach * 0.58;
-    const ty = mix(gaze.y, 0.93, typing) + reach * 0.42;
-    const ex = this.eyeX.step(bound(tx), dt, 23);
-    const ey = this.eyeY.step(bound(ty), dt, 26);
-    const look = this.headX.step(ex, dt, 59);
-    const nod = this.headY.step(ey, dt, 70);
-    const tilt = this.tilt.step(
-      look * 0.095 +
-        rock * 0.086 -
-        lean * 0.046 +
-        pet * 0.14 * Math.sin(clock * 5) +
-        grooming * 0.15 +
-        peek * 0.16 +
-        swing * 0.074,
+    const tx = mix(gaze.x * (1 - quiet * 0.54) + glance * 0.69, bias * 0.62, typing * 0.75);
+    const ty = mix(gaze.y * (1 - quiet * 0.48) - 0.23 * Math.abs(glance), 0.93, typing);
+    const attentive = 1 - Math.max(asleep, pet, grooming);
+    const ex = this.eyeX.step(bound(mix(tx, -0.9, toy) + 0.32 * wave) * attentive, dt, 23);
+    const ey = this.eyeY.step(
+      bound(mix(ty, 0.72 - 0.48 * fold, toy) - peek * 0.56 + 0.17 * focus) * attentive,
       dt,
-      59,
+      26,
     );
-    const breath = Math.sin(clock * 3.09);
-    const gait = step * Math.sin(local('walk') * 0.009);
-    const base = { x: 131 + swing * 12 + gait * 4, y: 168 + loose * 11 - lift * 7 + step * 1.2 };
+    const look = this.headX.step(ex, dt, 61);
+    const nod = this.headY.step(ey, dt, 75);
+    const breath = breathing(t);
+    const stride = (local('walk') * 2 * Math.PI) / 710;
+    const gait = step * Math.sin(stride);
+    const bounce = step * (1 - Math.cos(2 * stride)) * 0.5;
+    const tapLoad = this.compression.step(pulse(age, 30, 90, 105, 205), dt, 26);
+    const transfer = this.shoulderRoll.step(
+      rock * 0.82 + 0.43 * click * grip - 0.62 * grooming + 0.42 * wave + 0.66 * reach,
+      dt,
+      48,
+    );
+    const tilt = this.tilt.step(
+      look * 0.108 +
+        rock * 0.068 -
+        lean * 0.046 +
+        pet * (0.075 + 0.19 * rubSide) +
+        grooming * (0.17 + 0.16 * washPaw.high) +
+        peek * 0.205 +
+        swing * 0.105 -
+        wave * 0.085 -
+        0.19 * asleep +
+        0.045 * gait +
+        0.075 * startled,
+      dt,
+      58,
+    );
+    const base = {
+      x: 131 + swing * 12 + gait * 4 - 2.6 * stretch + 2 * load,
+      y: 168 + loose * 11 - lift * 7 - bounce * 2.3 - 8 * stretch + squash * 3,
+    };
     const head = {
       x:
         146 -
         62 * lean +
-        3.7 * look +
-        rock * 5 -
-        15 * reach +
-        pet * 3.6 * Math.sin(clock * 5) -
-        14 * grooming -
-        14 * asleep -
+        4.6 * look +
+        rock * 4.2 -
+        23 * reach +
+        load * 4 -
+        8 * settle +
+        pet * (7.6 * rubSide - 6) +
+        grooming * (-10 - 4 * washPaw.lick + 2.5 * washPaw.high) -
+        15 * asleep -
         14 * lift +
-        4 * peek +
-        3 * gait +
-        stretch * 8,
-      // Sit tall over the planted feet. Ease out the added seated height
-      // when the body compresses or hangs, keeping the sleeping chin low.
+        6 * peek -
+        2.5 * gait +
+        stretch * 5 -
+        6 * wave +
+        3 * startled,
       y:
         85 -
         11 * (1 - asleep) * (1 - lift) * (1 - squash) +
-        4 * typing +
-        nod * 3 +
-        breath * 1.05 +
-        pet * 5 +
+        3.2 * typing +
+        1.9 * tapLoad +
+        1.25 * click * grip +
+        nod * 3.4 +
+        breath * (0.84 - 0.47 * asleep) +
+        pet * (4.5 - 5 * rubSide) +
         asleep * 45 -
         15 * lift +
         squash * 12 +
-        stretch * 16 +
-        grooming * 7 +
-        reach * 7 +
+        stretch * 24 +
+        grooming * (10 + 4.4 * washPaw.lick - 3.8 * washPaw.high) +
+        reach * 12 +
+        load * 9 +
+        settle * 4 +
         focus * 4 -
-        peek * 8 -
-        startled * 4,
+        peek * 9 -
+        startled * 6 -
+        3 * wave -
+        1.6 * bounce -
+        4 * waking,
     };
-    const blink = pulse(t % 3960, 2460, 2530, 2630, 2710);
-    const shut = Math.max(blink * (1 - lift), pet, asleep, grooming, startled * 0.43);
-    const feet = ([-1, 1] as const).map((side) => ({
-      x:
-        base.x +
-        side * (27.5 - 10.5 * loose) +
-        swing * 5 +
-        step * side * Math.cos(local('walk') * 0.009) * 3,
-      y:
-        base.y -
-        2 +
-        loose * (26 + Math.sin(clock * 5 + side) * 3) +
-        squash * 1.3 -
-        5 * Math.max(0, side * gait),
-    }));
+    const blink = lids(t) * (1 - Math.max(lift, toy, typing * 0.72));
+    const shut = Math.max(
+      blink,
+      pet,
+      asleep,
+      grooming,
+      startled * 0.48,
+      waking * 0.41,
+      stretch * 0.81,
+    );
+    // Rotate one pinna independently. Flatten both for a flinch, relax
+    // during a rub and turn towards a glance, without scaling the face.
+    const ears = ([-1, 1] as const).map((side) =>
+      bound(
+        0.8 * listen(t, side) * (1 - 0.8 * asleep) +
+          0.83 * startled +
+          0.42 * asleep +
+          0.28 * pet +
+          0.32 * side * look -
+          0.21 * (peek + toy) +
+          0.18 * side * swing +
+          (side < 0 ? 0.56 * grooming * washPaw.high : 0),
+        1.16,
+      ),
+    );
+    const tailRoot = this.tailBase.step(
+      0.4 * look +
+        0.54 * gait +
+        0.54 * lift +
+        0.32 * rock -
+        0.72 * stretch +
+        0.96 * load -
+        reach +
+        0.5 * startled,
+      dt,
+      88,
+    );
+    const tailEnd = this.tailTip.step(tailRoot, dt, 108);
+    const tail = {
+      root: tailRoot + 0.34 * flick(t) * (1 - asleep),
+      tip: tailEnd + flick(t - 115) * (1 - 0.87 * asleep) + 0.5 * settle,
+    };
+    const feet = ([-1, 1] as const).map((side) => {
+      const stride = footfall(local('walk'), side, false);
+      return {
+        x: 131 + side * (27.5 - 10.5 * loose) + swing * 17 + step * stride.x,
+        y: 166 + loose * (36 + Math.sin(clock * 3 + side) * 1.65) + step * stride.y,
+      };
+    });
     const arms = ([this.left, this.right] as const).map((paw, i) => {
       const side = i === 0 ? -1 : 1;
-      const curled = hand(base.x + side * 21 + rock * 2, 143 + 2 * Math.sin(clock * 6 + side), 1);
-      const seated = hand(base.x + side * 8 + gait * side * 4, 164 + Math.min(0, gait * side) * 8);
+      const curled = hand(
+        base.x + side * 21 + rock * 2,
+        143 + 1.5 * breath + side * 1.2 * transfer,
+        1,
+      );
+      const front = footfall(local('walk'), side, true);
+      const seated = hand(131 + side * 8 + step * front.x, 164 + step * front.y);
       let dest = { ...between(seated, curled, curl), curl, squish: 0 };
       const place = (p: Hand, w: number) => {
         dest = {
@@ -415,28 +538,42 @@ export class Director {
       };
       if (i === 0) {
         const shift = (mouseRight - mouseLeft) * 0.8;
-        place(hand(mx + 1 + shift, my - 6 + click * 1.3), grip);
+        place({ ...hand(mx + 1 + shift, my - 6 + click * 1.3), squish: click * 0.81 }, grip);
       }
-      place(hand(base.x + side * 20, 139 + breath * 1.8, 1), pet);
-      place(hand(base.x + side * 17, base.y + 2), asleep);
-      place(hand(base.x + side * 19, 177 + side * 3), stretch);
+      // Keep one paw planted when leaning into a stroke.
+      if (i === 0) place(hand(base.x - 22 + 3 * rubSide, 141 + breath * 1.6 - 3 * rubSide, 1), pet);
+      else place(seated, pet);
+      place(hand(base.x + side * 17, 166, 0.6), asleep);
+      const extension = extend * ramp(local('stretch'), i * 85, 235 + i * 85);
+      place({ ...hand(131 + side * 23, 177 + side * 3), squish: stretch * 0.88 }, extension);
       if (i === 0) {
         const ball = toyAt(0);
+        place(hand(base.x - 15, 147, 0.94), load);
         place(hand(ball.x * 1.5 + 19, ball.y * 1.5 - 12), reach);
-        place(hand(head.x - 14, head.y + 36 - 18 * lickAt(local('groom')), 0.18), grooming);
+        dest.y -= 31 * fold;
+        dest.curl += fold * 0.62;
+        place(
+          hand(
+            head.x - 10 - 11 * washPaw.high - 14 * washPaw.out + 5 * washPaw.lick,
+            head.y + 31 - 36 * washPaw.high - 10 * washPaw.lick - 7 * washPaw.out,
+            0.54 + 0.4 * washPaw.high,
+          ),
+          grooming,
+        );
         dest.x -= 16 * Math.sin(Math.PI * grooming);
       } else {
-        place(hand(199, 122 + Math.sin(clock * 13) * 5, 0.18), wave);
+        place(hand(178 + 16 * beckon, 118 - 19 * beckon, 0.9 - 0.62 * beckon), wave);
         place(seated, toy);
       }
       place(
         hand(
-          130 + side * 26 + 12 * swing + 3 * Math.sin(5 * clock + side),
-          161 + loose * 14 + 4 * Math.cos(6 * clock + side),
+          130 + side * (26 - loose * 5) + 15 * swing + 2 * Math.sin(3.3 * clock + side),
+          161 + loose * (14 + 3 * side) + 2 * Math.cos(3.9 * clock + side),
+          0.56 * loose,
         ),
         lift,
       );
-      dest.y += squash * 3;
+      dest.y += squash * 2.6;
       return paw.sample(t, dest);
     });
     this.tags = this.tags.filter((b) => t - b.at < down + 520);
@@ -453,6 +590,9 @@ export class Director {
       base,
       head,
       tilt,
+      transfer,
+      ears,
+      tail,
       ex,
       ey,
       look,
