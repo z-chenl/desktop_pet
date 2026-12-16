@@ -563,3 +563,11 @@ P01 `5981f96c27604160ba76e988cb7349ec49682639` 已推送并回读。沿用原分
 ### r13 · P03 第二稿反馈 · 2026-12-16 · Codex
 
 Windows 11 x64，`feature/tabby-2d` 本地及远程起点均为 `8b3f4144e9a37af77e6b35e08545ccd78f4b06e0`。保存[用户复看原话](REVIEW.md)，更新状态和分镜说明。核对分镜摘要、相对链接和四份文档的差异，原图及应用未改动。仅记录反馈，未重跑应用测试，原分支同步结果见交接。自然度仍需看动态表现，建议先试第 04–08 格之间的动作。
+
+### r13 · P03 第三轮 · 2026-12-16 · Codex
+
+- Windows 11 x64，Node 24.22.3，现有 Edge、Playwright 与 Electron 45.4.1。核对 `feature/tabby-2d` 本地及远程起点 `2bc4c3aa2406f48f12bd1965ae93cc4ac859742e`。用户授权见 [REVIEW](REVIEW.md)。
+- 对照第二稿九格和 P01 实拍分帧，重绘轮廓并按分段关键姿势补间，制作[独立洗脸样片](r13/p03/groom-study/motion/README.md)。中间稿擦脸时眼线露出、白爪与胸口边界不清，支撑肩出现接缝，已调整遮挡、描边与动作时序并复看。试导出 800 × 672 约 11 MB，最终动图改用 700 × 588，播放器保留矢量绘制。
+- 两份脚本通过 Node 语法检查。执行 `node docs/iterations/TABBY-2D/r13/p03/groom-study/motion/render.cjs`。288 帧均通过定位点、位移和留边检查，抬爪相邻采样最大位移约 5.19 个绘图单位。检查两次舌爪接触、一次遮眼与循环接缝。两版动图逐帧解码通过，时长分别为 4.8 和 9.6 秒。入库原速 WebP 与本机导出 SHA-256 均为 `7f7fca815330be6d7f6d63d4298e4f6cad9ddb4d1f97a02e7e981f16a76cf98a`。
+- 本机 `test-results/TABBY-2D/r13-groom-film/` 保留 `master.log`、`replay.log`、`still.png`、`wipe.png` 和 `viewer.json`。从仓库根执行 `node test-results/TABBY-2D/r13-groom-film/viewer.cjs`，离线检查双文件与单文件播放器的跳段、暂停、进度、逐帧、三档速度、重播与循环。另用独立 Electron 窗口打开单文件版，确认窗口可见、9 个定位按钮和播放进度变化。未运行桌宠或重测应用，未测桌宠内切换和性能。
+- 样片提交 `e752f1eb05452b5cf40ca2433b1926b2d8b73d67` 已推送，远程分支核对一致。记录提交的同步结果见交接。保留原分镜、桌宠和五份未跟踪附件。停在用户复看，未进入 P04。

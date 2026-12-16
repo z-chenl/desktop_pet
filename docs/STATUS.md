@@ -4,7 +4,7 @@
 
 `feature/tabby-2d` · [计划](iterations/TABBY-2D/PLAN.md) · [分镜和验证](iterations/TABBY-2D/WORKLOG.md) · [用户确认依据](iterations/TABBY-2D/REVIEW.md)
 
-P03 第二轮 · 用户已复看[舔爪九格分镜第二稿](iterations/TABBY-2D/r13/p03/groom-study/README.md)，认为很接近期望。保留该稿作对照，下一步建议单独试做舔爪到擦脸的过渡。尚未补帧或替换桌宠。[第一轮交互样片](iterations/TABBY-2D/r13/p03/README.md)实现保留在 `ecd330708514fffefa4a212f985f754f9290d3f9`。P04–P05、独立审核和用户验收待进行。未合并、未发布。
+P03 第三轮 · [4.8 秒舔爪洗脸样片](iterations/TABBY-2D/r13/p03/groom-study/motion/README.md)已完成独立播放检查，样片提交 `e752f1eb05452b5cf40ca2433b1926b2d8b73d67`。保留[九格分镜第二稿](iterations/TABBY-2D/r13/p03/groom-study/README.md)作对照。等用户复看舔爪、擦脸和落爪的连贯性，尚未接入桌宠。[第一轮交互样片](iterations/TABBY-2D/r13/p03/README.md)实现保留在 `ecd330708514fffefa4a212f985f754f9290d3f9`。P04–P05、独立审核和用户验收待进行。未合并、未发布。
 
 ## TABBY-2D · r12 · 真猫动作参考与现有姿态调整
 
