@@ -4,7 +4,7 @@
 
 `feature/tabby-2d` · [计划](iterations/TABBY-2D/PLAN.md) · [分镜和验证](iterations/TABBY-2D/WORKLOG.md) · [用户确认依据](iterations/TABBY-2D/REVIEW.md)
 
-P03 第一轮修订待用户复看。依据[P02 样片](iterations/TABBY-2D/r13/README.md)反馈调整摸头抬爪、理毛折腕、趴睡双爪，见[交互入口、动图与自测](iterations/TABBY-2D/r13/p03/README.md)。实现 `ecd330708514fffefa4a212f985f754f9290d3f9`。Windows 隔离实窗和三档回放通过，自动测试 173 项通过、0 失败、1 项平台跳过。保留原桌面构建。待用户确认后再进入 P04。长期资源、多屏、macOS 与独立审核待进行。未合并、未发布。
+P03 第二轮 · [舔爪九格分镜](iterations/TABBY-2D/r13/p03/groom-study/README.md)待用户复看。用户反馈[第一轮交互样片](iterations/TABBY-2D/r13/p03/README.md)仍未达到预期，暂停轨迹调整。现有实现保留在 `ecd330708514fffefa4a212f985f754f9290d3f9`。本轮只交付静态姿势，待确认后再决定是否制作连续动画。P04–P05、独立审核和用户验收待进行。未合并、未发布。
 
 ## TABBY-2D · r12 · 真猫动作参考与现有姿态调整
 
