@@ -1,0 +1,2 @@
+# The sprite reconstruction test compares the generator's LF output byte for byte.
+src/pet/animation/tabby.json text eol=lf
