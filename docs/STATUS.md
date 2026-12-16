@@ -1,5 +1,12 @@
 # 当前状态
 
+## TABBY-2D · r12 · 真猫动作参考与现有姿态调整
+
+`feature/tabby-2d` · [新旧版回放与验证](iterations/TABBY-2D/r12/README.md) · [参考及工作记录](iterations/TABBY-2D/WORKLOG.md) · [用户反馈与复核](iterations/TABBY-2D/REVIEW.md)
+
+- K1–K3 实现 `f332e6ed58d573e6f19e42c65c5ac34e5d230a92`。参考七段真猫实拍，调整 14 种姿态和键鼠联动。保留造型、花纹和输入范围。r12 已在本机桌面启动，旧构建保留。
+- 自动检查 165 通过、0 失败、1 平台跳过。三档回放、关节检查、Windows 隔离窗口姿态及键帽回归通过。尚未重测长期资源、多屏和 macOS。保留旧版未决事项。待用户体验验收及 Work 独立审核，未合并、未发布。
+
 ## TABBY-2D · r11 · J4 键盘反馈
 
 `feature/tabby-2d` · [使用与验证](iterations/TABBY-2D/r11/README.md) · [用户反馈及未完成范围](iterations/TABBY-2D/REVIEW.md)
