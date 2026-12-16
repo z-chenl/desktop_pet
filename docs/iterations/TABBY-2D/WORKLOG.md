@@ -460,3 +460,7 @@ npm run package:pet:linux
 针对[用户反馈](REVIEW.md)，在 Windows 11 x64、Electron 45.4.1 上检查 `8709a24590ac210ad57dd5f4ad2009e318233dc8` 对应构建。桌宠仅对自身面板的按下事件发送无内容的敲击节拍，间隔至少 100 ms。桌面鼠标同步只处理左右键。
 
 Codex 在隔离数据目录中用 Electron 的 `webContents.sendInputEvent` 向两个输入框各模拟 5 次输入，间隔 220 ms。两处均输入 5 个测试字符。猫爪便签收到 5 次节拍，动画计数增加 5 次。独立空白窗口对应两项均为 0。此对照仅验证窗口事件路径，未采集用户按键。结果见本机本轮目录 `keyboard-nr8gNU/result.jsonl`。本次只在原分支补记反馈、检查和使用说明，未更改程序。后续如需跨应用敲键，先确认权限、隐私和触发范围。
+
+## r11 · J1 · 恢复与范围
+
+Windows 11 x64，`D:\tools\IdeaTool\project\desktop_pet`，`feature/tabby-2d`。本地及 origin 均为 `d97c066b0419ae785c204c82119cc71afaf50890`，无已跟踪修改，五份未跟踪附件保留。核对 r10 仅有面板节拍、虚拟键和演示，桌面同步仅管鼠标。按用户决定登记 [r11 计划](PLAN.md)。r10 实例仍加载原生模块，后续隔离构建，保留体验窗口及数据。范围记录随本节点提交至原分支，下一步 J2。
