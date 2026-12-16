@@ -1,5 +1,12 @@
 # 当前状态
 
+## TABBY-2D · r11 · 跨应用打字节奏
+
+`feature/tabby-2d` 已完成 J1–J3。用户已[批准开发](iterations/TABBY-2D/REVIEW.md)，[计划](iterations/TABBY-2D/PLAN.md) · [工作记录](iterations/TABBY-2D/WORKLOG.md) · [设置和验证结果](iterations/TABBY-2D/r11/README.md)。
+
+- 实现 `dfc5974cd0403499a21a0da8f08f4fcf535cebdb`。独立开关默认关闭，旧数据兼容。Windows 隔离实窗两轮通过，慢打、快打及停手回握已检查。自动测试 154 通过、0 失败、1 项平台跳过。r11 已在本机启动。
+- 此前有一次 4 次模拟输入未触发动作，后续两轮未复现，原因未定。持续观察并保留 r10 内存问题。真实锁屏、休眠及 macOS 待测。待 Work 独立审核和用户体验验收，未合并、未发布。
+
 ## TABBY-2D · r10 · 鼠标左右键
 
 分支 `feature/tabby-2d` 已完成 I1–I4。[手机动图、开关与实窗](iterations/TABBY-2D/r10/README.md) · [计划](iterations/TABBY-2D/PLAN.md) · [自测与交接](iterations/TABBY-2D/WORKLOG.md) · [待审项](iterations/TABBY-2D/REVIEW.md)
