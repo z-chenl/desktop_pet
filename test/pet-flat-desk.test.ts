@@ -1,10 +1,42 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { drawDesk, drawTags, hitDesk, keys } from '../src/pet/flat/desk.ts';
+import { drawDesk, drawTags, hitDesk, keys, noteCap } from '../src/pet/flat/desk.ts';
 
 const key = (id: string) => keys.find((k) => k.id === id)!;
 
-test('二维键盘朝向猫，三个窗口尺寸下每枚键的落点同时是可点击的键心', () => {
+test('便签按物理键位映射全部 55 个键帽，不猜测未知键', () => {
+  const codes = [
+    ...Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZ', (letter) => 'Key' + letter),
+    ...Array.from('0123456789', (digit) => 'Digit' + digit),
+    'ShiftLeft',
+    'ControlRight',
+    'AltLeft',
+    'Semicolon',
+    'Quote',
+    'BracketLeft',
+    'BracketRight',
+    'Comma',
+    'Period',
+    'Slash',
+    'Escape',
+    'Backspace',
+    'Tab',
+    'Space',
+    'Enter',
+    'ArrowLeft',
+    'ArrowRight',
+    'ArrowUp',
+    'ArrowDown',
+  ];
+  assert.deepEqual(new Set(codes.map(noteCap)), new Set(keys.map((k) => k.id)));
+  assert.equal(noteCap('KeyA'), 'A');
+  assert.equal(noteCap('Numpad8'), '8');
+  assert.equal(noteCap('ShiftRight'), 'Shift');
+  assert.equal(noteCap('F9'), undefined);
+  assert.equal(noteCap('Unidentified'), undefined);
+});
+
+test('二维键盘朝向猫，三个窗口尺寸下每枚键的动画落点均在对应的键帽内', () => {
   assert.equal(keys.length, 55);
   assert.equal(new Set(keys.map((k) => k.id)).size, 55);
   assert.ok(key('A').x > key('S').x && key('S').x > key('D').x && key('D').x > 148);

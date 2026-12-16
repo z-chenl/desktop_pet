@@ -193,14 +193,11 @@ function start() {
       webPreferences: prefs,
       autoHideMenuBar: true,
     });
+    panel.on('blur', clearNoteStrikes);
     panel.on('closed', () => {
+      clearNoteStrikes();
       panelReady = false;
       panel = undefined;
-    });
-    panel.webContents.on('before-input-event', (_event, { type }) => {
-      if (quitting || !panelReady || !surfaceReady || blocked() || suspended || gesture) return;
-      const tap = attention.panelInput(performance.now(), type);
-      if (tap) send(surface, tap);
     });
     panel.webContents.on('render-process-gone', () => panel?.destroy());
     panel.once('ready-to-show', () => panel?.show());
@@ -515,6 +512,27 @@ function start() {
   ipcMain.on('pet:close', (e) => {
     if (trusted(e, panel)) panel?.close();
   });
+  function clearNoteStrikes() {
+    if (!quitting && surfaceReady) send(surface, { type: 'clearNoteStrikes' });
+  }
+  ipcMain.on('pet:clearNoteStrikes', (e) => {
+    if (trusted(e, panel)) clearNoteStrikes();
+  });
+  ipcMain.on('pet:panelTap', (e, id: unknown) => {
+    if (
+      !trusted(e, panel) ||
+      !panelReady ||
+      !panel?.isFocused() ||
+      !surfaceReady ||
+      quitting ||
+      blocked() ||
+      suspended ||
+      gesture
+    )
+      return;
+    const tap = attention.panelInput(performance.now(), id);
+    if (tap) send(surface, tap);
+  });
   ipcMain.handle('pet:command', (e, command, expected) => {
     if (!trusted(e, panel)) return { error: '无权操作。' };
     try {
@@ -591,6 +609,7 @@ function start() {
   });
   powerMonitor.on('suspend', () => {
     suspended = true;
+    clearNoteStrikes();
     syncInputs();
     updateSurface();
   });

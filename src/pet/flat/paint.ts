@@ -428,7 +428,8 @@ export function drawFeedback(c: Ctx, f: FlatFrame) {
 
 export function pick(c: Ctx, f: FlatFrame, x: number, y: number) {
   const desk = f.desk > 0.35 ? hitDesk(x, y, f.mx, f.my) : undefined;
-  return desk ?? (headHit(f, x, y, c) ? 'head' : 'body');
+  if (desk) return desk === 'mouse' ? 'mouse' : 'keyboard';
+  return headHit(f, x, y, c) ? 'head' : 'body';
 }
 export function icon(c: Ctx) {
   c.save();

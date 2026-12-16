@@ -8,6 +8,8 @@ const api: PetApi = {
     return () => ipcRenderer.removeListener('pet:event', handler);
   },
   ready: () => ipcRenderer.send('pet:ready'),
+  panelTap: (id) => ipcRenderer.send('pet:panelTap', id),
+  clearNoteStrikes: () => ipcRenderer.send('pet:clearNoteStrikes'),
   shape: (rects) => ipcRenderer.send('pet:shape', rects),
   intent: (name, point) => ipcRenderer.send('pet:intent', name, point),
   command: (command, revision) => ipcRenderer.invoke('pet:command', command, revision),

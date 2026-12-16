@@ -41,14 +41,23 @@ test('静止和微抖不重复上报，连续移动最多每秒 30 次，停止�
   assert.ok(input.gaze(9016, eyes, box));
 });
 
-test('面板只在按下时发无内容的限频敲击，不影响视线计时', () => {
+test('面板匿名敲击限频且不影响视线计时，拒绝未列入键盘的输入', () => {
   const input = new Attention();
   assert.equal(input.panelInput(0, 'keyUp'), undefined);
-  assert.deepEqual(input.panelInput(0, 'keyDown'), { type: 'tap' });
+  assert.deepEqual(input.panelInput(0), { type: 'tap' });
   assert.ok(input.gaze(0, eyes, box));
-  assert.equal(input.panelInput(96, 'keyDown'), undefined);
-  assert.deepEqual(input.panelInput(100, 'keyDown'), { type: 'tap' });
+  assert.equal(input.panelInput(96), undefined);
+  assert.deepEqual(input.panelInput(100), { type: 'tap' });
   assert.equal(input.panelInput(101, 'char'), undefined);
   input.reset();
-  assert.deepEqual(input.panelInput(110, 'keyDown'), { type: 'tap' });
+  assert.deepEqual(input.panelInput(110), { type: 'tap' });
+});
+
+test('便签键名只允许单个画面键位，匿名节拍永远不携带上次的键名', () => {
+  const input = new Attention();
+  assert.deepEqual(input.panelInput(0, 'A'), { type: 'noteStrike', id: 'A' });
+  assert.deepEqual(input.panelInput(70, 'J'), { type: 'noteStrike', id: 'J' });
+  for (const value of ['KeyA', 'AB', '__proto__', 'toString', 3, null, ['A'], { id: 'A' }])
+    assert.equal(input.panelInput(300, value), undefined);
+  assert.deepEqual(input.tap(400), { type: 'tap' });
 });

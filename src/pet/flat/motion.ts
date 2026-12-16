@@ -26,7 +26,7 @@ class Follow {
   }
 }
 type Hand = Point & { curl: number; squish: number };
-type Beat = { key: Key; at: number; from: Hand; anonymous: boolean };
+type Beat = { key: Key; at: number; from: Hand; source: 'rhythm' | 'note' | 'demo' };
 const down = 100,
   hold = 48,
   back = 156;
@@ -212,9 +212,15 @@ export class Director {
   }
   strike(time: number, id?: string) {
     this.demoStart = -Infinity;
-    this.hit(time, id);
+    this.hit(time, id, id === undefined ? 'rhythm' : 'note');
   }
-  private hit(time: number, id?: string) {
+  clearNoteStrikes(time: number) {
+    for (const paw of [this.left, this.right]) {
+      if (paw.beat?.source === 'note') paw.cancel(time);
+    }
+    this.tags = this.tags.filter((beat) => beat.source !== 'note');
+  }
+  private hit(time: number, id: string | undefined, source: Beat['source']) {
     const key = keys.find((k) => k.id === (id ?? ''));
     if (id !== undefined && !key) return;
     // These are synthetic animation destinations. Start each phrase with the
@@ -232,7 +238,7 @@ export class Director {
     // A burst that overtakes the same hand redirects it from its live position.
     // Superseded targets never emit ghost key highlights or labels.
     if (paw.beat && time - paw.beat.at < down) this.tags = this.tags.filter((b) => b !== paw.beat);
-    paw.beat = { key: chosen, at: time, from: paw.now, anonymous: !key };
+    paw.beat = { key: chosen, at: time, from: paw.now, source };
     this.tags.push(paw.beat);
     this.previousTap = time;
     this.strikes++;
@@ -267,7 +273,7 @@ export class Director {
     if (Number.isFinite(this.demoStart)) {
       while (this.next < score.length && t >= this.demoStart + score[this.next]![0]) {
         const [at, id] = score[this.next++]!;
-        this.hit(this.demoStart + at, id);
+        this.hit(this.demoStart + at, id, 'demo');
       }
       if (this.next === score.length) this.demoStart = -Infinity;
     }
@@ -440,7 +446,7 @@ export class Director {
       const ms = t - b.at - down;
       if (ms < 0) continue;
       if (ms < hold + 66) pressures.set(b.key.id, 1 - ramp(ms, hold, hold + 66));
-      if (!b.anonymous) tags.push({ key: b.key, age: ms });
+      if (b.source !== 'rhythm') tags.push({ key: b.key, age: ms });
     }
     return {
       ...m,

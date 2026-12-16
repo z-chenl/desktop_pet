@@ -192,14 +192,18 @@ const dispose = pet.subscribe((event) => {
   } else if (event.type === 'cue') {
     if (event.cue === 'cancelGesture') held = undefined;
     react(event.cue);
-  } else if (event.type === 'gaze' || event.type === 'tap') {
+  } else if (event.type === 'clearNoteStrikes') {
+    animation.clearNoteStrikes(performance.now());
+    draw();
+  } else if (event.type === 'gaze' || event.type === 'tap' || event.type === 'noteStrike') {
     if (blocked(state.value) || brain.lift || document.hidden) return;
     const now = performance.now();
     const sleeping = brain.pose === 'sleep';
     const wake = !animation.busy(now) || sleeping;
     brain.activity(now);
     if (event.type === 'gaze') animation.gaze(event.x, event.y, now);
-    else if (!brain.playing) animation.strike(now);
+    else if (!brain.playing)
+      animation.strike(now, event.type === 'noteStrike' ? event.id : undefined);
     if (wake) draw();
   } else if (event.type === 'point') {
     // Always resynchronize after a native resize or a tray action.
@@ -231,13 +235,10 @@ function down(event: PointerEvent) {
     }
     return;
   }
-  if (event.button !== 0) return;
+  // The illustrated keyboard is scenery. Don't turn a click into a strike
+  // or let it fall through to petting and dragging the cat.
+  if (event.button !== 0 || item === 'keyboard') return;
   brain.activity(time);
-  if (item && item !== 'head' && item !== 'body') {
-    animation.strike(time, item);
-    draw();
-    return;
-  }
   if (item === 'head') petting(true);
   (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
   held = event.pointerId;

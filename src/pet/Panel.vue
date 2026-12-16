@@ -2,6 +2,7 @@
 import { computed, ref, shallowRef, watch, nextTick, onUnmounted } from 'vue';
 import type { Command, PetState } from './contracts.ts';
 import { leftMs } from './tasks.ts';
+import { noteCap } from './flat/desk.ts';
 
 const pages = { note: '便签', timer: '计时', settings: '设置' };
 const labels = { focus: '专注', remind: '提醒', break: '休息' };
@@ -32,6 +33,31 @@ const note = computed(() => props.state.tasks.note);
 const draft = ref(note.value);
 const replace = ref(false);
 const paper = ref<HTMLTextAreaElement>();
+const showNoteKeys = ref(false);
+function panelKey(event: KeyboardEvent) {
+  if (!event.isTrusted || document.hidden || !document.hasFocus()) return;
+  const editor = paper.value;
+  if (
+    showNoteKeys.value &&
+    editor &&
+    event.target === editor &&
+    editor === document.activeElement
+  ) {
+    window.pet.panelTap(noteCap(event.code));
+  } else {
+    window.pet.panelTap();
+  }
+}
+function clearNoteKeys() {
+  if (showNoteKeys.value) window.pet.clearNoteStrikes();
+}
+function toggleNoteKeys() {
+  clearNoteKeys();
+  showNoteKeys.value = !showNoteKeys.value;
+  if (showNoteKeys.value) paper.value?.focus();
+}
+document.addEventListener('keydown', panelKey, true);
+onUnmounted(() => document.removeEventListener('keydown', panelKey, true));
 const count = computed(() => Array.from(draft.value).length);
 const dirty = computed(() => draft.value !== note.value);
 const validNote = computed(() => count.value <= 80 && !!draft.value.trim());
@@ -118,6 +144,8 @@ async function issue(command: Command) {
   }
 }
 function visit(next: Page) {
+  clearNoteKeys();
+  showNoteKeys.value = false;
   page.value = next;
   editing.value = false;
   info.value = error.value = '';
@@ -250,6 +278,7 @@ function patch(changes: Partial<PetState['settings']>) {
             placeholder="今天想让小橘记住什么？"
             aria-describedby="length"
             :aria-invalid="count > 80"
+            @blur="clearNoteKeys"
             @input="info = ''"
           ></textarea>
           <div class="row">
@@ -284,6 +313,18 @@ function patch(changes: Partial<PetState['settings']>) {
           <button v-if="note && !replace" @click="removeNote('完成')">完成</button>
           <button v-if="note && !replace" class="subtle" @click="removeNote('清空')">清空</button>
         </div>
+        <button
+          class="switch"
+          role="switch"
+          :aria-checked="showNoteKeys"
+          aria-describedby="note-key-info"
+          @click="toggleNoteKeys"
+        >
+          显示便签键名<span />
+        </button>
+        <p id="note-key-info" class="caption">
+          仅在此输入框内按键时，橘猫会敲对应的键并显示键名。旁人也能看到，离开便签页后自动关闭。
+        </p>
       </template>
       <template v-else-if="page === 'timer'">
         <template v-if="timer && !editing">
@@ -427,7 +468,7 @@ function patch(changes: Partial<PetState['settings']>) {
               橘猫会跟着打字，密码框中的敲击也可能触发。只在本机感知节奏，不识别键名，不保存或上传输入。
             </p>
             <p v-if="state.typingSyncFailed" class="caption" role="status">
-              桌面打字同步不可用。仍可在猫爪便签里打字或点击小键盘。
+              桌面打字同步不可用。仍可在猫爪便签里打字，或右键猫身选择「演示双爪敲键」。
             </p>
           </template>
         </template>

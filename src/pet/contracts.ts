@@ -57,6 +57,8 @@ export type PetEvent =
   | { type: 'point'; point: Point }
   | { type: 'gaze'; x: number; y: number }
   | { type: 'tap' }
+  | { type: 'noteStrike'; id: string }
+  | { type: 'clearNoteStrikes' }
   | { type: 'mouseButtons'; buttons: number }
   | { type: 'keyDemo' }
   | { type: 'cue'; cue: Cue };
@@ -65,6 +67,8 @@ export type Intent =
 export type PetApi = {
   subscribe(callback: (event: PetEvent) => void): () => void;
   ready(): void;
+  panelTap(id?: string): void;
+  clearNoteStrikes(): void;
   shape(rects: Rect[]): void;
   intent(name: Intent, point?: Point): void;
   command(command: Command, revision: number): Promise<{ error?: string }>;

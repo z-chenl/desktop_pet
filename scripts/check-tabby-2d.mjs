@@ -391,7 +391,7 @@ function audit() {
     check(pick(g, origin, origin.head.x, origin.head.y) === 'head', 'head pick');
     check(pick(g, origin, 126, 136) === 'body', 'body pick');
     check(pick(g, origin, origin.mx, origin.my) === 'mouse', 'mouse pick');
-    for (const k of keys) check(pick(g, origin, k.x, k.y) === k.id, k.id + ' pick');
+    for (const k of keys) check(pick(g, origin, k.x, k.y) === 'keyboard', k.id + ' passive key');
     reports.push({ size, connected: joined, minMargin: margin, maxRects, keys: keys.length });
   }
   return {

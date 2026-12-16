@@ -37,6 +37,30 @@ test('二维键位按猫朝向分工，落爪、键帽高亮与浮签在同一�
   }
 });
 
+test('便签失焦清掉当前和未落爪的键名，不影响菜单演示', () => {
+  const d = new Director();
+  frame(d, 0);
+  d.strike(0, 'A');
+  assert.deepEqual(
+    frame(d, 100).tags.map((t) => t.key.id),
+    ['A'],
+  );
+  d.strike(130, 'J');
+  d.clearNoteStrikes(155);
+  for (const t of [156, 230, 400, 800]) {
+    const f = frame(d, t);
+    assert.equal(f.tags.length, 0);
+    assert.equal(f.pressures.size, 0);
+  }
+  d.demo(1000);
+  frame(d, 1000);
+  d.clearNoteStrikes(1050);
+  assert.deepEqual(
+    frame(d, 1100).tags.map((t) => t.key.id),
+    ['A'],
+  );
+});
+
 test('右爪敲键时左爪跟随鼠标，半侧倾的猫保持后脚支点', () => {
   const d = new Director();
   const idle = frame(d, 0);

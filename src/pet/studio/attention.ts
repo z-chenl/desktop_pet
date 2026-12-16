@@ -1,4 +1,5 @@
 import type { PetEvent, Point } from '../contracts.ts';
+import { isCap } from '../flat/desk.ts';
 import type { Rect } from '../geometry.ts';
 
 type Gaze = Extract<PetEvent, { type: 'gaze' }>;
@@ -39,9 +40,14 @@ export class Attention {
     return this.last;
   }
 
-  // Accept only the kind of panel event. No key, text or modifier information.
-  panelInput(now: number, kind: string): Extract<PetEvent, { type: 'tap' }> | undefined {
-    if (kind === 'keyDown') return this.tap(now);
+  // Only the note editor can request a named strike. Desktop activity always
+  // uses tap() and has no key information.
+  panelInput(
+    now: number,
+    id?: unknown,
+  ): Extract<PetEvent, { type: 'tap' | 'noteStrike' }> | undefined {
+    if (id === undefined) return this.tap(now);
+    if (isCap(id)) return { type: 'noteStrike', id };
   }
 
   tap(now: number): Extract<PetEvent, { type: 'tap' }> | undefined {

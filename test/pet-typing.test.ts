@@ -37,8 +37,8 @@ test('系统计数器从启用时取基准，每次检查最多一拍，溢出�
 test('面板与跨应用节拍共享限频，消息只含 tap', () => {
   const a = new Attention();
   assert.deepEqual(a.tap(10), { type: 'tap' });
-  assert.equal(a.panelInput(25, 'keyDown'), undefined);
-  assert.deepEqual(a.panelInput(110, 'keyDown'), { type: 'tap' });
+  assert.equal(a.panelInput(25), undefined);
+  assert.deepEqual(a.panelInput(110), { type: 'tap' });
   assert.equal(a.tap(130), undefined);
   assert.deepEqual(a.tap(210), { type: 'tap' });
 });

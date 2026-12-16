@@ -45,6 +45,36 @@ const caps: Cap[] = rows.flatMap((row, i) => {
 });
 export const keys: readonly Key[] = caps;
 
+const codeAliases = new Map([
+  ['ShiftLeft', 'Shift'],
+  ['ShiftRight', 'Shift'],
+  ['ControlLeft', 'Ctrl'],
+  ['ControlRight', 'Ctrl'],
+  ['AltLeft', 'Alt'],
+  ['AltRight', 'Alt'],
+  ['BracketLeft', '['],
+  ['BracketRight', ']'],
+  ['Semicolon', ';'],
+  ['Quote', "'"],
+  ['Comma', ','],
+  ['Period', '.'],
+  ['Slash', '/'],
+  ['NumpadEnter', 'Enter'],
+]);
+
+export function isCap(id: unknown): id is string {
+  return typeof id === 'string' && caps.some((k) => k.id === id);
+}
+
+// Called only by the focused note editor. Map physical positions to the
+// illustration, independent of IME output, case and pasted text.
+export function noteCap(code: string) {
+  const id = /^(Key[A-Z]|Digit[0-9]|Numpad[0-9])$/.test(code)
+    ? code.slice(-1)
+    : (codeAliases.get(code) ?? code);
+  return isCap(id) ? id : undefined;
+}
+
 // Small diagonal shear gives the oval mouse its angle. Apply the inverse
 // when testing a click so there is no invisible rectangular hit box.
 const tilt = 0.27;
