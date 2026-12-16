@@ -1,45 +1,8 @@
 // Run with the project's Node and esbuild. Writes a standalone offline
 // viewer outside the source tree. Both painters see the same synthetic cues.
-import { execFileSync } from 'node:child_process';
+import { painter } from './tabby-painter.mjs';
 import { writeFileSync } from 'node:fs';
-import { build } from 'esbuild';
-import { relative } from 'node:path';
 const previous = 'ab33f829baba9c387938b3ec5018a6bf293bf3e8';
-
-async function painter(globalName, revision) {
-  const result = await build({
-    stdin: {
-      resolveDir: process.cwd(),
-      contents: `
-      export { Director } from './src/pet/flat/motion.ts';
-      export { paint } from './src/pet/flat/paint.ts';
-      export { toyAt } from './src/pet/animation/curves.ts';
-    `,
-    },
-    plugins: revision
-      ? [
-          {
-            name: 'historical-sources',
-            setup(ctx) {
-              ctx.onLoad({ filter: /\.ts$/ }, ({ path }) => ({
-                contents: execFileSync('git', [
-                  'show',
-                  revision + ':' + relative(process.cwd(), path).replaceAll('\\', '/'),
-                ]),
-                loader: 'ts',
-              }));
-            },
-          },
-        ]
-      : [],
-    bundle: true,
-    write: false,
-    minify: true,
-    format: 'iife',
-    globalName,
-  });
-  return result.outputFiles[0].text;
-}
 
 function mount() {
   const chapters = [
@@ -249,5 +212,5 @@ p{color:#786752;font-size:13px}label{white-space:nowrap}output{min-width:63px}
 <select id="speed" aria-label="速度"><option value="1">原速</option><option value=".5">半速</option><option value=".25">四分之一速</option></select>
 <label><input id="loop" type="checkbox"> 循环本段</label></footer>
 <p>两侧使用同一组模拟动作。拖动时间轴可暂停，再用方向键逐帧比较。只展示橘猫画布，毛球按应用轨迹示意。</p></main>
-<script>${await painter('R11', previous)}\n${await painter('R12')}\n(${mount.toString()})();</script></html>`;
+<script>${await painter('R11', previous)}\n${await painter('R12', 'fb67bb637bd4cbcd093680f76d5273557e656a37')}\n(${mount.toString()})();</script></html>`;
 writeFileSync(process.argv[2] ?? 'dist/tabby-r12.html', html);

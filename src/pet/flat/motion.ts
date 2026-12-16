@@ -1,7 +1,8 @@
 import type { Point, Pose } from '../contracts.ts';
 import type { Frame } from '../motion.ts';
 import { pulse, ramp, toyAt } from '../animation/curves.ts';
-import { breathing, flick, footfall, hunt, lids, listen, nuzzle, wash } from './cadence.ts';
+import { breathing, flick, footfall, hunt, lids, listen } from './cadence.ts';
+import { stroke, wash, rubs, type Contact } from './gestures.ts';
 import { keys, type Key } from './desk.ts';
 
 const mix = (a: number, b: number, u: number) => a + (b - a) * u;
@@ -150,7 +151,11 @@ export class Director {
   private lastPlaying = false;
   private lastElapsed = 0;
   private interrupted = new Map<Pose, { elapsed: number; at: number }>();
-  private touchAt = 0;
+  private touchAt = -Infinity;
+  private released = -Infinity;
+  private spot: Contact = { zone: 'crown', side: 0 };
+  private reaction = new Follow(0);
+  private responseSide = new Follow(0);
   private lastLook = -Infinity;
   private cheek = new Follow(0);
   private pendulum = new Follow(0);
@@ -177,6 +182,8 @@ export class Director {
   private my = new Follow(184);
   private rhythm = 0;
   private lastAnonymous = -Infinity;
+  private lastElbow?: Point;
+  private strikeElbow?: Point;
   petting = false;
   strikes = 0;
   reset() {
@@ -201,11 +208,21 @@ export class Director {
     this.demoStart = time;
     this.next = 0;
   }
-  touch(active: boolean, time: number) {
-    if (active && !this.petting) this.touchAt = time;
+  touch(active: boolean, time: number, spot: Contact = { zone: 'crown', side: 0 }) {
+    if (active) {
+      this.touchAt = time;
+      this.spot = spot;
+      this.released = Infinity;
+      this.rest(time, 600);
+    } else if (this.petting) {
+      this.released = Math.max(time, this.touchAt + (rubs(this.spot) ? 405 : 230));
+      this.awake = Math.max(this.awake, this.released + 920);
+    }
     this.petting = active;
-    if (active) this.rest(time, 600);
-    else this.awake = Math.max(this.awake, time + 680);
+  }
+  cancelContact() {
+    this.petting = false;
+    this.touchAt = this.released = -Infinity;
   }
   clearMouse() {
     this.mouseLeft = new MouseButton();
@@ -251,6 +268,7 @@ export class Director {
     // A burst that overtakes the same hand redirects it from its live position.
     // Superseded targets never emit ghost key highlights or labels.
     if (paw.beat && time - paw.beat.at < down) this.tags = this.tags.filter((b) => b !== paw.beat);
+    if (left) this.strikeElbow = this.lastElbow;
     paw.beat = { key: chosen, at: time, from: paw.now, source };
     this.tags.push(paw.beat);
     this.previousTap = time;
@@ -308,7 +326,7 @@ export class Director {
     };
     const beat = (p: Pose, a: number, b: number, c: number, d: number) =>
       pulse(local(p), a, b, c, d) * weight(p);
-    const grooming = beat('groom', 0, 490, 2310, 2790);
+    const grooming = beat('groom', 0, 760, 4330, 4900);
     const washPaw = wash(local('groom'));
     const wave = beat('offer', 70, 490, 1060, 1580);
     const beckon = beat('offer', 490, 680, 730, 915) + 0.6 * beat('offer', 890, 1030, 1060, 1260);
@@ -329,18 +347,49 @@ export class Director {
     const squash = ramp(grab, 0, 212) * pulse(drop, 132, 220, 245, 508);
     const sway = this.pendulum.step(bound((m.sway ?? 0) * 0.25), dt, 44);
     const swing = loose * (sway + 0.12 * Math.sin(grab * 0.009) * Math.exp(-grab / 600));
+    const settling = pose === 'sleep';
+    const nap = settling ? 0.32 * ramp(e, 30, 690) + 0.68 * ramp(e, 570, 1580) : 0;
     const asleep = this.sleep.step(
-      +(pose === 'sleep'),
+      pose === 'wake' && e < 255 ? this.sleep.x : nap,
       dt,
-      pose === 'sleep' ? 205 : pose === 'wake' ? 152 : 83,
+      settling ? 52 : pose === 'wake' ? 110 : 57,
     );
+    const closing = settling
+      ? Math.max(pulse(e, 80, 320, 390, 740) * 0.85, ramp(e, 600, 1210))
+      : asleep * (1 - ramp(local('wake'), 0, 360) * weight('wake'));
+    if (
+      this.touchAt !== -Infinity &&
+      (playing || !['idle', 'rub', 'focus'].includes(pose) || punching)
+    )
+      this.cancelContact();
+    const contactAge = t - this.touchAt;
+    const localTouch = t < this.released + 1300;
     const rub = beat('rub', 0, 285, 735, 1220);
-    const pet = this.nuzzle.step(this.petting ? 1 : rub, dt, 52);
+    const { zone, side: touchSide } = this.spot;
+    const press = stroke(contactAge, t - this.released, touchSide, zone === 'cheek');
+    const headContact = localTouch && rubs(this.spot);
+    const pet = this.nuzzle.step(localTouch ? (headContact ? press.contact : 0) : rub, dt, 46);
     const rubSide = this.cheek.step(
-      this.petting ? Math.sin((t - this.touchAt) * 0.004) : nuzzle(local('rub')) * weight('rub'),
+      localTouch
+        ? press.lean
+        : (ramp(local('rub'), 0, 380) -
+            1.56 * ramp(local('rub'), 415, 910) +
+            0.56 * ramp(local('rub'), 910, 1200)) *
+            weight('rub'),
       dt,
       55,
     );
+    const chin = pet * (headContact ? press.lift : 1);
+    const reaction = this.reaction.step(
+      localTouch && !headContact
+        ? ramp(contactAge, 0, 140) * (1 - ramp(t - this.released, 0, 470))
+        : 0,
+      dt,
+      42,
+    );
+    const turn = this.responseSide.step(reaction * touchSide, dt, 65);
+    const pawTouch = zone === 'paw' ? reaction : 0;
+    const washWeight = washPaw.fold * weight('groom');
     const toy = this.toys.step(+playing, dt, 52);
     const chase = hunt(local('pounce'));
     const reach = chase.strike * weight('pounce');
@@ -354,11 +403,12 @@ export class Director {
       : (1 - hide) * (1 - asleep) * (1 - extend) * (1 - wave) * (1 - rising);
     // Let the shoulder follow a fast wrist. A supported nuzzle and a
     // quick glance don't need the whole 62-unit cross-desk transfer.
-    const want = seatedWeight * (1 - pet) * (1 - grooming) * (1 - 0.075 * peek);
-    const settling = this.grip.step(want, dt, want < 0.5 ? 37 : 44);
+    const want =
+      seatedWeight * (1 - pet * 0.26) * (1 - grooming) * (1 - pawTouch) * (1 - 0.075 * peek);
+    const gripPosition = this.grip.step(want, dt, want < 0.5 ? 37 : 44);
     // Pin a supporting paw instead of letting a subpixel spring slide forever.
-    const grip = want === 0 && settling < 0.0001 ? 0 : settling;
-    const support = seatedWeight * (1 - 0.32 * pet) * (1 - 0.22 * peek) * (1 - 0.56 * grooming);
+    const grip = want === 0 && gripPosition < 0.0001 ? 0 : gripPosition;
+    const support = seatedWeight * (1 - 0.13 * pet) * (1 - 0.22 * peek) * (1 - 0.56 * grooming);
     // The further the free paw travels, the more of the reach comes from
     // the torso. Keep the other wrist on the mouse until it has its own beat.
     const lastKey = this.tags.at(-1);
@@ -391,14 +441,18 @@ export class Director {
     const tx = mix(gaze.x * (1 - quiet * 0.54) + glance * 0.69, bias * 0.62, typing * 0.75);
     const ty = mix(gaze.y * (1 - quiet * 0.48) - 0.23 * Math.abs(glance), 0.93, typing);
     const attentive = 1 - Math.max(asleep, pet, grooming);
-    const ex = this.eyeX.step(bound(mix(tx, -0.9, toy) + 0.32 * wave) * attentive, dt, 23);
+    const ex = this.eyeX.step(
+      bound(mix(tx, -0.9, toy) * (1 - reaction) + 0.32 * wave + turn * 1.4) * attentive,
+      dt,
+      23,
+    );
     const ey = this.eyeY.step(
       bound(mix(ty, 0.72 - 0.48 * fold, toy) - peek * 0.56 + 0.17 * focus) * attentive,
       dt,
       26,
     );
     const look = this.headX.step(ex, dt, 61);
-    const nod = this.headY.step(ey, dt, 75);
+    const nod = this.headY.step(ey - 1.25 * chin + 0.72 * grooming + 0.46 * reaction, dt, 75);
     const breath = breathing(t);
     const stride = (local('walk') * 2 * Math.PI) / 710;
     const gait = step * Math.sin(stride);
@@ -413,12 +467,13 @@ export class Director {
       look * 0.108 +
         rock * 0.068 -
         lean * 0.046 +
-        pet * (0.075 + 0.19 * rubSide) +
+        pet * (0.03 + 0.31 * rubSide) +
+        0.115 * turn +
         grooming * (0.17 + 0.16 * washPaw.high) +
         peek * 0.205 +
         swing * 0.105 -
         wave * 0.085 -
-        0.19 * asleep +
+        0.145 * asleep +
         0.045 * gait +
         0.075 * startled,
       dt,
@@ -431,15 +486,16 @@ export class Director {
     const head = {
       x:
         146 -
-        62 * lean +
+        62 * lean * (1 - ramp(asleep, 0.79, 1)) +
         4.6 * look +
         rock * 4.2 -
         23 * reach +
         load * 4 -
         8 * settle +
-        pet * (7.6 * rubSide - 6) +
+        pet * (11 * rubSide - 5) +
+        4 * turn +
         grooming * (-10 - 4 * washPaw.lick + 2.5 * washPaw.high) -
-        15 * asleep -
+        39 * asleep -
         14 * lift +
         6 * peek -
         2.5 * gait +
@@ -453,13 +509,15 @@ export class Director {
         1.9 * tapLoad +
         1.25 * click * grip +
         nod * 3.4 +
-        breath * (0.84 - 0.47 * asleep) +
-        pet * (4.5 - 5 * rubSide) +
-        asleep * 45 -
+        breath * 0.84 * (1 - asleep) +
+        pet * (1.7 - 1.2 * rubSide) -
+        9 * chin +
+        (zone === 'back' ? -3 : 2) * reaction +
+        asleep * 49 -
         15 * lift +
         squash * 12 +
         stretch * 24 +
-        grooming * (10 + 4.4 * washPaw.lick - 3.8 * washPaw.high) +
+        grooming * (15 + 4.4 * washPaw.lick - 5.8 * washPaw.high) +
         reach * 12 +
         load * 9 +
         settle * 4 +
@@ -474,7 +532,7 @@ export class Director {
     const shut = Math.max(
       blink,
       pet,
-      asleep,
+      closing,
       grooming,
       startled * 0.48,
       waking * 0.41,
@@ -488,6 +546,7 @@ export class Director {
           0.83 * startled +
           0.42 * asleep +
           0.28 * pet +
+          (zone === 'ear' && side === touchSide ? 0.97 : 0.18) * reaction +
           0.32 * side * look -
           0.21 * (peek + toy) +
           0.18 * side * swing +
@@ -510,7 +569,11 @@ export class Director {
     const tailEnd = this.tailTip.step(tailRoot, dt, 108);
     const tail = {
       root: tailRoot + 0.34 * flick(t) * (1 - asleep),
-      tip: tailEnd + flick(t - 115) * (1 - 0.87 * asleep) + 0.5 * settle,
+      tip:
+        tailEnd +
+        (zone === 'tail' ? 1.2 : 0.52) * reaction +
+        flick(t - 115) * (1 - 0.87 * asleep) +
+        0.5 * settle,
     };
     const feet = ([-1, 1] as const).map((side) => {
       const stride = footfall(local('walk'), side, false);
@@ -541,9 +604,10 @@ export class Director {
         place({ ...hand(mx + 1 + shift, my - 6 + click * 1.3), squish: click * 0.81 }, grip);
       }
       // Keep one paw planted when leaning into a stroke.
-      if (i === 0) place(hand(base.x - 22 + 3 * rubSide, 141 + breath * 1.6 - 3 * rubSide, 1), pet);
+      if (i === 0) place(hand(83 + 4 * rubSide, 141 + breath * 1.6 - 3 * rubSide, 1), pet);
       else place(seated, pet);
-      place(hand(base.x + side * 17, 166, 0.6), asleep);
+      if (touchSide === side) place(hand(i ? 144 : 74, 145, 0.8), pawTouch);
+      place(hand(i ? 123 : 90, i ? 165 : 164, 0.12), asleep);
       const extension = extend * ramp(local('stretch'), i * 85, 235 + i * 85);
       place({ ...hand(131 + side * 23, 177 + side * 3), squish: stretch * 0.88 }, extension);
       if (i === 0) {
@@ -552,15 +616,8 @@ export class Director {
         place(hand(ball.x * 1.5 + 19, ball.y * 1.5 - 12), reach);
         dest.y -= 31 * fold;
         dest.curl += fold * 0.62;
-        place(
-          hand(
-            head.x - 10 - 11 * washPaw.high - 14 * washPaw.out + 5 * washPaw.lick,
-            head.y + 31 - 36 * washPaw.high - 10 * washPaw.lick - 7 * washPaw.out,
-            0.54 + 0.4 * washPaw.high,
-          ),
-          grooming,
-        );
-        dest.x -= 16 * Math.sin(Math.PI * grooming);
+        place(hand(head.x + washPaw.x, head.y + washPaw.y, 0.54 + 0.4 * washPaw.high), grooming);
+        dest.x -= 10 * Math.sin(Math.PI * grooming);
       } else {
         place(hand(178 + 16 * beckon, 118 - 19 * beckon, 0.9 - 0.62 * beckon), wave);
         place(seated, toy);
@@ -576,6 +633,32 @@ export class Director {
       dest.y += squash * 2.6;
       return paw.sample(t, dest);
     });
+    // A strike by the other paw must not collapse the grooming elbow.
+    // Send the elbow on its own lower arc as the wrist descends.
+    const wrist = arms[0]!;
+    let folded = washWeight;
+    let wristAngle = washPaw.turn;
+    let elbow = {
+      x: wrist.x - Math.sin(wristAngle) * washPaw.reach * folded,
+      y: wrist.y + Math.cos(wristAngle) * washPaw.reach * folded,
+    };
+    if (washWeight > 0 && this.left.beat && this.strikeElbow && t - this.left.beat.at < down) {
+      const fall = ramp(t - this.left.beat.at, 0, down);
+      folded *= 1 - fall;
+      elbow = between(this.strikeElbow, this.left.beat.key, fall);
+      elbow.x = mix(this.strikeElbow.x, this.left.beat.key.x, fall ** 1.5);
+      elbow.y += 22 * fall * (1 - fall);
+      wristAngle = Math.atan2(wrist.x - elbow.x, elbow.y - wrist.y);
+    } else if (this.left.beat && this.strikeElbow) {
+      folded = 0;
+      elbow = wrist;
+    }
+    this.lastElbow = folded > 0 ? elbow : undefined;
+    const tongue =
+      washPaw.lick *
+      weight('groom') *
+      ramp(folded, 0.89, 1) *
+      (punching ? 1 - ramp(age, 0, 36) : 1);
     this.tags = this.tags.filter((b) => t - b.at < down + 520);
     const pressures = new Map<string, number>();
     const tags: { key: Key; age: number }[] = [];
@@ -602,6 +685,10 @@ export class Director {
       asleep,
       startled,
       grooming,
+      fold: folded,
+      wristAngle,
+      elbow,
+      tongue,
       lean,
       breath,
       lift,

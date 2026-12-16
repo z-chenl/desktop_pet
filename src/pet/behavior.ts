@@ -3,7 +3,7 @@ import { activeFps } from './frame-clock.ts';
 
 // Timings shared by the pose clock and the articulated motion curves.
 export const durations = {
-  groom: 2800,
+  groom: 4900,
   wake: 1200,
   stretch: 1350,
   rub: 1250,
@@ -18,7 +18,8 @@ const timed: Partial<Record<Pose, number>> = durations;
 export function frameRate(pose: Pose, playing: boolean) {
   if (pose === 'lift' || pose === 'land' || pose === 'pounce') return activeFps;
   if (playing || pose === 'walk') return 30;
-  if (pose === 'sleep') return 6;
+  if (pose === 'sleep') return 10;
+  if (pose === 'rub' || pose === 'groom' || pose === 'wake' || pose === 'stretch') return activeFps;
   if (pose === 'idle' || pose === 'focus') return 10;
   return 16;
 }
@@ -125,9 +126,9 @@ export class CatBehavior {
     }
   }
   activity(now: number, source: 'look' | 'input' = 'input') {
-    // A moving pointer can wake the cat gently. An actual click or keystroke
-    // needs both paws available immediately, even halfway through a stretch.
-    if (this.pose === 'sleep' && source === 'look') return this.enter('wake', now);
+    // Pointer directions alone don't imply a touch. Don't abandon
+    // washing or wake every time the user moves across another window.
+    if (source === 'look' && this.pose !== 'idle') return;
     if (
       this.pose === 'sleep' ||
       this.pose === 'walk' ||

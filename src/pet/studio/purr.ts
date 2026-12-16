@@ -25,10 +25,39 @@ function rumble(context: AudioContext) {
 
 export class Purr {
   private voice?: { context: AudioContext; source: AudioBufferSourceNode; level: GainNode };
+  // The Windows device can take hundreds of milliseconds to open.
+  // A suspended graph has no source and produces no output. The source
+  // is still created exclusively for a stroke, then stopped on release.
+  private prepared?: { context: AudioContext; buffer: AudioBuffer };
   private active = false;
   private disposed = false;
   private release?: ReturnType<typeof setTimeout>;
 
+  prepare() {
+    if (this.prepared || this.voice || this.disposed) return;
+    let context: AudioContext | undefined;
+    try {
+      context = new AudioContext();
+      this.prepared = { context, buffer: rumble(context) };
+      this.park(context);
+    } catch {
+      this.prepared = undefined;
+      void context?.close().catch(() => {});
+    }
+  }
+  private park(context: AudioContext) {
+    void context.suspend().catch(() => {
+      if (this.prepared?.context === context && !this.active) this.clear();
+    });
+  }
+  clear() {
+    const prepared = this.prepared;
+    this.prepared = undefined;
+    this.active = false;
+    clearTimeout(this.release);
+    if (this.voice) this.close();
+    else void prepared?.context.close().catch(() => {});
+  }
   set(active: boolean) {
     if (this.disposed || active === this.active) return;
     this.active = active;
@@ -38,17 +67,17 @@ export class Purr {
     let newlyOpened: AudioContext | undefined;
     try {
       if (!this.voice) {
-        const context = (newlyOpened = new AudioContext());
+        const context = (newlyOpened = this.prepared?.context ?? new AudioContext());
         const source = context.createBufferSource();
         const level = context.createGain();
         level.gain.value = 0;
-        source.buffer = rumble(context);
+        source.buffer = this.prepared?.buffer ?? rumble(context);
         source.loop = true;
         source.connect(level).connect(context.destination);
         source.start();
         this.voice = { context, source, level };
         void context.resume().catch(() => {
-          if (context === this.voice?.context) this.close();
+          if (source === this.voice?.source) this.clear();
         });
       }
 
@@ -61,7 +90,7 @@ export class Purr {
       if (!active) this.release = setTimeout(() => this.close(), 175);
     } catch {
       // Missing devices or blocked audio must not interrupt petting.
-      if (this.voice) this.close();
+      if (this.voice || this.prepared) this.clear();
       else void newlyOpened?.close().catch(() => {});
     }
   }
@@ -73,12 +102,12 @@ export class Purr {
     source.stop();
     source.disconnect();
     level.disconnect();
-    void context.close().catch(() => {});
+    if (this.prepared?.context === context) this.park(context);
+    else void context.close().catch(() => {});
   }
 
   dispose() {
     this.disposed = true;
-    clearTimeout(this.release);
-    this.close();
+    this.clear();
   }
 }

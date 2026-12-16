@@ -39,10 +39,10 @@ function tail(c: Ctx, f: FlatFrame) {
   const { root, tip: curl } = f.tail;
   const p = spine(f, 0.71);
   c.save();
-  c.translate(p.x + 24, p.y);
-  c.rotate(f.loose * 1.18 - f.swing * 0.23 + f.asleep * 0.41 - root * 0.135);
-  const tip = pt(59 - 4 * curl * curl - 2 * curl, -21 - 12.5 * curl + f.squash * 8);
-  const a = pt(47 - curl * 2, -21 - 4 * curl);
+  c.translate(p.x + 24 + 6 * f.asleep, p.y - 4 * f.asleep);
+  c.rotate(f.loose * 1.18 - f.swing * 0.23 + f.asleep * 0.32 - root * 0.135);
+  const tip = pt(59 - 4 * curl * curl - 2 * curl, -21 - 12.5 * curl + f.squash * 8 + 12 * f.asleep);
+  const a = pt(47 - curl * 2, -21 - 4 * curl + 16 * f.asleep);
   const b = pt(38, 2 - 3 * root);
   const d = `M0 0 C20 6 28 9 ${pair(b)} S${pair(a)} ${pair(tip)}`;
   line(c, d, seam, 15.5);
@@ -100,7 +100,7 @@ function haunch(f: FlatFrame, i: number) {
   const edge = toe(7.5 + 0.5 * hang, -4 + 2 * hang);
   const outer = toe(9, 6 + hang * 3);
   const inner = toe(-8, 6 + hang * 3);
-  return {
+  const seated = {
     s,
     foot,
     thigh,
@@ -119,6 +119,27 @@ function haunch(f: FlatFrame, i: number) {
     bend: pt(f.base.x + s * (18 - 10 * hang), f.base.y - 4 + hang * 2),
     belly: pt(f.base.x + f.swing * 3 + s * (13 - 9 * hang), f.base.y - 2 - 5 * hang),
     pad: toe(0, 6 + hang * 3),
+  };
+  // A folded rear leg and a long, low back rising behind the cheek.
+  // These are separate prone contours, registered at the supporting pads.
+  const w = ramp(f.asleep, 0.18, 0.97);
+  if (!w) return seated;
+  const into = (p: Point, x: number, y: number) => pt(p.x + (x - p.x) * w, p.y + (y - p.y) * w);
+  const rise = f.breath * 1.5;
+  return {
+    ...seated,
+    neck: into(seated.neck, i ? 115 : 104, 123),
+    upper: into(upper, i ? 139 : 94, i ? 99 - rise : 127),
+    flank: into(seated.flank, i ? 182 : 91, i ? 105 - rise : 137),
+    thigh: into(thigh, i ? 185 : 90, 144),
+    round: into(seated.round, i ? 187 : 84, 163),
+    calf: into(seated.calf, i ? 178 : 93, 171),
+    edge: into(edge, i ? 170 : 97, 171),
+    outer: into(outer, i ? 165 : 100, 172),
+    inner: into(inner, i ? 148 : 109, 172),
+    heel: into(seated.heel, i ? 143 : 117, 171),
+    bend: into(seated.bend, i ? 140 : 120, 170),
+    belly: into(seated.belly, i ? 136 : 125, 170),
   };
 }
 
@@ -223,11 +244,13 @@ function toes(c: Ctx, cap: number) {
 // frame. Bound the elbow deflection by the reach, even for a folded paw.
 function arm(c: Ctx, f: FlatFrame, i: number, torso: ReturnType<typeof body>) {
   const root = shoulder(f, i),
-    paw = f.arms[i]!,
+    end = f.arms[i]!,
+    fold = i ? 0 : f.fold,
+    paw = fold ? { ...end, ...f.elbow } : end,
     side = i ? 1 : -1;
   const groom = i ? 0 : f.grooming;
   const x = root.x - 3 * groom,
-    y = root.y + 32 * groom;
+    y = root.y;
 
   const dx = paw.x - x,
     dy = paw.y - y;
@@ -237,7 +260,7 @@ function arm(c: Ctx, f: FlatFrame, i: number, torso: ReturnType<typeof body>) {
   const support = i ? 0 : shoulderLoad(f) * (1 - ramp(groom, 0.08, 0.48));
   const wide = 10 + 8 * support,
     elbow = 6.8 + 2 * support;
-  const bend = side * Math.min(4 + 8 * paw.curl + 2.1 * paw.squish, len * 0.36);
+  const bend = side * Math.min(4 + 8 * paw.curl * (1 - fold) + 2.1 * paw.squish, len * 0.36);
   const angle = Math.atan2(-dx, dy);
   // The wrist normal follows the final tangent, including when both paws
   // fold in. A rigid end cap here makes a sharp corner at the sock.
@@ -301,6 +324,7 @@ function arm(c: Ctx, f: FlatFrame, i: number, torso: ReturnType<typeof body>) {
   c.restore();
   c.translate(0, len);
   c.rotate(turn);
+  c.globalAlpha *= 1 - ramp(fold, 0, 0.28);
   patch(c, 'M-16 -2 Q0 -13 16 -2 L16 12 L-16 12Z', milk);
   toes(c, cap);
   c.restore();
@@ -377,6 +401,54 @@ function roundChest(
   c.lineWidth = weight;
   c.stroke(path);
 }
+// The upper leg stays behind the face. Only the folded forearm and
+// white mitten cross it. The elbow follows the lifting wrist externally.
+function washFront(c: Ctx, f: FlatFrame) {
+  if (!f.fold) return;
+  const paw = f.arms[0]!,
+    arm = f.elbow;
+  const dx = paw.x - arm.x,
+    dy = paw.y - arm.y;
+  const len = Math.hypot(dx, dy);
+  c.save();
+  c.globalAlpha *= ramp(f.fold, 0, 0.28);
+  c.translate(paw.x, paw.y);
+  c.rotate(f.wristAngle);
+  const edge = `M-8 1 C-8 -9 -4 -10 0 -10 S8 -7 8 0 Q6 ${len * 0.48} 8 ${len} Q0 ${len + 11} -8 ${len} Q-11 ${len * 0.56} -8 1Z`;
+  const path = patch(c, edge, coat);
+  c.save();
+  c.clip(path);
+  patch(c, 'M-11 6 Q-3 10 5 5 L10 4 V-13 H-12Z', milk);
+  line(c, 'M-3 -9 Q-3 -7 -2.5 -6 M2 -9 Q2 -7 2.5 -6', '#d19971', 1);
+  if (len > 12) {
+    c.globalAlpha *= ramp(len, 12, 22);
+    c.translate(0, len * 0.51);
+    patch(
+      c,
+      'M-10 -3 Q-4 0 2 -3 Q5 -3 2 -1 Q-2 2 -10 1Z M-10 4 Q-4 7 0 5 Q3 5 1 7 Q-5 10 -10 8Z',
+      band,
+    );
+  }
+  c.restore();
+  line(
+    c,
+    `M-8 ${len} Q-11 ${len * 0.56} -8 1 C-8 -9 -4 -10 0 -10 S8 -7 8 0 Q6 ${len * 0.48} 8 ${len}`,
+    seam,
+    weight,
+  );
+  c.restore();
+
+  if (f.tongue > 0) {
+    c.save();
+    c.translate(f.head.x, f.head.y);
+    c.rotate(f.tilt);
+    c.translate(f.look * 3.8, 13 + f.nod * 2.4);
+    c.scale(1, f.tongue);
+    patch(c, 'M-3 0 Q-5 8 -1 8 Q2 9 2 1 Q0 0 -3 0Z', '#fa918e', '#b54d41', 0.85);
+    c.restore();
+  }
+}
+
 export function paint(c: Ctx, f: FlatFrame, tags = true) {
   c.save();
   c.lineJoin = c.lineCap = 'round';
@@ -389,9 +461,34 @@ export function paint(c: Ctx, f: FlatFrame, tags = true) {
     drawDesk(c, f.mx, f.my, f.mouseLeft, f.mouseRight, f.pressures);
     c.restore();
   }
-  const liftedPaw = f.grooming > 0.71;
-  if (!liftedPaw) arm(c, f, 0, torso);
+  arm(c, f, 0, torso);
   arm(c, f, 1, torso);
+  // Soft, offset paws tucked under the chin. The face covers the
+  // top edge; the contact shadow falls only inside the white toes.
+  const rest = ramp(f.asleep, 0.66, 0.98);
+  if (rest) {
+    for (const i of [1, 0]) {
+      const p = f.arms[i]!;
+      c.save();
+      c.translate(p.x, p.y);
+      c.scale(i ? -1 : 1, 1);
+      c.globalAlpha *= ramp(rest, 0, 0.14);
+      c.scale(0.7 + 0.3 * rest, 1);
+      const edge = 10 + 17 * rest;
+      const pad = patch(
+        c,
+        `M-7 -5 C-14 -4 -14 6 -6 7 Q1 9 ${edge - 7} 6 Q${edge} 6 ${edge} 1 L${edge - 4} ${-6 - 10 * rest} Q-3 ${-10 - 7 * rest} -7 -5Z`,
+        milk,
+        seam,
+        weight,
+      );
+      c.clip(pad);
+      c.globalAlpha *= rest;
+      patch(c, 'M-12 -10 Q-4 5 29 3 V-22 H-12Z', '#f7dab0');
+      line(c, 'M-8 6 Q-9 3 -7 2 M-4 7 Q-4 4 -3 3', '#c58657', 1);
+      c.restore();
+    }
+  }
   bib(c, f, torso.contour);
 
   c.save();
@@ -399,7 +496,7 @@ export function paint(c: Ctx, f: FlatFrame, tags = true) {
   c.rotate(f.tilt);
   head(c, f);
   c.restore();
-  if (liftedPaw) arm(c, f, 0, torso);
+  washFront(c, f);
   if (tags) drawFeedback(c, f);
   c.restore();
 }

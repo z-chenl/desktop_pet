@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue';
 import { paint, drawFeedback, pick as target } from './flat/paint.ts';
+import { locate } from './flat/gestures.ts';
 import type { FlatFrame } from './flat/motion.ts';
 
 const props = defineProps<{ frame: FlatFrame }>();
@@ -41,12 +42,10 @@ defineExpose({
   pick(x: number, y: number) {
     if (!ctx) return;
     const box = ctx.canvas.getBoundingClientRect();
-    return target(
-      ctx,
-      props.frame,
-      ((x - box.left) * 240) / box.width,
-      ((y - box.top) * 240) / box.height,
-    );
+    const u = ((x - box.left) * 240) / box.width,
+      v = ((y - box.top) * 240) / box.height;
+    const hit = target(ctx, props.frame, u, v);
+    return hit === 'mouse' || hit === 'keyboard' ? hit : locate(props.frame, u, v, hit === 'head');
   },
 });
 </script>

@@ -108,16 +108,16 @@ test('拖动松手不跳帧，肩与尾部先后收势；打盹时前爪离开�
   assert.ok(asleep.chin < dynamics(idle).chin - 1.4);
 });
 
-test('没有输入时自然入睡，移动时唤醒，计时提醒和提起不会被打断', () => {
+test('没有输入时自然入睡，实际输入唤醒，计时提醒和提起不会被打断', () => {
   const cat = new CatBehavior(0);
-  for (const t of [12500, 15300, 33300, 36100, 60100, 62900, 83900]) cat.advance(t);
+  for (const t of [12500, 17400, 35400, 40300, 64300, 69200, 90200]) cat.advance(t);
   assert.equal(cat.pose, 'sleep');
-  cat.activity(90000);
+  cat.activity(91000);
   assert.equal(cat.pose, 'idle');
-  cat.cue('alarm', 90100);
-  cat.activity(90160);
+  cat.cue('alarm', 91100);
+  cat.activity(91160);
   assert.equal(cat.pose, 'offer');
-  cat.cue('lift', 90200);
-  cat.activity(90350);
+  cat.cue('lift', 91200);
+  cat.activity(91350);
   assert.equal(cat.pose, 'lift');
 });

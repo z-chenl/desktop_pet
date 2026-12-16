@@ -4,13 +4,13 @@ import { CatBehavior, frameRate } from '../src/pet/behavior.ts';
 
 test('idle cat grooms, falls asleep, wakes and stretches before returning to rest', () => {
   const cat = new CatBehavior(0);
-  for (const t of [12500, 15300, 33300, 36100, 60100, 62900, 83900]) cat.advance(t);
+  for (const t of [12500, 17400, 35400, 40300, 64300, 69200, 90200]) cat.advance(t);
   assert.equal(cat.pose, 'sleep');
-  cat.cue('pet', 90000);
+  cat.cue('pet', 91000);
   assert.equal(cat.pose, 'wake');
-  cat.advance(91200);
+  cat.advance(92200);
   assert.equal(cat.pose, 'stretch');
-  cat.advance(92550);
+  cat.advance(93550);
   assert.equal(cat.pose, 'idle');
 });
 test('a burst of strokes leaves a single short reaction; no queue', () => {
@@ -74,7 +74,7 @@ test('ball times out only after inactivity and can also be put away', () => {
 test('optional short walk can be interrupted and fps budgets are state-specific', () => {
   const cat = new CatBehavior(0);
   cat.configure(false, true, 0);
-  for (const t of [12500, 15300, 33300]) cat.advance(t);
+  for (const t of [12500, 17400, 35400]) cat.advance(t);
   assert.equal(cat.pose, 'walk');
   cat.configure(false, false, 33400);
   assert.equal(cat.pose, 'idle');
@@ -89,7 +89,7 @@ test('optional short walk can be interrupted and fps budgets are state-specific'
       frameRate('lift', false),
       frameRate('land', false),
     ],
-    [6, 10, 16, 30, 30, 60, 60, 60],
+    [10, 10, 60, 30, 30, 60, 60, 60],
   );
 });
 

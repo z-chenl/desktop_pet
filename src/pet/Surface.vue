@@ -3,6 +3,7 @@ import { computed, ref, shallowRef, onUnmounted, nextTick } from 'vue';
 import Cat from './Cat.vue';
 import { Purr } from './studio/purr.ts';
 import { lids, listen } from './flat/cadence.ts';
+import { rubs } from './flat/gestures.ts';
 import { Director } from './flat/motion.ts';
 import { CatBehavior, frameRate } from './behavior.ts';
 import { FrameClock } from './frame-clock.ts';
@@ -15,9 +16,13 @@ import type { SurfaceState, Point, Cue } from './contracts.ts';
 const cat = ref<InstanceType<typeof Cat>>();
 const animation = new Director();
 const purr = new Purr();
-function petting(active: boolean) {
-  animation.touch(active, performance.now());
-  purr.set(active && !state.value?.settings.quiet);
+// The host replies to a completed click with 'pet'. Keep the original
+// hit until that reply, without passing anatomy through the IPC protocol.
+let localResponse = false;
+function cancelPress() {
+  localResponse = false;
+  animation.cancelContact();
+  purr.set(false);
 }
 
 const pet = window.pet;
@@ -73,12 +78,13 @@ function draw() {
   const stamp = ++revision;
   const s = state.value;
   if (!s || s.settings.hidden || s.locked || document.hidden) {
-    purr.set(false);
+    cancelPress();
+    purr.clear();
     animation.reset();
     return clock.stop();
   }
   const now = performance.now();
-  brain.advance(now);
+  if (held === undefined || brain.pose !== 'idle') brain.advance(now);
   frame.value = {
     ...animation.sample({
       sway: sway.sample(brain.pose, now, brain.lift ? window.screenX : 0),
@@ -102,16 +108,17 @@ function draw() {
     pet.shape(mask);
   });
   const pace = frameRate(brain.pose, brain.playing);
-  const moving = animation.busy(now) || (brain.pose === 'sleep' && frame.value.elapsed < 1100);
+  const moving = animation.busy(now) || (brain.pose === 'sleep' && frame.value.elapsed < 2050);
   const detail = lids(now) || listen(now, -1) || listen(now, 1);
   const active = moving || (detail && brain.pose !== 'sleep') || brain.pose === 'groom';
-  clock.schedule(active ? 60 : pace === 10 ? 16 : pace, now);
+  clock.schedule(active ? 60 : pace === 10 && brain.pose !== 'sleep' ? 16 : pace, now);
 }
 function react(cue: Cue) {
   if (blocked(state.value)) return;
   const now = performance.now();
-  if (cue === 'cancelGesture' || cue === 'lift') petting(false);
-  brain.cue(cue, now);
+  if (cue === 'cancelGesture' || cue === 'lift' || cue === 'land') cancelPress();
+  if (cue === 'pet' && localResponse) localResponse = false;
+  else brain.cue(cue, now);
   // An aborted pointer gesture or a tap during touchdown must not erase an alarm.
   if (cue === 'cancelGesture' || (brain.pendingOffer && cue !== 'alarm')) return draw();
   const t = state.value?.timer;
@@ -167,9 +174,11 @@ const dispose = pet.subscribe((event) => {
       animation.reset();
       purr.set(false);
     }
-    if (s.settings.quiet) purr.set(false);
+    if (s.settings.quiet || blocked(s)) purr.clear();
+    else if (!document.hidden) purr.prepare();
     brain.configure(t?.kind === 'focus' && t.phase === 'running', s.settings.roam, now);
     if (reset) {
+      cancelPress();
       held = undefined;
       cursor = undefined;
       hit = false;
@@ -180,7 +189,10 @@ const dispose = pet.subscribe((event) => {
   } else if (event.type === 'mouseButtons') {
     if (!state.value?.mouseSyncActive || blocked(state.value) || document.hidden) return;
     const now = performance.now();
-    if (event.buttons && !brain.lift) brain.activity(now);
+    if (event.buttons && !brain.lift && held === undefined) {
+      if (brain.pose === 'sleep') brain.cue('pet', now);
+      else if (brain.pose !== 'wake') brain.activity(now);
+    }
     animation.mouseButtons(event.buttons, now);
     draw();
   } else if (event.type === 'keyDemo') {
@@ -202,6 +214,7 @@ const dispose = pet.subscribe((event) => {
     const sleeping = brain.pose === 'sleep';
     const wake = !animation.busy(now) || sleeping;
     brain.activity(now, event.type === 'gaze' ? 'look' : 'input');
+    if (event.type === 'gaze' && sleeping) return;
     if (event.type === 'gaze') animation.gaze(event.x, event.y, now);
     else if (!brain.playing)
       animation.strike(now, event.type === 'noteStrike' ? event.id : undefined);
@@ -238,9 +251,15 @@ function down(event: PointerEvent) {
   }
   // The illustrated keyboard is scenery. Don't turn a click into a strike
   // or let it fall through to petting and dragging the cat.
-  if (event.button !== 0 || item === 'keyboard') return;
-  brain.activity(time);
-  if (item === 'head') petting(true);
+  if (event.button !== 0 || !item || item === 'keyboard') return;
+  const waking = brain.pose === 'sleep' || brain.pose === 'wake';
+  localResponse = waking || !rubs(item);
+  if (brain.pose === 'sleep') brain.cue('pet', time);
+  if (!waking) {
+    brain.activity(time);
+    animation.touch(true, time, item);
+    if (rubs(item) && !state.value?.settings.quiet) purr.set(true);
+  }
   (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
   held = event.pointerId;
   pet.intent('down', { x: event.screenX, y: event.screenY });
@@ -262,7 +281,11 @@ function end(event: PointerEvent, cancel = false) {
   }
   if (held !== event.pointerId) return;
   held = undefined;
-  petting(false);
+  if (cancel) cancelPress();
+  else {
+    animation.touch(false, performance.now());
+    purr.set(false);
+  }
   pet.intent(cancel ? 'cancel' : 'up', { x: event.screenX, y: event.screenY });
 }
 function mouse(event: MouseEvent) {
@@ -289,9 +312,13 @@ function putAway() {
   brain.closeToy(performance.now());
   draw();
 }
-document.addEventListener('visibilitychange', draw);
+function visibility() {
+  if (!document.hidden && !blocked(state.value) && !state.value?.settings.quiet) purr.prepare();
+  draw();
+}
+document.addEventListener('visibilitychange', visibility);
 onUnmounted(() => {
-  document.removeEventListener('visibilitychange', draw);
+  document.removeEventListener('visibilitychange', visibility);
   revision++;
   clock.stop();
   purr.dispose();

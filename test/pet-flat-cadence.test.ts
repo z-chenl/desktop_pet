@@ -52,8 +52,8 @@ test('四足错步，一侧后脚先动，支撑期间足尖相对桌面不动',
 });
 
 test('理毛时低头舔爪、抬腕擦脸再回落，另一爪支撑', () => {
-  const frames = sequence().run('groom', 2800);
-  const heights = [650, 1020, 1460, 1800].map((t) => {
+  const frames = sequence().run('groom', 4900);
+  const heights = [1090, 2640, 3460, 3970].map((t) => {
     const f = frames[t / 10]!;
     assert.equal(f.arms[1]!.y, 164);
     return f.arms[0]!.y - f.head.y;
@@ -62,7 +62,7 @@ test('理毛时低头舔爪、抬腕擦脸再回落，另一爪支撑', () => {
     heights.map((x) => (x > 15 ? 'lick' : x < 0 ? 'wipe' : 'other')),
     ['lick', 'wipe', 'lick', 'wipe'],
   );
-  assert.ok(frames[65]!.head.y > frames[102]!.head.y + 5);
+  assert.ok(frames[109]!.head.y > frames[264]!.head.y + 5);
 });
 
 test('瞄准蓄力后才扑球，回爪先于肩部复位', () => {
@@ -75,22 +75,29 @@ test('瞄准蓄力后才扑球，回爪先于肩部复位', () => {
   assert.ok(p[57]!.arms[0]!.y < ready.arms[0]!.y - 8 && p[57]!.head.x < ready.head.x - 5);
 });
 
-test('光标唤醒后先睁眼再伸展，输入可打断，光标不重复启动', () => {
+test('光标不打断睡眠，触摸后先睁眼再伸展，输入可打断', () => {
   const brain = new CatBehavior(0);
-  for (const t of [12500, 15300, 33300, 36100, 60100, 62900, 83900]) brain.advance(t);
+  for (const t of [12500, 17400, 35400, 40300, 64300, 69200, 90200]) brain.advance(t);
   assert.equal(brain.pose, 'sleep');
-  brain.activity(85000, 'look');
-  brain.activity(85800, 'look');
+  brain.activity(90300, 'look');
+  assert.equal(brain.pose, 'sleep');
+  brain.cue('pet', 92000);
+  brain.activity(92800, 'look');
   assert.equal(brain.pose, 'wake');
-  brain.advance(86200);
+  brain.advance(93200);
   assert.equal(brain.pose, 'stretch');
-  brain.activity(86600);
+  brain.activity(93600);
   assert.equal(brain.pose, 'idle');
   const { run } = sequence();
   run('sleep', 2400);
   const wake = run('wake', 1200);
   const stretch = run('stretch', 1350);
-  assert.ok(wake[0]!.shut > 0.98 && wake[60]!.shut > 0.35 && wake[117]!.shut < 0.1);
+  assert.ok(
+    wake[0]!.shut > 0.98 &&
+      wake[25]!.shut < 0.6 &&
+      wake[25]!.asleep > 0.98 &&
+      wake[117]!.shut < 0.1,
+  );
   assert.ok(stretch[65]!.head.y > wake[117]!.head.y + 15);
   assert.ok(stretch[65]!.base.y < wake[117]!.base.y - 6);
   assert.ok(stretch.slice(0, 70).every((f) => f.grip < 0.05));

@@ -1,4 +1,4 @@
-import { pulse, ramp } from '../animation/curves.ts';
+import { pulse } from '../animation/curves.ts';
 
 // Different clocks keep a quiet cat from moving ears, eyes and tail on every
 // breath. Use time curves instead of random changes per frame for replays.
@@ -52,15 +52,6 @@ export function footfall(elapsed: number, side: number, front: boolean) {
   };
 }
 
-// Rise, draw the damp wrist in at the muzzle, wipe up past the cheek,
-// then sweep down and out. The head bows into the paw between wipes.
-export function wash(ms: number) {
-  const lick = pulse(ms, 460, 620, 690, 890) + pulse(ms, 1340, 1450, 1510, 1660);
-  const high = pulse(ms, 750, 1000, 1060, 1440) + pulse(ms, 1580, 1760, 1820, 2240);
-  const out = pulse(ms, 995, 1220, 1250, 1480) + pulse(ms, 1750, 1990, 2020, 2330);
-  return { lick, high, out };
-}
-
 // Load both legs before the strike. Hold the target through the ball's
 // release and lift the wrist back up along a different arc.
 export function hunt(ms: number) {
@@ -70,8 +61,4 @@ export function hunt(ms: number) {
     fold: pulse(ms, 404, 548, 585, 825),
     settle: pulse(ms, 387, 492, 540, 880),
   };
-}
-
-export function nuzzle(ms: number) {
-  return ramp(ms, 0, 380) - 1.56 * ramp(ms, 415, 910) + 0.56 * ramp(ms, 910, 1200);
 }
