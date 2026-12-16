@@ -1,5 +1,11 @@
 # 当前状态
 
+## TABBY-2D · r13 · 动作样片
+
+`feature/tabby-2d` · [计划](iterations/TABBY-2D/PLAN.md) · [分镜和验证](iterations/TABBY-2D/WORKLOG.md) · [用户确认依据](iterations/TABBY-2D/REVIEW.md)
+
+P01 已观察真猫实拍，P02 制作触摸、理毛、趴睡三组交互样片。用户确认样片风格后再推广。独立审核与体验验收待进行。
+
 ## TABBY-2D · r12 · 真猫动作参考与现有姿态调整
 
 `feature/tabby-2d` · [新旧版回放与验证](iterations/TABBY-2D/r12/README.md) · [参考及工作记录](iterations/TABBY-2D/WORKLOG.md) · [用户反馈与复核](iterations/TABBY-2D/REVIEW.md)
