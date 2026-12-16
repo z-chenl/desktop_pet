@@ -424,15 +424,17 @@ const Groom = (() => {
   }
   // The upper arm meets the rib cage below the chin. Carry the shoulder
   // from the chest, so tipping the head cannot pull the armpit up with it.
-  function shoulder(c, q, weight, arm, t) {
-    const [rock, drop, raise] = weight;
+  function shoulder(c, q, weight, arm, join) {
+    const [rock, drop] = weight;
     const [ax, ay] = q,
       bx = q[24],
       by = q[25];
-    const sx = chestAt(t, weight) - 2 + rock * 0.06 + raise * 0.02;
-    const sy = 203 + drop * 0.75 - raise * 0.285;
-    const leading = `M${196 + rock * 0.55} 132 C${178 + rock * 0.35} ${148 + drop} ${ax + mix(10, 3, q[53])} ${ay - 32} ${ax} ${ay}`;
-    const rear = ` C${bx + 6} ${by - 7} ${sx + 3} ${sy - 1} ${sx + 18} ${sy - 13}`;
+    const { sx, sy } = join;
+    const dx = q[2] - ax,
+      dy = q[3] - ay;
+    const lead = Math.min(30, Math.max(8, (ay - 132) * 0.4)) / Math.hypot(dx, dy);
+    const leading = `M${196 + rock * 0.55} 132 C${178 + rock * 0.35} ${148 + drop} ${ax - dx * lead} ${ay - dy * lead} ${ax} ${ay}`;
+    const rear = ' C' + join.rear.join(' ');
     fill(c, leading + arm.lower + rear + ` Q${sx + 18} 145 ${sx} 128Z`, coat);
     stroke(c, leading);
     const seam = c.createLinearGradient(sx - 2, sy + 2, sx + 9, sy - 5);
@@ -457,22 +459,25 @@ const Groom = (() => {
     );
     c.restore();
     c.restore();
-    const edgeStart = 1 - fold;
-    stroke(c, `M${q[0] + 1.35 * edgeStart} ${q[1] - 5 * edgeStart} L${q[0]} ${q[1]}${arm.lower}`);
+    stroke(c, `M${q[0]} ${q[1]}${arm.lower}`);
 
     if (fold > 0) {
       c.save();
       c.globalAlpha = fold;
-      stroke(c, arm.crease);
+      const roll = c.createLinearGradient(q[0], q[1], q[42], q[43]);
+      roll.addColorStop(0.42, ink);
+      roll.addColorStop(1, 'rgba(103,48,20,' + ease(-py, -217, -204) + ')');
+      stroke(c, arm.crease, roll);
       // As the wrist crosses the face its soft under-crease becomes
       // the front contour. Keep the cuff distinct from the white bib.
-      c.globalAlpha *= ease(-py, -192, -176);
+      const span = Math.hypot(q[30] - q[24], q[31] - q[25]);
+      c.globalAlpha *= ease(-py, -192, -176) * ease(span, 14, 32);
       const edge = ease(-py, -179, -160);
       const crease = c.createLinearGradient(q[30], q[31], q[24], q[25]);
       // Stop the fold inside the elbow on the upstroke.
       crease.addColorStop(0, ink);
       crease.addColorStop(0.48, ink);
-      const fade = ease(Math.hypot(q[30] - q[24], q[31] - q[25]), 14, 27);
+      const fade = ease(span, 14, 27);
       crease.addColorStop(0.96, 'rgba(103,48,20,' + (1 - fade) + ')');
       c.globalAlpha *= 1 - 0.22 * edge;
       stroke(c, arm.inner, crease);
@@ -645,16 +650,71 @@ const Groom = (() => {
   const elbow=[
     [.74,3,-5],[.63,1,-10],[.52,-9,-15],[.4,-14,-18],
     [.26,-15,-19],[.12,-17,-16],[0,-13,-16],
-    [0,-12,-15],[0,-12,-15],[0,-12,-13],
-    [0,-12,-12],[0,-12,-11],[0,-12,-9],
   ];
   // One rounded arc, reused for both the silhouette and the white toes.
   // prettier-ignore
   const tip=[[-16,-1],[-16,10],[-11,16],[0,16],[11,16],[16,11],[16,-1]];
   const toesPath = 'M' + tip[0].join(' ') + ' C' + tip.slice(1).flat().join(' ');
+  // Wrist turn: frame, elbow offset x/y, incoming handle offset x/y.
+  // prettier-ignore
+  const turnIn=[
+    [0,0,0,0,0],[46,0,0,0,0],[51,-1,2,-.4,.3],
+    [55,-2,7,-3,2],[57,-3,6.8,-3,2],[59,-3,1,-3,.65],[61,-3,-2.1,-2,-1.1],
+    [63,-2,-4.3,-1,-2.3],[71,0,0,0,0],
+    [227,0,0,0,0],[233,-3,3,-1,2],[236,-2,3,-2,.5],[240,0,1,-.5,0],[245,0,0,0,0],[288,0,0,0,0]
+  ];
+  // Continue the underside of the paw / elbow into the rib cage.
+  // Split one cubic at the layer boundary so the outline never changes
+  // direction just because the forearm crosses in front of the upper arm.
+  function underarm(q, t, weight) {
+    const [rock, drop, raise] = weight;
+    const sx = chestAt(t, weight) - 2 + rock * 0.06 + raise * 0.02;
+    const sy = 203 + drop * 0.75 - raise * 0.285;
+    const folded = ease(t, 53, 64) * (1 - ease(t, 233, 245));
+    const up = ease(t, 175, 193) * (1 - ease(t, 212, 230));
+    // The elbow becomes the lower contour as the wrist turns inward.
+    q[13] += folded * (up * 7 + 3 * ease(t, 229, 233) * (1 - ease(t, 233, 239)));
+    q[10] = mix(q[10], q[12] - 11, folded);
+    q[11] = mix(q[11], q[13] + 0.4, folded);
+    q[14] = mix(q[14], q[12] + 5, folded);
+    q[15] = mix(q[15], q[13] - 0.18, folded);
+    q[16] = mix(q[16], q[12] + 9, folded);
+    q[17] = mix(q[17], q[13] - 2.3, folded);
+    q[18] = mix(q[18], q[12] + 14, folded);
+    q[19] = mix(q[19], q[13] - 5.1, folded);
+    // Keep the inside of the elbow on a continuous arc while the cuff
+    // rolls from behind the forearm to in front of it and back.
+    const [x, y, dx, dy] = read(turnIn, t);
+    q[18] += x;
+    q[19] += y;
+    q[16] += dx;
+    q[17] += dy;
+    // Split the cubic with de Casteljau at the overlap of the two layers.
+    const reach = Math.hypot(q[18] - q[16], q[19] - q[17]);
+    const len = mix(10, Math.max(6, (q[19] - sy) * 0.36), 1 - folded);
+    const split = mix(0.19, 0.53, 1 - folded);
+    const rear = [];
+    for (let k = 0; k < 2; k++) {
+      const a = q[18 + k],
+        b = a + ((a - q[16 + k]) * len) / reach;
+      const d = k === 0 ? sx + 18 : sy - 13;
+      const c = k === 0 ? sx + 1 : sy + 1;
+      const ab = mix(a, b, split),
+        bc = mix(b, c, split),
+        cd = mix(c, d, split);
+      q[20 + k] = ab;
+      q[22 + k] = mix(ab, bc, split);
+      const right = mix(bc, cd, split);
+      q[24 + k] = mix(q[22 + k], right, split);
+      rear[k] = right;
+      rear[2 + k] = cd;
+      rear[4 + k] = d;
+    }
+    return { sx, sy, rear };
+  }
   // The wrist folds over the elbow. Keep the knuckles and the end of the
   // white sock in one local frame as the paw turns from vertical to cupped.
-  function knuckles(q, t) {
+  function knuckles(q, t, weight) {
     const fold = ease(t, 52, 62) * (1 - ease(t, 231, 243));
     const extended = 1 - ease(t, 53, 64) * (1 - ease(t, 229, 238));
     // The planted pad meets the floor at y = 303.
@@ -668,61 +728,45 @@ const Groom = (() => {
     };
     // Before folding the toe is on the lower arc. After folding it
     // becomes the upper arc, with the elbow visible behind it.
-
     for (const [i, [u, v]] of tip.entries()) {
       point(i * 2 + 6, u, v, extended);
       point(i * 2 + 30, u, v, fold);
     }
     if (extended) {
       point(4, -16, -1 - Math.min(19, Math.abs(q[1] - y) * 0.38), extended);
-      point(20, 16, -1 - Math.min(18, Math.abs(q[25] - y) * 0.36), extended);
+
       // Ease into the hanging pose at both ends of the loop.
       const span = Math.max(0, q[7] - q[1]);
       q[2] = mix(q[2], q[0] - span * 0.09, extended);
       q[3] = mix(q[3], q[1] + span * 0.39, extended);
-      q[22] = mix(q[22], mix(q[18], q[24], 0.72), extended);
-      q[23] = mix(q[23], q[25] + (q[19] - q[25]) * 0.25, extended);
     }
-    // Tuck the inside corner of the folded elbow just behind the knuckles.
-    const tucked = ease(t, 62, 79) * (1 - ease(t, 179, 194));
-    if (tucked) {
-      const endX = q[30] + 6,
-        endY = q[31] - 1;
-      const corner = [
-        [q[12] + 4, q[13] - 2],
-        [endX - 3, endY + 6],
-        [endX - 2, endY + 4],
-        [endX, endY + 1],
-        [endX, endY],
-      ];
-      for (let j = 0; j < corner.length; j++) {
-        q[16 + j * 2] = mix(q[16 + j * 2], corner[j][0], tucked);
-        q[17 + j * 2] = mix(q[17 + j * 2], corner[j][1], tucked);
-      }
-    }
-    // Keep the elbow round while its outline passes behind the paw.
+    // Smooth the outer edge around the folded wrist.
     const bend = ease(t, 56, 69) * (1 - ease(t, 228, 238));
-    for (const i of [6, 12, 18]) {
-      for (let j = i; j <= i + 1; j++) {
-        const tangent = (q[j + 2] - q[j - 2]) * 0.5;
-        q[j - 2] = mix(q[j - 2], q[j] - tangent, bend);
-        q[j + 2] = mix(q[j + 2], q[j] + tangent, bend);
-      }
+    for (let j = 6; j <= 7; j++) {
+      const tangent = (q[j + 2] - q[j - 2]) * 0.5;
+      q[j - 2] = mix(q[j - 2], q[j] - tangent, bend);
+      q[j + 2] = mix(q[j + 2], q[j] + tangent, bend);
     }
-    // The wrist passes in front of the orange sleeve on the return.
-    // Keep its hidden edge inside the mitten while the elbow opens out.
-    const release = ease(t, 229, 234) * (1 - ease(t, 235, 241));
-    if (release) {
-      for (let k = 0; k < 2; k++) {
-        const mid = mix(q[12 + k], q[24 + k], k === 0 ? 0.32 : 0.66);
-        q[18 + k] = mix(q[18 + k], mid, release);
-        q[16 + k] = mix(q[16 + k], mid + (k === 0 ? -4 : 1), release);
-        q[20 + k] = mix(q[20 + k], mix(mid, q[24 + k], 0.27), release);
-        q[22 + k] = mix(q[22 + k], mix(mid, q[24 + k], 0.67), release);
-      }
+    // Unroll the outer wrist onto the paw tangent. Keep the short
+    // section above the knuckles from doubling back when the paw drops.
+    const short = extended * (1 - ease(q[7] - q[1], 9, 26));
+    q[0] = q[48] = mix(q[0], q[6] + sa * (q[7] - q[1]), short * 0.86);
+    q[2] = mix(q[2], mix(q[0], q[6], 0.32), short);
+    const join = underarm(q, t, weight);
+    // Match the tangent at the two joins around the paw. Preserve each
+    // handle's length, so a change of wrist angle cannot stretch the tip.
+    for (const i of [6, 12]) {
+      const vx = q[i + 2] - q[i],
+        vy = q[i + 3] - q[i + 1];
+      const scale = Math.hypot(q[i] - q[i - 2], q[i + 1] - q[i - 1]) / Math.hypot(vx, vy);
+      q[i - 2] = q[i] - vx * scale;
+      q[i - 1] = q[i + 1] - vy * scale;
     }
-    if (!fold) return;
-
+    // Keep the hidden end of the wrist fold inside the silhouette.
+    q[46] = mix(q[0] + 2, q[46], fold);
+    q[26] = q[24] - 5;
+    q[27] = q[25] - 6;
+    if (!fold) return join;
     const reach = Math.hypot(q[42] - q[0], q[43] - q[1]);
     const inner = Math.hypot(q[30] - q[24], q[31] - q[25]);
     point(28, -16, -1 - Math.min(11, inner * 0.25));
@@ -732,6 +776,7 @@ const Groom = (() => {
     point(44, 16, -1 - reach * 0.48);
     q[46] = mix(q[46], q[0] - 2, fold);
     q[47] = mix(q[47], q[1] - reach * 0.45, fold);
+    return join;
   }
   function pose(t) {
     const h = read(acting, t),
@@ -768,12 +813,11 @@ const Groom = (() => {
       q[j * 2] += tx * follow + lift * ox;
       q[j * 2 + 1] += ty * follow + lift * oy;
     }
-    q[48] = q[0];
     q[49] = q[1];
     q[50] += tx;
     q[51] += ty;
     q[52] += turn;
-    knuckles(q, t);
+    const join = knuckles(q, t, weight);
     const [x, y, theta, pitch] = h;
     const lick = read(
       [
@@ -796,10 +840,10 @@ const Groom = (() => {
     const mouth = 27.2 + pitch * 9;
     const start = [x - Math.sin(a) * mouth, y + Math.cos(a) * mouth];
     const tip = [start[0] + 4 * Math.min(1, lick * 2), start[1] + 16 * lick];
-    return { h, q, lick, start, tip, weight, trunk };
+    return { h, q, lick, start, tip, weight, trunk, join };
   }
   function paint(c, t) {
-    const { h, q, lick, start, weight, trunk } = pose(t);
+    const { h, q, lick, start, weight, trunk, join } = pose(t);
     const arm = front(q);
     c.save();
     c.lineCap = c.lineJoin = 'round';
@@ -811,7 +855,7 @@ const Groom = (() => {
     c.restore();
     tail(c, t, trunk);
     const ribs = body(c, h, t, trunk);
-    shoulder(c, q, weight, arm, t);
+    shoulder(c, q, weight, arm, join);
     bib(c, h, weight);
     face(c, h, t, ribs);
     foreleg(c, q, arm);

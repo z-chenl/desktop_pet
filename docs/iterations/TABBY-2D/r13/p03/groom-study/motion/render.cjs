@@ -86,6 +86,8 @@ async function main() {
         sweep: {},
         minMargin: 800,
         peakStep: 0,
+        smoothJoins: 0,
+        peakEdgeStep: 0,
         tipContacts: [],
         wipe: false,
         minOpening: 800,
@@ -98,7 +100,7 @@ async function main() {
         dips: [],
       };
       const offset = ([x, y]) => (Math.round(2 * (x - 76)) + 800 * Math.round(2 * (y + 8))) * 4;
-      let first, lastY;
+      let first, lastY, previousEdge;
       for (let i = 0; i <= Groom.frames; i++) {
         Groom.draw(c, i);
         const pixels = c.getImageData(0, 0, 800, 672).data;
@@ -107,8 +109,30 @@ async function main() {
           if (first.some((v, j) => pixels[j] !== v)) throw Error('loop seam');
           break;
         }
-        const { q, h, tip, trunk } = Groom.pose(i),
+        const { q, h, tip, trunk, join } = Groom.pose(i),
           next = Groom.pose(i + 1).q;
+        // The wrist, elbow and rear layer share a contour. Reject a cusp,
+        // a reversed handle or a change of tangent at any of its four joins.
+        const curve = q.slice(0, 26).concat(join.rear);
+        for (const j of [6, 12, 18, 24]) {
+          const ax = curve[j] - curve[j - 2],
+            ay = curve[j + 1] - curve[j - 1];
+          const bx = curve[j + 2] - curve[j],
+            by = curve[j + 3] - curve[j + 1];
+          const dot = ax * bx + ay * by;
+          if (!(dot > 0 && Math.abs(ax * by - ay * bx) < dot * 1e-6))
+            throw Error('foreleg join ' + j + ' at ' + i);
+          stats.smoothJoins++;
+        }
+        // Track the rendered underside rather than the moving layer split.
+        if ((i >= 50 && i <= 66) || (i >= 229 && i <= 246)) {
+          let y = 175;
+          while (y < 245 && pixels[offset([200, y]) + 3] > 128) y += 0.5;
+          if (y === 175 || y === 245) throw Error('missing foreleg edge ' + i);
+          if (previousEdge !== undefined)
+            stats.peakEdgeStep = Math.max(stats.peakEdgeStep, Math.abs(y - previousEdge));
+          previousEdge = y;
+        } else previousEdge = undefined;
         paw.reset();
         paw.setTransform(3, 0, 0, 3, 100 - 3 * q[50], 100 - 3 * q[51]);
         paw.lineCap = paw.lineJoin = 'round';
@@ -240,6 +264,8 @@ async function main() {
     console.log(audit);
     assert.ok(audit.minMargin >= 12 && audit.wipe);
     assert.equal(audit.checkedOpenings, 211);
+    assert.equal(audit.smoothJoins, 288 * 4);
+    assert.ok(audit.peakEdgeStep <= 2.5);
     assert.ok(audit.sockMin > 500 && audit.sockMax < 650 && audit.sockMax < audit.sockMin * 1.05);
     assert.ok(audit.sweep[203] < -20 && audit.sweep[220] > 18 && Math.abs(audit.sweep[211]) < 8);
     // Both dips and both rebounds should travel through the spine, with
