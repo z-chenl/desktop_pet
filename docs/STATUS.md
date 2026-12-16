@@ -4,7 +4,7 @@
 
 `feature/tabby-2d` · [计划](iterations/TABBY-2D/PLAN.md) · [分镜和验证](iterations/TABBY-2D/WORKLOG.md) · [用户确认依据](iterations/TABBY-2D/REVIEW.md)
 
-P03 第七轮 · [舔爪洗脸动态样片第五版](iterations/TABBY-2D/r13/p03/groom-study/motion/README.md)提交 `1fa075160a661da6b4be5ae8a897c60cacf3996f`。已自测翻腕时的白爪轮廓、从眉侧到脸颊的擦拭、肩胸与肘部、两次舔爪和 Windows 同步对照播放。待用户复看第四、五版的爪形与擦脸动作。[前三版同帧对照](iterations/TABBY-2D/r13/p03/groom-study/motion/shoulder.png) · [九格分镜](iterations/TABBY-2D/r13/p03/groom-study/README.md)。尚未接入桌宠。[第一轮交互样片](iterations/TABBY-2D/r13/p03/README.md)实现保留在 `ecd330708514fffefa4a212f985f754f9290d3f9`。P04–P05、独立审核和用户验收待进行。未合并、未发布。
+P03 第八轮 · [舔爪洗脸动态样片第六版](iterations/TABBY-2D/r13/p03/groom-study/motion/README.md)提交 `3c50cdaeec330ce8c213a771146581b17aadc07f`。已自测腕肘与上臂的轮廓衔接、抬落时的位移、白爪与擦脸轨迹及 Windows 同步播放。待用户对照第五、六版复看抬腕、举爪擦脸和收爪时的前肢下缘。[前三版同帧对照](iterations/TABBY-2D/r13/p03/groom-study/motion/shoulder.png) · [九格分镜](iterations/TABBY-2D/r13/p03/groom-study/README.md)。尚未接入桌宠。[第一轮交互样片](iterations/TABBY-2D/r13/p03/README.md)实现保留在 `ecd330708514fffefa4a212f985f754f9290d3f9`。P04–P05、独立审核和用户验收待进行。未合并、未发布。
 
 ## TABBY-2D · r12 · 真猫动作参考与现有姿态调整
 
