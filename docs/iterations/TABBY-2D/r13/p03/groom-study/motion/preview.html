@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none';script-src 'self' 'unsafe-inline';style-src 'unsafe-inline'"
+    />
+    <title>橘猫动作室 · 舔爪洗脸</title>
+    <style>
+      :root {
+        font:
+          15px/1.5 'Microsoft YaHei UI',
+          'PingFang SC',
+          sans-serif;
+        color: #533e2e;
+        background: #f4eee3;
+        --orange: #bb5020;
+        --ink: #344f42;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100svh;
+        display: grid;
+        place-items: center;
+        padding: 18px;
+      }
+      main {
+        width: min(760px, 100%);
+        background: #fff9ed;
+        border-radius: 24px;
+        border: 1px solid #dfd4c2;
+        overflow: hidden;
+        box-shadow: 0 15px 35px #64452b09;
+      }
+      header,
+      footer,
+      section,
+      .brand,
+      .speed,
+      .transport,
+      .clock {
+        display: flex;
+        align-items: center;
+      }
+      header,
+      footer,
+      section {
+        justify-content: space-between;
+      }
+      header {
+        padding: 24px 30px 0;
+        gap: 12px;
+      }
+      .brand {
+        color: #78441e;
+        gap: 11px;
+        letter-spacing: 0.04em;
+      }
+      .mark {
+        width: 38px;
+        color: #c6642c;
+        transform: rotate(-18deg);
+      }
+      h1 {
+        font-size: 20px;
+        line-height: 1.4;
+        letter-spacing: 0.08em;
+        margin: 0;
+      }
+      small {
+        color: #997653;
+        font:
+          600 10px/1.5 Consolas,
+          monospace;
+        letter-spacing: 0.19em;
+      }
+      .subject {
+        color: #85644a;
+        font-size: 14px;
+        letter-spacing: 0.08em;
+      }
+      .stage {
+        display: flex;
+        justify-content: center;
+        position: relative;
+        background: radial-gradient(ellipse closest-side, #fffefb 18%, transparent 100%);
+      }
+      canvas {
+        height: clamp(215px, calc(100svh - 310px), 420px);
+        max-width: 100%;
+        aspect-ratio: 400/336;
+        object-fit: contain;
+        cursor: pointer;
+        display: block;
+      }
+      .controls {
+        padding: 4px 30px 23px;
+        background: #fffcf6;
+        border-top: 1px solid #ebe2d2;
+      }
+      section {
+        font-size: 13px;
+        margin: 14px 0 4px;
+      }
+      .clock {
+        gap: 6px;
+        color: #947d65;
+        font:
+          13px/1.4 Consolas,
+          monospace;
+      }
+      #time {
+        color: #5d4834;
+        font-weight: 600;
+      }
+      #cue {
+        color: var(--orange);
+        font-size: 14px;
+        font-weight: 600;
+      }
+      button {
+        background: transparent;
+        border: 0;
+        cursor: pointer;
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        white-space: nowrap;
+        font: inherit;
+        color: inherit;
+        padding: 0;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      canvas:focus-visible {
+        outline: 3px solid #efaf68;
+        outline-offset: 3px;
+      }
+      button:hover {
+        color: var(--orange);
+      }
+      .transport {
+        gap: 10px;
+      }
+      .transport button {
+        border-radius: 50%;
+        width: 34px;
+        height: 36px;
+      }
+      .transport button:hover {
+        background: #f7eedf;
+      }
+      button svg {
+        height: 20px;
+        width: 20px;
+        fill: none;
+        stroke: currentColor;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 1.8;
+      }
+      #toggle {
+        height: 46px;
+        width: 46px;
+        background: var(--ink);
+        color: #fff;
+      }
+      #toggle:hover {
+        background: #486958;
+      }
+      #toggle svg {
+        fill: currentColor;
+        stroke-width: 1;
+      }
+      .speed {
+        border-radius: 12px;
+        background: #f3ecdf;
+        padding: 4px;
+        gap: 3px;
+      }
+      .speed button {
+        padding: 7px 13px;
+        border-radius: 9px;
+        font-size: 13px;
+      }
+      .speed [aria-pressed='true'] {
+        background: #fff;
+        color: var(--ink);
+        font-weight: 700;
+        box-shadow: 0 1px 4px #694f361c;
+      }
+      .slider {
+        position: relative;
+        height: 29px;
+        display: flex;
+        align-items: center;
+      }
+      input {
+        appearance: none;
+        display: block;
+        cursor: pointer;
+        margin: 0;
+        width: 100%;
+        height: 24px;
+        background: transparent;
+      }
+      input::-webkit-slider-runnable-track {
+        background: linear-gradient(90deg, #d56b37 var(--done), #e8ddca var(--done));
+        height: 5px;
+        border-radius: 4px;
+      }
+      input::-webkit-slider-thumb {
+        appearance: none;
+        background: #c95b23;
+        height: 15px;
+        width: 15px;
+        border: 2px solid white;
+        border-radius: 50%;
+        margin-top: -5px;
+        box-shadow: 0 0 0 1px #c95b23;
+      }
+      nav {
+        display: flex;
+        justify-content: space-between;
+        gap: 2px;
+        margin: 0 -4px 16px;
+      }
+      nav button {
+        font-size: 12px;
+        letter-spacing: 0.01em;
+        gap: 5px;
+        border-radius: 7px;
+        padding: 5px 6px;
+        color: #86735f;
+      }
+      nav b {
+        font:
+          12px Consolas,
+          monospace;
+      }
+      nav [aria-current='true'] {
+        color: #a34820;
+        background: #f8e6cd;
+        font-weight: 600;
+      }
+      #loop {
+        color: var(--ink);
+        font-size: 13px;
+        gap: 4px;
+      }
+      #loop[aria-pressed='false'] {
+        opacity: 0.55;
+      }
+      #loop svg {
+        width: 16px;
+      }
+      @media (max-width: 640px) {
+        body {
+          padding: 8px;
+        }
+        header {
+          padding: 16px 14px 0;
+        }
+        .controls {
+          padding: 4px 12px 16px;
+        }
+        .speed button {
+          padding: 6px 9px;
+        }
+        nav button {
+          font-size: 11px;
+          padding: 4px;
+        }
+        nav b,
+        #loop span {
+          display: none;
+        }
+        .transport {
+          gap: 2px;
+        }
+        #toggle {
+          height: 38px;
+          width: 38px;
+        }
+        .brand {
+          gap: 4px;
+        }
+        .mark {
+          width: 31px;
+        }
+        h1 {
+          font-size: 17px;
+        }
+        small {
+          font-size: 9px;
+        }
+        .clock {
+          font-size: 11px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="brand">
+          <svg class="mark" viewBox="0 0 46 46" fill="currentColor" aria-hidden="true">
+            <ellipse cx="8" cy="21" rx="4" ry="5.7" transform="rotate(-25 8 21)" />
+            <ellipse cx="17" cy="11" rx="4.3" ry="6" />
+            <ellipse cx="29" cy="11" rx="4.3" ry="6" />
+            <ellipse cx="38" cy="21" rx="4" ry="5.7" transform="rotate(25 38 21)" />
+            <path d="M10 33 Q14 21 23 21 Q32 21 36 33 C38 44 27 38 23 38 C19 38 8 44 10 33Z" />
+          </svg>
+          <div>
+            <h1>橘猫动作室</h1>
+            <small>TABBY / STUDY 13</small>
+          </div>
+        </div>
+        <div class="subject">舔爪洗脸</div>
+      </header>
+      <div class="stage">
+        <canvas
+          width="1000"
+          height="840"
+          tabindex="0"
+          role="button"
+          aria-label="播放或暂停橘猫洗脸样片"
+        ></canvas>
+      </div>
+      <div class="controls">
+        <section>
+          <span id="cue"></span>
+          <div class="clock"><span id="time"></span><span>/ 4.80 s</span></div>
+        </section>
+        <div class="slider">
+          <input type="range" min="0" max="287" step="1" value="0" aria-label="逐帧查看" />
+        </div>
+        <nav aria-label="跳到分镜并暂停"></nav>
+        <footer>
+          <div class="transport">
+            <button id="restart" title="从头播放" aria-label="从头播放">
+              <svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6" /></svg>
+            </button>
+            <button id="prev" title="上一帧" aria-label="上一帧">
+              <svg viewBox="0 0 24 24"><path d="M6 5v14m12-14L9 12l9 7Z" /></svg>
+            </button>
+            <button id="toggle" aria-label="暂停">
+              <svg viewBox="0 0 24 24"><path id="symbol" /></svg>
+            </button>
+            <button id="next" title="下一帧" aria-label="下一帧">
+              <svg viewBox="0 0 24 24"><path d="M18 5v14M6 5l9 7-9 7Z" /></svg>
+            </button>
+          </div>
+          <button id="loop" aria-pressed="true" title="循环播放" aria-label="循环播放">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M2 11V9a4 4 0 0 1 4-4h13l-3-3m3 3-3 3m6 5v2a4 4 0 0 1-4 4H5l3 3m-3-3 3-3"
+              /></svg
+            ><span>循环播放</span>
+          </button>
+          <div class="speed" aria-label="播放速度">
+            <button data-rate=".25" aria-pressed="false">0.25×</button>
+            <button data-rate=".5" aria-pressed="false">半速</button>
+            <button data-rate="1" aria-pressed="true">原速</button>
+          </div>
+        </footer>
+      </div>
+    </main>
+    <script src="cels.js"></script>
+    <script>
+      const $ = (s) => document.querySelector(s);
+      const canvas = $('canvas'),
+        g = canvas.getContext('2d');
+      const { frames, fps } = Groom;
+      const beats = [
+        [0, '坐稳'],
+        [33, '低头'],
+        [55, '抬腕'],
+        [80, '托爪'],
+        [104, '舔爪'],
+        [176, '停顿'],
+        [211, '擦脸'],
+        [243, '收爪'],
+        [274, '落稳'],
+      ];
+      let running = true,
+        loop = true,
+        rate = 1,
+        frame = -1,
+        position = 0,
+        last = performance.now();
+      const pad = (n) => String(n).padStart(2, '0');
+      const marks = beats.map(([t, name], i) => {
+        const b = document.createElement('button');
+        b.innerHTML = '<b>' + pad(i + 1) + '</b>' + name;
+        b.onclick = () => seek(t);
+        b.title = '查看第 ' + pad(i + 1) + ' 格';
+        $('nav').append(b);
+        return b;
+      });
+      function show(f) {
+        if (frame === f) return;
+        frame = f;
+        Groom.draw(g, f);
+        const index = [0, 19, 44, 68, 91, 160, 190, 232, 262].findLastIndex((start) => f >= start);
+        marks.forEach((m, i) => m.setAttribute('aria-current', String(index === i)));
+        $('#cue').textContent = pad(index + 1) + '　' + beats[index][1];
+        $('#time').textContent = (f / fps).toFixed(2) + ' s';
+        $('input').value = f;
+        $('input').style.setProperty('--done', (100 * f) / (frames - 1) + '%');
+        $('input').setAttribute('aria-valuetext', '第 ' + (f + 1) + ' 帧');
+      }
+      function play(on) {
+        running = on;
+        if (on && frame === frames - 1) position = 0;
+        last = performance.now();
+        $('#symbol').setAttribute('d', on ? 'M6 5h4v14H6zM14 5h4v14h-4z' : 'M7 4l13 8-13 8Z');
+        $('#toggle').setAttribute('aria-label', on ? '暂停' : '播放');
+      }
+      function seek(n) {
+        play(false);
+        position = Math.min(frames - 1, Math.max(0, n));
+        show(position);
+      }
+      function tick(now) {
+        if (running && !document.hidden) {
+          position += (Math.max(0, now - last) * fps * rate) / 1000;
+          if (position >= frames) {
+            if (loop) position %= frames;
+            else seek(frames - 1);
+          }
+          show(Math.floor(position));
+        }
+        last = now;
+        requestAnimationFrame(tick);
+      }
+      document.onvisibilitychange = () => {
+        last = performance.now();
+      };
+      $('#prev').onclick = () => seek(frame - 1);
+      $('#next').onclick = () => seek(frame + 1);
+      $('#toggle').onclick = canvas.onclick = () => play(!running);
+      $('#restart').onclick = () => {
+        position = 0;
+        show(0);
+        play(true);
+      };
+      $('#loop').onclick = () => {
+        $('#loop').setAttribute('aria-pressed', String((loop = !loop)));
+      };
+      $('input').oninput = (e) => seek(+e.target.value);
+      const choices = document.querySelectorAll('[data-rate]');
+      choices.forEach(
+        (b) =>
+          (b.onclick = () => {
+            rate = Number(b.dataset.rate);
+            choices.forEach((m) => m.setAttribute('aria-pressed', String(b === m)));
+          }),
+      );
+      canvas.onkeydown = (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          play(!running);
+        }
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          seek(frame + (e.key === 'ArrowLeft' ? -1 : 1));
+        }
+      };
+      show(0);
+      play(true);
+      requestAnimationFrame(tick);
+    </script>
+  </body>
+</html>

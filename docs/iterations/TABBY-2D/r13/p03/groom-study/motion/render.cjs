@@ -1,0 +1,205 @@
+// Run from the repository root with the existing visual-audit Playwright.
+// No application startup, desktop event listeners, network or external encoder.
+const { chromium } = require('playwright');
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const file = (name) => path.join(__dirname, name);
+const dist = path.resolve('dist');
+const output = (name) => path.join(dist, 'tabby-wash-' + name);
+function le(n, bytes = 3) {
+  const b = Buffer.alloc(bytes);
+  b.writeUIntLE(n, 0, bytes);
+  return b;
+}
+function chunk(name, ...parts) {
+  const data = Buffer.concat(parts);
+  return Buffer.concat([
+    Buffer.from(name),
+    le(data.length, 4),
+    data,
+    Buffer.alloc(data.length % 2),
+  ]);
+}
+function pack(images, width, height, ms) {
+  const parts = [
+    chunk('VP8X', le(0x12, 4), le(width - 1), le(height - 1)),
+    chunk('ANIM', Buffer.alloc(6)),
+  ];
+  for (const [i, bytes] of images.entries()) {
+    // Each frame replaces the entire preceding RGBA cel, including empty space.
+    const image = [];
+    for (let p = 12; p + 8 <= bytes.length;) {
+      const id = bytes.toString('ascii', p, p + 4);
+      const n = bytes.readUInt32LE(p + 4),
+        end = p + 8 + n + (n % 2);
+      if (['ALPH', 'VP8L', 'VP8 '].includes(id)) image.push(bytes.subarray(p, end));
+      p = end;
+    }
+    assert.ok(image.length);
+    const delay = Math.round((i + 1) * ms) - Math.round(i * ms);
+    parts.push(
+      chunk(
+        'ANMF',
+        Buffer.alloc(6),
+        le(width - 1),
+        le(height - 1),
+        le(delay),
+        Buffer.from([2]),
+        ...image,
+      ),
+    );
+  }
+  return chunk('RIFF', Buffer.from('WEBP'), ...parts);
+}
+async function main() {
+  const src = fs.readFileSync(file('cels.js'), 'utf8');
+  const preview = fs.readFileSync(file('preview.html'), 'utf8');
+  const script = /<script src="cels\.js"><\/script>/;
+  assert.ok(script.test(preview));
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM,
+    args: ['--disable-background-networking'],
+  });
+  try {
+    const page = await browser.newPage({ offline: true });
+    await page.goto(require('node:url').pathToFileURL(file('cels.js')).href);
+    await page.addScriptTag({ content: src });
+    const [count, fps] = await page.evaluate(() => [Groom.frames, Groom.fps]);
+    assert.equal(count, 288);
+    assert.equal(fps, 60);
+    const width = 700,
+      height = 588,
+      images = [];
+    const audit = await page.evaluate(() => {
+      const el = document.createElement('canvas');
+      el.width = 800;
+      el.height = 672;
+      const c = el.getContext('2d', { willReadFrequently: true });
+      const stats = { minMargin: 800, peakStep: 0, tipContacts: [], wipe: false };
+      const offset = ([x, y]) => (Math.round(2 * (x - 76)) + 800 * Math.round(2 * (y + 8))) * 4;
+      let first;
+      for (let i = 0; i <= Groom.frames; i++) {
+        Groom.draw(c, i);
+        const pixels = c.getImageData(0, 0, 800, 672).data;
+        if (i === 0) first = pixels;
+        if (i === Groom.frames) {
+          if (first.some((v, j) => pixels[j] !== v)) throw Error('loop seam');
+          break;
+        }
+        const { q, h, tip } = Groom.pose(i),
+          next = Groom.pose(i + 1).q;
+        const step = Math.hypot(q[50] - next[50], q[51] - next[51]);
+        stats.peakStep = Math.max(stats.peakStep, step);
+        if (!q.concat(h).every(Number.isFinite) || step > 6) throw Error('trajectory ' + i);
+        for (const point of [
+          [231, 286],
+          [289, 282],
+          [335, 286],
+          [q[50], q[51]],
+          [h[0], h[1]],
+        ]) {
+          if (pixels[offset(point) + 3] < 240) throw Error('lost landmark ' + i + ' ' + point);
+        }
+        for (let j = 3; j < pixels.length; j += 4)
+          if (pixels[j] > 32) {
+            const x = (j >> 2) % 800,
+              y = Math.floor(j / 3200);
+            stats.minMargin = Math.min(stats.minMargin, x, y, 799 - x, 671 - y);
+          }
+        if (i === 104 || i === 146) {
+          const k = offset([tip[0], tip[1] - 3]),
+            w = offset([tip[0], tip[1] + 4]);
+          if (pixels[k] < 215 || pixels[k + 1] > 185 || pixels[w + 2] < 194)
+            throw Error('tongue or cuff ' + i);
+          stats.tipContacts.push(i);
+        }
+        if (i === 211) {
+          const a = (h[2] * Math.PI) / 180,
+            y = 4 + 11 * h[3];
+          const k = offset([
+            h[0] - 27 * Math.cos(a) - y * Math.sin(a),
+            h[1] - 27 * Math.sin(a) + y * Math.cos(a),
+          ]);
+          stats.wipe = pixels[k + 2] > 190;
+        }
+      }
+      return stats;
+    });
+    console.log(audit);
+    assert.ok(audit.minMargin >= 12 && audit.wipe);
+    if (process.argv.includes('--check')) return;
+    fs.mkdirSync(dist, { recursive: true });
+    fs.writeFileSync(
+      path.join(dist, 'tabby-wash.html'),
+      preview.replace(script, () => '<script>' + src + '</script>'),
+    );
+    if (process.argv.includes('--player-only')) return;
+    for (let start = 0; start < count; start += 24) {
+      const batch = await page.evaluate(
+        ([start, count, width, height]) => {
+          const c = document.createElement('canvas');
+          c.width = width;
+          c.height = height;
+          const ctx = c.getContext('2d', { willReadFrequently: true });
+          return Array.from({ length: Math.min(count - start, 24) }, (_, k) => {
+            Groom.draw(ctx, start + k);
+            return c.toDataURL('image/webp', 0.92).split(',')[1];
+          });
+        },
+        [start, count, width, height],
+      );
+      for (const s of batch) images.push(Buffer.from(s, 'base64'));
+    }
+    for (const rate of [1, 0.5]) {
+      const bytes = pack(images, width, height, 1000 / fps / rate);
+      const decoded = await page.evaluate(
+        async ([base64, width, height]) => {
+          const decoder = new ImageDecoder({
+            data: Uint8Array.from(atob(base64), (c) => c.charCodeAt(0)),
+            type: 'image/webp',
+          });
+          await decoder.tracks.ready;
+          const n = decoder.tracks.selectedTrack.frameCount;
+          const el = document.createElement('canvas');
+          el.width = width;
+          el.height = height;
+          const c = el.getContext('2d', { willReadFrequently: true });
+          let duration = 0;
+          for (let i = 0; i < n; i++) {
+            const { image, complete } = await decoder.decode({ frameIndex: i });
+            if (!complete || image.displayWidth !== width || image.displayHeight !== height)
+              throw Error('decode ' + i);
+            c.clearRect(0, 0, width, height);
+            c.drawImage(image, 0, 0);
+            if (
+              c.getImageData(0, 0, 1, 1).data[3] !== 0 ||
+              c.getImageData(
+                Math.floor((width * 213) / 400),
+                Math.floor((height * 290) / 336),
+                1,
+                1,
+              ).data[3] < 240
+            )
+              throw Error('alpha ' + i);
+            duration += image.duration;
+            image.close();
+          }
+          decoder.close();
+          return [n, duration];
+        },
+        [bytes.toString('base64'), width, height],
+      );
+      assert.deepEqual(decoded, [count, (count * 1000000) / fps / rate]);
+      const dest = output(rate === 1 ? 'normal.webp' : 'slow.webp');
+      fs.writeFileSync(dest, bytes);
+      console.log(path.basename(dest), bytes.length, decoded);
+    }
+  } finally {
+    await browser.close();
+  }
+}
+main().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});
