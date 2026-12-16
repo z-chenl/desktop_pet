@@ -571,3 +571,11 @@ Windows 11 x64，`feature/tabby-2d` 本地及远程起点均为 `8b3f4144e9a37af
 - 两份脚本通过 Node 语法检查。执行 `node docs/iterations/TABBY-2D/r13/p03/groom-study/motion/render.cjs`。288 帧均通过定位点、位移和留边检查，抬爪相邻采样最大位移约 5.19 个绘图单位。检查两次舌爪接触、一次遮眼与循环接缝。两版动图逐帧解码通过，时长分别为 4.8 和 9.6 秒。入库原速 WebP 与本机导出 SHA-256 均为 `7f7fca815330be6d7f6d63d4298e4f6cad9ddb4d1f97a02e7e981f16a76cf98a`。
 - 本机 `test-results/TABBY-2D/r13-groom-film/` 保留 `master.log`、`replay.log`、`still.png`、`wipe.png` 和 `viewer.json`。从仓库根执行 `node test-results/TABBY-2D/r13-groom-film/viewer.cjs`，离线检查双文件与单文件播放器的跳段、暂停、进度、逐帧、三档速度、重播与循环。另用独立 Electron 窗口打开单文件版，确认窗口可见、9 个定位按钮和播放进度变化。未运行桌宠或重测应用，未测桌宠内切换和性能。
 - 样片提交 `e752f1eb05452b5cf40ca2433b1926b2d8b73d67` 已推送，远程分支核对一致。记录提交的同步结果见交接。保留原分镜、桌宠和五份未跟踪附件。停在用户复看，未进入 P04。
+
+### r13 · P03 第四轮 · 2026-12-16 · Codex
+
+- Windows 11 x64，Node 24.22.3，现有 Edge、Playwright、Electron 45.4.1。核对工作区、origin 和 `feature/tabby-2d`，本地及远程起点均为 `de78a5000fc3a7cd31837a807ac78264733f3a3f`。按[用户反馈](REVIEW.md)处理托爪和擦脸时的粘连。
+- 第一版把前臂下缘接入躯干外轮廓，原检测只查定位点，无法识别粘连。第二版让胸廓独立移重，肘部经上臂回接肩部，腕爪单独遮挡脸部。初稿出现胸线内收过多、托爪仍贴胸，调整上身曲线、折腕距离与肘部折线后复看。
+- `node --check`、[绘制和导出检查](r13/p03/groom-study/motion/README.md)及离线播放器操作通过。800 × 672 画布中按新版肘高对比相同位置，第 80、104、211 帧原留空均为 0，新版分别为 19、37、43 像素。第 40–250 帧连续通过留空检查，288 帧支撑爪检测边界不变。两次舌尖触爪、遮眼、首尾接缝及两版速度各 288 帧解码通过。入库原速动图 SHA-256 为 `ea4f673d384f36f79dea5b9e30db91522fbd3df333b13a8d1e3def7e5e467ea1`。
+- 本机 `test-results/TABBY-2D/r13-groom-lift/` 留存第一版单文件播放器和动图，以及新版检查的 `gap.log`、`master.log`、`replay.log`、分帧图和 `viewer.json`。Electron 独立窗口显示第二版，9 个定位按钮可见，采样从第 4 帧到第 105 帧。未改应用、未重跑桌宠测试，桌宠内衔接与资源占用未测。
+- 样片 `a3c500b121decb89cd762627b5e3ec71b56dffe5` 已推送并核对远程分支。仅补充对照图与记录，记录提交同步见交接。保留五份原附件，待用户复看。
