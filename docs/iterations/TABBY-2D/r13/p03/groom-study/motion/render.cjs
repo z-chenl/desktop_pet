@@ -82,6 +82,8 @@ async function main() {
         tipContacts: [],
         wipe: false,
         minOpening: 800,
+        minShoulder: 800,
+        shoulders: {},
         openings: {},
         checkedOpenings: 0,
         planted: [],
@@ -115,6 +117,23 @@ async function main() {
         // Scan left from inside the rib cage at the height of the elbow.
         // Require a clear path below it, so a trapped pinhole cannot pass.
         if (i >= 40 && i <= 250) {
+          // From just below the lowest possible jaw contour, the arm must
+          // share solid pixels with the chest. A line running up to the neck
+          // can visually split even an opaque shoulder, so check its ink too.
+          const belowJaw = Math.ceil(h[1]) + 57;
+          let bottom = belowJaw;
+          shoulder: while (bottom < 245) {
+            for (let u = 185; u <= 245; u += 0.5) {
+              const k = offset([u, bottom]);
+              if (pixels[k + 3] < 240) break shoulder;
+              if (u >= 215 && u <= 240 && bottom <= belowJaw + 8 && pixels[k] < 160)
+                throw Error('dark shoulder seam ' + i);
+            }
+            bottom += 0.5;
+          }
+          const depth = bottom - belowJaw;
+          if (depth < 10) throw Error('lifted arm only meets neck ' + i);
+          stats.minShoulder = Math.min(stats.minShoulder, depth);
           const row = Math.round(q[25]);
           let x = 244;
           const clear = (x, y) => pixels[offset([x, y]) + 3] === 0;
@@ -135,7 +154,10 @@ async function main() {
           if (x <= 175 || gap < 5 || !vent) throw Error('closed arm gap ' + i + ' ' + gap);
           stats.checkedOpenings++;
           stats.minOpening = Math.min(stats.minOpening, gap);
-          if ([55, 80, 104, 146, 176, 211, 243].includes(i)) stats.openings[i] = gap;
+          if ([55, 80, 104, 146, 176, 211, 243].includes(i)) {
+            stats.openings[i] = gap;
+            stats.shoulders[i] = depth;
+          }
         }
         // Verify that the load-bearing paw stays registered while the back sways.
         const line = (x, y) => pixels[offset([x, y]) + 3] > 200;

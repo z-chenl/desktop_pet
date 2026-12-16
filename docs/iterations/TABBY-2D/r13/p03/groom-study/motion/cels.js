@@ -323,16 +323,20 @@ const Groom = (() => {
     [222,14,2,24], [236,8,-1,15], [248,6,-2,7],
     [261,0,1,0], [266,-2,2,0], [279,0,0,0], [288,0,0,0],
   ];
+  // Rib cage and upper arm share this anchor throughout the weight transfer.
+  function chestAt(t, [rock, , raise]) {
+    return 204 + rock * 0.54 + raise * 0.45 + 5 * ease(t, 59, 76) * (1 - ease(t, 183, 199));
+  }
   function body(c, h, t, weight) {
     const [x, y] = h,
       lift = h[7];
-    const [rock, drop, raise] = weight;
+    const [rock, drop] = weight;
     const shift = (x - 216) * 0.48,
       back = lift + 1.6 * Math.sin((t * Math.PI) / 72) ** 2;
-    const chestX = 204 + rock * 0.48 + raise * 0.75 + 4 * ease(t, 64, 79) * (1 - ease(t, 184, 202));
+    const chestX = chestAt(t, weight);
     const outline = path(`M${x + 5} ${y + 4}
-      C${178 + rock + raise * 0.95} 133 ${chestX - 8 + raise * 0.23} ${176 + drop} ${chestX} ${207 + drop}
-      C${chestX + 7 - raise * 0.21} ${233 + drop} ${221 + rock * 0.24} 254 219 275
+      C${179 + rock} 135 ${chestX - 9} ${179 + drop} ${chestX} ${207 + drop}
+      C${chestX + 10} ${233 + drop} ${221 + rock * 0.24} 254 219 275
       C212 285 213 298 231 298 Q247 299 249 288
       Q283 296 319 290 C320 302 349 303 350 290
       C${373 + rock * 0.45} ${210 - back + drop * 0.5} ${318 + shift * 0.15 + rock * 1.33} ${182 - back * 3 + drop} ${x + 35} ${y + 6}Z`);
@@ -355,16 +359,6 @@ const Groom = (() => {
     stroke(c, 'M249 288 Q250 267 237 262 M319 290 Q316 271 332 265', '#c97532', 2.65);
     toes(c, 232, 298);
     toes(c, 335, 298);
-    c.save();
-    c.translate(shift * 0.52 + rock * 0.55 + raise * 0.28, (y - 99) * 0.44 + drop - raise * 0.21);
-    const bib = fill(
-      c,
-      'M182 119 C193 162 211 190 232 190 C250 190 261 150 249 137 Q215 126 182 119Z',
-      cream,
-    );
-    c.clip(bib);
-    fill(c, 'M181 115 Q204 191 256 151 L260 111Z', '#ffdbb3');
-    c.restore();
     c.restore();
     stroke(c, outline);
     // Keep the supporting leg nearly vertical as the chest shifts above it.
@@ -388,25 +382,37 @@ const Groom = (() => {
     c.restore();
     stroke(c, planted);
   }
-  // Independent upper arm. The return edge rises from the elbow to the
-  // shoulder under the jaw. The cuff may overlap it as the paw curls inward.
-  function shoulder(c, q, h, weight, arm) {
+  function bib(c, h, weight) {
+    const [rock, drop, raise] = weight,
+      shift = (h[0] - 216) * 0.48,
+      y = h[1];
+    c.save();
+    c.translate(shift * 0.52 + rock * 0.55 + raise * 0.415, (y - 99) * 0.44 + drop - raise * 0.21);
+    const white = fill(
+      c,
+      'M186 119 C198 157 217 185 233 185 C248 185 259 150 249 137 Q215 126 186 119Z',
+      cream,
+    );
+    c.clip(white);
+    fill(c, 'M181 115 Q204 191 256 151 L260 111Z', '#ffdbb3');
+    c.restore();
+  }
+  // The upper arm meets the rib cage below the chin. Carry the shoulder
+  // from the chest, so tipping the head cannot pull the armpit up with it.
+  function shoulder(c, q, weight, arm, t) {
     const [rock, drop, raise] = weight;
-    const ax = q[0],
-      ay = q[1],
+    const [ax, ay] = q,
       bx = q[24],
       by = q[25];
-    const root = 201 + rock * 0.64 + raise * 0.93;
-    const bend = raise / 25;
-    const rear = ` C${bx + 4 + bend * 3} ${by - 10} ${root} ${180 - raise * 0.25 + drop} ${root + 5} ${136 + drop}`;
-    const leading = `M${h[0] + 6} ${h[1]} C${178 + rock * 0.4} 122 ${ax + mix(10, 2, q[53])} ${ay - 36} ${ax} ${ay}`;
-    fill(c, leading + arm.lower + rear + 'Z', coat);
+    const sx = chestAt(t, weight) - 2 + rock * 0.06 + raise * 0.02;
+    const sy = 203 + drop - raise * 0.285;
+    const leading = `M${196 + rock * 0.55} 132 C${178 + rock * 0.35} 148 ${ax + mix(10, 3, q[53])} ${ay - 32} ${ax} ${ay}`;
+    const rear = ` C${bx + 6} ${by - 7} ${sx + 3} ${sy - 1} ${sx + 18} ${sy - 13}`;
+    fill(c, leading + arm.lower + rear + ` Q${sx + 18} 145 ${sx} 128Z`, coat);
     stroke(c, leading);
-    // The line at the armpit grows into a silhouette as the arm lifts.
-    const inkStart = 188 - ease(raise, 0, 9) * 42;
-    const seam = c.createLinearGradient(0, inkStart - 10, 0, inkStart + 7);
-    seam.addColorStop(0, '#67301400');
-    seam.addColorStop(1, ink);
+    const seam = c.createLinearGradient(sx - 2, sy + 2, sx + 9, sy - 5);
+    seam.addColorStop(0, ink);
+    seam.addColorStop(1, '#67301400');
     stroke(c, `M${bx} ${by}` + rear, seam);
   }
   function foreleg(c, q, arm) {
@@ -453,8 +459,9 @@ const Groom = (() => {
       // Stop the fold inside the elbow on the upstroke.
       crease.addColorStop(0, ink);
       crease.addColorStop(0.48, ink);
-      crease.addColorStop(0.92, 'rgba(103,48,20,' + (1 - ease(-py, -182, -153)) + ')');
-      c.globalAlpha *= 0.64 + 0.36 * edge;
+      const fade = ease(Math.hypot(q[30] - q[24], q[31] - q[25]), 14, 27);
+      crease.addColorStop(0.96, 'rgba(103,48,20,' + (1 - fade) + ')');
+      c.globalAlpha *= 1 - 0.22 * edge;
       stroke(c, arm.inner, crease);
       c.restore();
     }
@@ -582,6 +589,9 @@ const Groom = (() => {
     stroke(c, 'M0 4 L0 6 Q-1 9 -7 9 M0 6 Q2 9 7 8', '#482519', 2.35);
     c.restore();
   }
+  // Falloff across the vertical control points from the outside of the elbow
+  // to the wrist. Keep the toes above the elbow as they meet the muzzle.
+  const rollWeights = [0.2, 0.3, 0.6, 0.61, 0.61, 0.68, 0.81, 0.95, 1, 1, 0.72, 0.26];
   function pose(t) {
     const h = read(acting, t),
       q = read(limb, t);
@@ -592,9 +602,13 @@ const Groom = (() => {
     h[1] += drop * 0.52;
     const follow = ease(t, 37, 78) * (1 - ease(t, 222, 254));
     for (let i = 0; i <= 50; i += 2) {
-      q[i] += rock * 0.32 * follow - lean * 1.67;
+      q[i] += rock * 0.32 * follow - lean * 2.08;
       q[i + 1] += drop * 0.52 * follow;
     }
+    // The folded elbow hangs beneath the wrist and rolls toward the sternum.
+    const crook = ease(t, 52, 79) * (1 - ease(t, 228, 247));
+    const depth = 10.5 * crook;
+    for (let i = 0; i < rollWeights.length; i++) q[7 + 2 * i] += depth * rollWeights[i];
     const [x, y, theta, pitch] = h;
     const lick = read(
       [
@@ -632,7 +646,8 @@ const Groom = (() => {
     c.restore();
     tail(c, t);
     body(c, h, t, weight);
-    shoulder(c, q, h, weight, arm);
+    shoulder(c, q, weight, arm, t);
+    bib(c, h, weight);
     face(c, h, t);
     foreleg(c, q, arm);
     if (lick > 0) {
